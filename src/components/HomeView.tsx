@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Play, Ticket } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { createRoom } from '../lib/api';
 import {
   clearHostSession,
@@ -45,16 +45,15 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
-      {/* Top Bar + Signature Hero */}
-      <div className="bg-hero border-b border-border/80">
-        <header className="max-w-4xl w-full mx-auto px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div className="border-b border-border">
+        <header className="max-w-4xl w-full mx-auto px-6 py-5 flex items-center justify-between gap-4">
           <a
             href="/"
-            className="font-display font-extrabold text-xl tracking-tight text-text whitespace-nowrap shrink-0"
+            className="font-display font-bold text-xl tracking-tight text-text whitespace-nowrap shrink-0"
           >
             noggin
           </a>
-          <nav className="flex items-center gap-5 text-sm font-medium text-muted">
+          <nav className="flex items-center gap-6 text-sm font-medium text-muted">
             <button
               type="button"
               onClick={onNavigateJoin}
@@ -71,17 +70,20 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
           </nav>
         </header>
 
-        <div className="max-w-4xl w-full mx-auto px-5 sm:px-6 pt-6 pb-12 sm:pt-10 sm:pb-16 space-y-8">
+        <div className="max-w-4xl w-full mx-auto px-6 pt-8 pb-12 sm:pt-12 sm:pb-16 space-y-8">
           {recentHost && (
-            <div className="rounded-xl border border-border bg-surface/85 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 min-w-0">
-              <p className="text-xs sm:text-sm font-medium text-muted min-w-0 break-words">
-                Round in progress <span className="font-mono font-bold text-text">({recentHost.code})</span>
+            <div className="rounded-2xl border border-border bg-surface px-5 py-3 flex flex-wrap items-center justify-between gap-3 min-w-0">
+              <p className="text-sm text-muted min-w-0 break-words">
+                Round in progress{' '}
+                <span className="font-mono font-semibold text-text tabular-nums">
+                  ({recentHost.code})
+                </span>
               </p>
-              <div className="flex items-center gap-3 shrink-0 text-xs font-semibold">
+              <div className="flex items-center gap-4 shrink-0 text-sm font-medium">
                 <button
                   type="button"
                   onClick={() => onNavigateHost(recentHost.hostToken)}
-                  className="text-accent hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  className="text-text hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
                 >
                   Resume
                 </button>
@@ -96,66 +98,55 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
             </div>
           )}
 
-          {/* Clean Focused Hero */}
-          <section className="max-w-2xl space-y-7">
+          <section className="max-w-2xl space-y-8">
             <div className="space-y-3">
-              <h1 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-text leading-[1.08] text-balance">
+              <h1 className="font-display font-semibold text-[32px] sm:text-[44px] tracking-tight text-text leading-[1.1] text-balance">
                 Finally, a game that counts.
               </h1>
-              <p className="text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+              <p className="text-base text-muted max-w-xl leading-relaxed">
                 No sign-ups. No apps. Just your people and a score nobody lets you forget.
               </p>
             </div>
 
             {networkError && (
               <div className="flex flex-wrap items-center gap-3" role="alert">
-                <p className="text-sm font-semibold text-danger">{networkError}</p>
+                <p className="text-sm font-medium text-danger">{networkError}</p>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+                  className="btn-secondary px-4 h-10 text-sm cursor-pointer"
                 >
                   Refresh page
                 </button>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleHostCreate}
                 disabled={creatingRoom}
-                className="btn-primary p-5 text-left active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-4 min-h-[108px]"
+                className="btn-primary p-5 text-left cursor-pointer flex flex-col justify-between gap-6 min-h-[112px]"
               >
                 <div className="flex items-center justify-between w-full">
-                  <Play className="w-4 h-4 fill-current" />
-                  <ArrowRight className="w-4 h-4 opacity-80" />
-                </div>
-                <div>
-                  <p className="font-display font-extrabold text-lg leading-tight">
+                  <span className="font-display font-semibold text-base">
                     {creatingRoom ? 'Setting things up…' : 'Host a round'}
-                  </p>
-                  <p className="text-xs opacity-90 font-medium mt-1">
-                    You pick the questions. You run it.
-                  </p>
+                  </span>
+                  <ArrowRight className="w-4 h-4 opacity-80 shrink-0" />
                 </div>
+                <p className="text-sm opacity-80">You pick the questions. You run it.</p>
               </button>
 
               <button
                 type="button"
                 onClick={onNavigateJoin}
-                className="btn-secondary p-5 text-left active:scale-[0.99] cursor-pointer flex flex-col justify-between gap-4 min-h-[108px]"
+                className="btn-secondary bg-surface p-5 text-left cursor-pointer flex flex-col justify-between gap-6 min-h-[112px]"
               >
                 <div className="flex items-center justify-between w-full">
-                  <Ticket className="w-4 h-4 text-accent" />
-                  <ArrowRight className="w-4 h-4 opacity-65" />
+                  <span className="font-display font-semibold text-base text-text">Join a round</span>
+                  <ArrowRight className="w-4 h-4 text-muted shrink-0" />
                 </div>
-                <div>
-                  <p className="font-display font-extrabold text-lg leading-tight">Join a round</p>
-                  <p className="text-xs text-muted font-medium mt-1">
-                    Got a room code? Jump in.
-                  </p>
-                </div>
+                <p className="text-sm text-muted">Got a room code? Jump in.</p>
               </button>
             </div>
 
@@ -164,7 +155,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
                 <button
                   type="button"
                   onClick={() => onNavigatePlay(recentPlayer.code)}
-                  className="btn-ghost inline-flex items-center gap-1.5 text-xs underline underline-offset-4 cursor-pointer max-w-full"
+                  className="btn-ghost inline-flex items-center gap-1.5 text-sm underline underline-offset-4 cursor-pointer max-w-full"
                 >
                   <span className="truncate">
                     Rejoin {recentPlayer.code} as {recentPlayer.name}
@@ -176,30 +167,27 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
         </div>
       </div>
 
-      {/* Editorial How It Works (whitespace & clean numbering instead of heavy card boxes) */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-5 sm:px-6 py-10 sm:py-14">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 sm:py-12">
         <section id="how-it-works" className="space-y-6">
-          <h2 className="font-display font-bold text-sm tracking-wide text-muted">
-            How it works
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2 border-t border-border/80">
-            <div className="space-y-1.5 pt-2">
-              <span className="font-mono text-xs font-bold text-accent">01</span>
-              <p className="font-display font-bold text-base text-text">Pick your questions</p>
+          <h2 className="field-label">How it works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4 border-t border-border">
+            <div className="space-y-2">
+              <span className="font-mono text-[13px] font-medium text-faint tabular-nums">01</span>
+              <p className="font-display font-semibold text-base text-text">Pick your questions</p>
               <p className="text-sm text-muted leading-relaxed">
                 Write your own, load a preset, or paste a list. 10 to 50 questions per round.
               </p>
             </div>
-            <div className="space-y-1.5 pt-2">
-              <span className="font-mono text-xs font-bold text-accent">02</span>
-              <p className="font-display font-bold text-base text-text">Share the room code</p>
+            <div className="space-y-2">
+              <span className="font-mono text-[13px] font-medium text-faint tabular-nums">02</span>
+              <p className="font-display font-semibold text-base text-text">Share the room code</p>
               <p className="text-sm text-muted leading-relaxed">
                 Everyone hops in from their phone browser in seconds.
               </p>
             </div>
-            <div className="space-y-1.5 pt-2">
-              <span className="font-mono text-xs font-bold text-accent">03</span>
-              <p className="font-display font-bold text-base text-text">Play. Argue. Repeat.</p>
+            <div className="space-y-2">
+              <span className="font-mono text-[13px] font-medium text-faint tabular-nums">03</span>
+              <p className="font-display font-semibold text-base text-text">Play. Argue. Repeat.</p>
               <p className="text-sm text-muted leading-relaxed">
                 Fast answers score higher. Bragging rights carry on.
               </p>
@@ -208,8 +196,8 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
         </section>
       </main>
 
-      <footer className="max-w-4xl w-full mx-auto px-5 sm:px-6 py-6 border-t border-border/70 text-xs text-faint">
-        Built with ❤️ for REM house.
+      <footer className="max-w-4xl w-full mx-auto px-6 py-6 border-t border-border text-sm text-faint">
+        Built for REM house.
       </footer>
     </div>
   );

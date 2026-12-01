@@ -69,17 +69,10 @@ interface ThemeColors {
   border: string;
   text: string;
   textMuted: string;
+  textFaint: string;
   accent: string;
   accentSoft: string;
   onAccent: string;
-  success: string;
-  successSoft: string;
-  warning: string;
-  warningSoft: string;
-  lobby: string;
-  lobbySoft: string;
-  question: string;
-  questionSoft: string;
 }
 
 function hashString(str: string): number {
@@ -95,23 +88,16 @@ function readThemeColors(el: HTMLElement): ThemeColors {
   const styles = getComputedStyle(el);
   const get = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return {
-    bg: get('--bg', 'rgb(246 243 236)'),
-    surface: get('--surface', 'rgb(255 253 249)'),
-    surface2: get('--surface-2', 'rgb(236 230 218)'),
-    border: get('--border', 'rgb(222 214 198)'),
-    text: get('--text', 'rgb(29 32 30)'),
-    textMuted: get('--text-muted', 'rgb(95 98 91)'),
-    accent: get('--accent', 'rgb(61 90 128)'),
-    accentSoft: get('--accent-soft', 'rgb(229 236 244)'),
-    onAccent: get('--btn-primary-text', 'rgb(255 253 249)'),
-    success: get('--success', 'rgb(40 125 92)'),
-    successSoft: get('--success-soft', 'rgb(224 240 232)'),
-    warning: get('--warning', 'rgb(184 125 20)'),
-    warningSoft: get('--warning-soft', 'rgb(247 236 212)'),
-    lobby: get('--state-lobby', 'rgb(61 90 128)'),
-    lobbySoft: get('--state-lobby-soft', 'rgb(229 236 244)'),
-    question: get('--state-question', 'rgb(209 87 59)'),
-    questionSoft: get('--state-question-soft', 'rgb(247 228 221)'),
+    bg: get('--bg', 'rgb(251 249 246)'),
+    surface: get('--surface', 'rgb(255 255 255)'),
+    surface2: get('--surface-2', 'rgb(244 241 236)'),
+    border: get('--border', 'rgb(234 229 222)'),
+    text: get('--text', 'rgb(26 23 19)'),
+    textMuted: get('--text-muted', 'rgb(107 98 89)'),
+    textFaint: get('--text-faint', 'rgb(163 154 144)'),
+    accent: get('--accent', 'rgb(26 23 19)'),
+    accentSoft: get('--accent-soft', 'rgb(244 241 236)'),
+    onAccent: get('--btn-primary-text', 'rgb(251 249 246)'),
   };
 }
 
@@ -167,16 +153,16 @@ function drawCharacterToken(
   timeSec: number,
 ) {
   const paletteSlots = [
-    { fill: colors.lobbySoft, stroke: colors.lobby, sweater: colors.lobby },
-    { fill: colors.questionSoft, stroke: colors.question, sweater: colors.question },
-    { fill: colors.successSoft, stroke: colors.success, sweater: colors.success },
-    { fill: colors.warningSoft, stroke: colors.warning, sweater: colors.warning },
-    { fill: colors.surface2, stroke: colors.textMuted, sweater: colors.textMuted },
+    { fill: colors.surface2, stroke: colors.text, sweater: colors.text },
+    { fill: colors.bg, stroke: colors.textMuted, sweater: colors.textMuted },
+    { fill: colors.surface2, stroke: colors.textMuted, sweater: colors.text },
+    { fill: colors.bg, stroke: colors.text, sweater: colors.textMuted },
+    { fill: colors.surface2, stroke: colors.textFaint, sweater: colors.textMuted },
   ];
   const slot = isMe ? paletteSlots[0] : paletteSlots[node.seed % paletteSlots.length];
   const topper = (node.seed >> 3) % 6;
   const expression = (node.seed >> 6) % 4;
-  const hairTone = (node.seed >> 9) % 2 === 0 ? colors.text : slot.stroke;
+  const hairTone = (node.seed >> 9) % 2 === 0 ? colors.text : colors.textMuted;
 
   const r = node.radius;
   // Gentle calm neighborhood sway (no chaotic collisions)
@@ -255,10 +241,10 @@ function drawCharacterToken(
   ctx.fill();
   ctx.stroke();
 
-  // Subtle rosy cheeks
+  // Subtle cheeks
   ctx.save();
-  ctx.globalAlpha = 0.42;
-  ctx.fillStyle = colors.question;
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = colors.textFaint;
   ctx.beginPath();
   ctx.ellipse(-headR * 0.5, headY + headR * 0.22, headR * 0.16, headR * 0.1, 0, 0, Math.PI * 2);
   ctx.ellipse(headR * 0.5, headY + headR * 0.22, headR * 0.16, headR * 0.1, 0, 0, Math.PI * 2);
@@ -364,7 +350,7 @@ function drawCharacterToken(
     ctx.moveTo(0, -r * 0.82);
     ctx.lineTo(0, -r * 1.12);
     ctx.stroke();
-    ctx.fillStyle = colors.success;
+    ctx.fillStyle = colors.surface2;
     ctx.beginPath();
     ctx.ellipse(r * 0.16, -r * 1.12, r * 0.17, r * 0.09, -0.45, 0, Math.PI * 2);
     ctx.fill();
@@ -737,41 +723,21 @@ export function LobbyCanvas({
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
 
-        // Warm matured canvas backdrop
-        const baseGrad = ctx.createLinearGradient(0, 0, w, h);
-        baseGrad.addColorStop(0, colors.surface);
-        baseGrad.addColorStop(1, colors.bg);
-        ctx.fillStyle = baseGrad;
+        // Flat warm surface backdrop (zero gradients per Design System v2)
+        ctx.fillStyle = colors.surface;
         ctx.fillRect(0, 0, w, h);
-
-        // Ambient corner washes
-        ctx.save();
-        ctx.globalAlpha = 0.5;
-        const leftGlow = ctx.createRadialGradient(w * 0.14, h * 0.18, 10, w * 0.14, h * 0.18, Math.max(w, h) * 0.55);
-        leftGlow.addColorStop(0, colors.lobbySoft);
-        leftGlow.addColorStop(1, 'transparent');
-        ctx.fillStyle = leftGlow;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.globalAlpha = 0.38;
-        const rightGlow = ctx.createRadialGradient(w * 0.88, h * 0.85, 10, w * 0.88, h * 0.85, Math.max(w, h) * 0.5);
-        rightGlow.addColorStop(0, colors.questionSoft);
-        rightGlow.addColorStop(1, 'transparent');
-        ctx.fillStyle = rightGlow;
-        ctx.fillRect(0, 0, w, h);
-        ctx.restore();
 
         // Infinite panning & zooming tabletop dot grid
         ctx.save();
         const gridStep = 28 * cam.zoom;
         if (gridStep >= 8) {
-          ctx.globalAlpha = 0.5;
+          ctx.globalAlpha = 0.55;
           ctx.fillStyle = colors.border;
           const originScreenX = w / 2 - cam.x * cam.zoom;
           const originScreenY = h / 2 - cam.y * cam.zoom;
           const startX = ((originScreenX % gridStep) + gridStep) % gridStep;
           const startY = ((originScreenY % gridStep) + gridStep) % gridStep;
-          const dotR = Math.max(0.75, 1.05 * Math.min(1.2, cam.zoom));
+          const dotR = Math.max(0.75, 1.0 * Math.min(1.2, cam.zoom));
           for (let gx = startX; gx < w; gx += gridStep) {
             for (let gy = startY; gy < h; gy += gridStep) {
               ctx.beginPath();
@@ -792,7 +758,7 @@ export function LobbyCanvas({
         const { w: worldW, h: worldH } = worldRef.current;
 
         // Playful low-opacity floating tabletop motifs across world space
-        const motifColors = [colors.lobby, colors.question, colors.warning, colors.success];
+        const motifColors = [colors.textFaint, colors.textMuted, colors.border];
         const motifCount = Math.min(28, Math.max(9, Math.round((worldW * worldH) / 28000)));
         for (let i = 0; i < motifCount; i++) {
           const mx = ((i * 197 + 64) % Math.max(120, worldW - 80)) + 40;
@@ -1080,7 +1046,7 @@ export function LobbyCanvas({
     <div className="space-y-3 min-w-0">
       <div
         ref={containerRef}
-        className={`relative w-full ${heightClassName} rounded-3xl border border-border bg-surface overflow-hidden select-none`}
+        className={`relative w-full ${heightClassName} rounded-2xl border border-border bg-surface overflow-hidden select-none`}
       >
         <canvas
           ref={canvasRef}
@@ -1099,7 +1065,7 @@ export function LobbyCanvas({
 
         {players.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <div className="bg-surface/90 backdrop-blur-xs rounded-2xl border border-border px-6 py-5 max-w-sm space-y-1.5">
+            <div className="bg-surface rounded-2xl border border-border px-6 py-5 max-w-sm space-y-1.5">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-text">
                 Waiting for the house
               </h2>
@@ -1112,7 +1078,7 @@ export function LobbyCanvas({
 
         {/* Pan & Zoom Controls */}
         {showZoomHud && (
-          <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-xl bg-surface/92 backdrop-blur-xs border border-border p-1 shadow-xs">
+          <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-xl bg-surface border border-border p-1">
             <button
               type="button"
               onClick={() => applyZoom(1 / 1.25)}
@@ -1154,7 +1120,7 @@ export function LobbyCanvas({
         )}
 
         {canKick && selectedPlayer && onKickPlayer && (
-          <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 bg-surface/95 backdrop-blur-xs rounded-2xl border border-border px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm">
+          <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 bg-surface rounded-2xl border border-border px-4 py-2.5 flex items-center justify-between gap-3">
             <span className="font-display font-bold text-sm text-text truncate min-w-0">
               {selectedPlayer.name}
             </span>

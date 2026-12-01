@@ -59,7 +59,7 @@ export function JoinView({
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
-      <header className="max-w-lg w-full mx-auto px-5 py-5">
+      <header className="max-w-lg w-full mx-auto px-6 py-5">
         <button
           type="button"
           onClick={onBack}
@@ -70,10 +70,10 @@ export function JoinView({
         </button>
       </header>
 
-      <main className="flex-1 max-w-md w-full mx-auto px-5 pb-12 pt-4 flex flex-col">
-        <div className="bg-surface rounded-2xl border border-border p-6 sm:p-7 space-y-6">
-          <div className="space-y-1">
-            <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-text">
+      <main className="flex-1 max-w-md w-full mx-auto px-6 pb-12 pt-4 flex flex-col">
+        <div className="card p-5 sm:p-6 space-y-6">
+          <div className="space-y-1.5">
+            <h1 className="font-display font-semibold text-[28px] tracking-tight text-text leading-tight">
               Join a round
             </h1>
             <p className="text-sm text-muted">
@@ -83,7 +83,7 @@ export function JoinView({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="join-code" className="block text-xs font-bold text-muted mb-1.5">
+              <label htmlFor="join-code" className="field-label block mb-2">
                 Room code
               </label>
               <input
@@ -95,12 +95,12 @@ export function JoinView({
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
                 placeholder="ABC12"
-                className="w-full h-12 rounded-[14px] border border-border focus:border-accent focus:outline-none bg-surface-2 px-4 font-mono font-bold text-lg tracking-widest uppercase text-text placeholder:text-faint"
+                className="w-full h-12 rounded-[14px] border border-border focus:border-text focus:outline-none bg-surface px-4 font-mono font-bold text-lg tracking-[0.1em] uppercase text-text placeholder:text-faint tabular-nums"
               />
             </div>
 
             <div>
-              <label htmlFor="join-name" className="block text-xs font-bold text-muted mb-1.5">
+              <label htmlFor="join-name" className="field-label block mb-2">
                 Your name
               </label>
               <input
@@ -110,12 +110,12 @@ export function JoinView({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Sam"
-                className="w-full h-12 rounded-[14px] border border-border focus:border-accent focus:outline-none bg-surface-2 px-4 text-base font-medium text-text placeholder:text-faint"
+                className="w-full h-12 rounded-[14px] border border-border focus:border-text focus:outline-none bg-surface px-4 text-base text-text placeholder:text-faint"
               />
             </div>
 
             {errorMsg && (
-              <p className="text-xs font-semibold text-danger" role="alert">
+              <p className="text-sm font-medium text-danger" role="alert">
                 {errorMsg}
               </p>
             )}
@@ -123,7 +123,7 @@ export function JoinView({
             <button
               type="submit"
               disabled={joining}
-              className="btn-primary w-full h-12 text-sm flex items-center justify-center gap-2 cursor-pointer mt-2"
+              className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer mt-8"
             >
               {joining ? 'Setting things up…' : 'Let me in'}
               <ArrowRight className="w-4 h-4" />

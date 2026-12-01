@@ -1,118 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  /* Neutrals — warm gallery paper & sunlit ivory (light mode) */
-  --bg:            #F7F5F0;
-  --surface:       #FFFFFF;
-  --surface-2:     #EFECE4;
-  --border:        #E4DFD4;
-  --text:          #1B1E1D;
-  --text-muted:    #626662;
-  --text-faint:    #93968F;
-  --cast-text:     #121413;
+  /* Canvas — one warm neutral, nothing else */
+  --bg:         #FBF9F6;
+  --surface:    #FFFFFF;
+  --surface-2:  #F4F1EC;
 
-  /* Accent — refined persimmon coral (warm, playful, matured) */
-  --accent:        #D95F43;
-  --accent-hover:  #C24E33;
-  --accent-soft:   #FCEAE5;
-  --btn-primary-text: #FFFFFF;
+  /* Text — three steps, that's all */
+  --text:       #1A1713;
+  --text-muted: #6B6259;
+  --text-faint: #A39A90;
+  --cast-text:  #1A1713;
 
-  /* Semantic */
-  --success:       #277D5B;
-  --success-soft:  #E1F1E9;
-  --danger:        #C64545;
-  --danger-soft:   #FBE6E6;
-  --warning:       #C48418;
-  --warning-soft:  #FBF0D6;
+  /* Border — one hairline */
+  --border:     #EAE5DE;
 
-  /* Medals */
-  --medal-gold-fg:   #A66E0E;
-  --medal-gold-bg:   #FBF0D6;
-  --medal-silver-fg: #626662;
-  --medal-silver-bg: #EFECE4;
-  --medal-bronze-fg: #8B5338;
-  --medal-bronze-bg: #F3E4D9;
+  /* Accent — ONE color for the whole app */
+  --accent:           #1A1713;
+  --accent-hover:     #2E2923;
+  --accent-soft:      #F4F1EC;
+  --btn-primary-text: #FBF9F6;
 
-  /* Per-state accents */
-  --state-lobby:        #2E6F78;
-  --state-lobby-hover:  #235960;
-  --state-lobby-soft:   #E3F0F2;
-  --state-question:     #D95F43;
-  --state-question-hover: #C24E33;
-  --state-question-soft:  #FCEAE5;
-  --state-reveal:       #277D5B;
-  --state-reveal-hover: #1E6348;
-  --state-reveal-soft:  #E1F1E9;
-  --state-podium:       #C48418;
-  --state-podium-hover: #A36C0E;
-  --state-podium-soft:  #FBF0D6;
+  /* Semantic — used only on reveal & timer thresholds */
+  --success:      #1F9D6B;
+  --success-soft: #FFFFFF;
+  --danger:       #C94040;
+  --danger-soft:  #FFFFFF;
+  --warning:      #B58600;
+  --warning-soft: #FBF9F6;
+
+  /* Typography scale */
+  --text-display: 44px;
+  --text-h1:      28px;
+  --text-h2:      20px;
+  --text-body:    16px;
+  --text-meta:    14px;
+  --text-label:   13px;
+
+  /* Spacing scale (4px base) */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:            #141618;
-    --surface:       #1C1F22;
-    --surface-2:     #25292D;
-    --border:        #32373C;
-    --text:          #F2F0EB;
-    --text-muted:    #A9ADB2;
-    --text-faint:    #787D82;
-    --cast-text:     #F8F7F4;
+    --bg:         #12100D;
+    --surface:    #1C1915;
+    --surface-2:  #262219;
 
-    --accent:        #E87D61;
-    --accent-hover:  #F2947B;
-    --accent-soft:   #33201B;
-    --btn-primary-text: #141618;
+    --text:       #F5F1EA;
+    --text-muted: #A8A096;
+    --text-faint: #6E665D;
+    --cast-text:  #F5F1EA;
 
-    --success:       #4CB086;
-    --success-soft:  #162E24;
-    --danger:        #E36868;
-    --danger-soft:   #381D1D;
-    --warning:       #E3A73B;
-    --warning-soft:  #2E2413;
+    --border:     #2E2A23;
 
-    --medal-gold-fg:   #E3A73B;
-    --medal-gold-bg:   #2E2413;
-    --medal-silver-fg: #A9ADB2;
-    --medal-silver-bg: #25292D;
-    --medal-bronze-fg: #D4956E;
-    --medal-bronze-bg: #2F2119;
+    --accent:           #F5F1EA;
+    --accent-hover:     #E5DFD5;
+    --accent-soft:      #262219;
+    --btn-primary-text: #12100D;
 
-    --state-lobby:        #5FA8B3;
-    --state-lobby-hover:  #79BCC6;
-    --state-lobby-soft:   #182B2E;
-    --state-question:     #E87D61;
-    --state-question-hover: #F2947B;
-    --state-question-soft:  #33201B;
-    --state-reveal:       #4CB086;
-    --state-reveal-hover: #67C59E;
-    --state-reveal-soft:  #162E24;
-    --state-podium:       #E3A73B;
-    --state-podium-hover: #F0BC5E;
-    --state-podium-soft:  #2E2413;
+    --success:      #34C48A;
+    --success-soft: #1C1915;
+    --danger:       #FF6B6B;
+    --danger-soft:  #1C1915;
+    --warning:      #E8B33A;
+    --warning-soft: #12100D;
   }
-}
-
-.state-lobby {
-  --accent: var(--state-lobby);
-  --accent-hover: var(--state-lobby-hover);
-  --accent-soft: var(--state-lobby-soft);
-}
-.state-question {
-  --accent: var(--state-question);
-  --accent-hover: var(--state-question-hover);
-  --accent-soft: var(--state-question-soft);
-}
-.state-reveal {
-  --accent: var(--state-reveal);
-  --accent-hover: var(--state-reveal-hover);
-  --accent-soft: var(--state-reveal-soft);
-}
-.state-podium {
-  --accent: var(--state-podium);
-  --accent-hover: var(--state-podium-hover);
-  --accent-soft: var(--state-podium-soft);
-  --btn-primary-text: #141618;
 }
 
 @theme {
@@ -143,6 +104,7 @@
   html,
   body {
     font-family: var(--font-sans);
+    font-size: var(--text-body);
     background-color: var(--bg);
     color: var(--text);
     overflow-x: clip;
@@ -160,43 +122,17 @@
   }
 }
 
-/* The three signature gradients (and only these three) */
-.bg-hero {
-  background:
-    radial-gradient(1000px 520px at 8% -12%, rgba(217, 95, 67, 0.09) 0%, transparent 60%),
-    radial-gradient(850px 460px at 96% 10%, rgba(46, 111, 120, 0.09) 0%, transparent 55%),
-    var(--bg);
-}
-
-.bg-question {
-  background:
-    radial-gradient(700px 400px at 50% -20%, rgba(217, 95, 67, 0.09) 0%, transparent 60%),
-    var(--bg);
-}
-
+/* Flat surfaces; optional 3% top wash on podium only */
 .bg-podium {
   background:
-    radial-gradient(800px 500px at 50% -10%, rgba(196, 132, 24, 0.14) 0%, transparent 65%),
-    radial-gradient(600px 400px at 10% 100%, rgba(217, 95, 67, 0.07) 0%, transparent 60%),
+    radial-gradient(800px 400px at 50% -10%, rgba(0, 0, 0, 0.03) 0%, transparent 70%),
     var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
-  .bg-hero {
-    background:
-      radial-gradient(1000px 520px at 8% -12%, rgba(232, 125, 97, 0.10) 0%, transparent 60%),
-      radial-gradient(850px 460px at 96% 10%, rgba(95, 168, 179, 0.10) 0%, transparent 55%),
-      var(--bg);
-  }
-  .bg-question {
-    background:
-      radial-gradient(700px 400px at 50% -20%, rgba(232, 125, 97, 0.10) 0%, transparent 60%),
-      var(--bg);
-  }
   .bg-podium {
     background:
-      radial-gradient(800px 500px at 50% -10%, rgba(227, 167, 59, 0.12) 0%, transparent 65%),
-      radial-gradient(600px 400px at 10% 100%, rgba(232, 125, 97, 0.08) 0%, transparent 60%),
+      radial-gradient(800px 400px at 50% -10%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
       var(--bg);
   }
 }
@@ -207,14 +143,45 @@
   --text: var(--cast-text);
 }
 
-/* Buttons */
+/* Typography utilities */
+.field-label {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Surfaces — flat, hairline, no shadows */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: var(--space-5);
+}
+
+.card--interactive {
+  transition: border-color 140ms ease;
+}
+.card--interactive:hover {
+  border-color: var(--text-faint);
+}
+
+.list-row {
+  border-bottom: 1px solid var(--border);
+}
+.list-row:last-child {
+  border-bottom: none;
+}
+
+/* Buttons — zero shadows, single near-black primary */
 .btn-primary {
   background: var(--accent);
   color: var(--btn-primary-text);
   border-radius: 14px;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: background 120ms ease, transform 120ms ease;
+  font-weight: 500;
+  border: none;
+  transition: background 140ms ease, opacity 140ms ease;
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -222,24 +189,22 @@
 .btn-primary:disabled {
   background: var(--surface-2);
   color: var(--text-faint);
-  box-shadow: none;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
+  background: transparent;
+  border: 1px solid var(--border);
   color: var(--text);
   border-radius: 14px;
-  font-weight: 600;
-  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+  font-weight: 500;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
 }
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--text-faint);
 }
 .btn-secondary:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -247,66 +212,69 @@
   background: transparent;
   color: var(--text-muted);
   border-radius: 14px;
-  font-weight: 600;
-  transition: color 120ms ease, background 120ms ease;
+  font-weight: 500;
+  transition: color 140ms ease;
 }
 .btn-ghost:hover:not(:disabled) {
   color: var(--text);
 }
 
-/* Player answer buttons */
+/* Player answer buttons — border-only semantic shifts, zero shadows */
 .answer-btn {
   background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  font-size: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-body);
   font-weight: 500;
   color: var(--text);
+  text-align: left;
   max-width: 100%;
   overflow-wrap: anywhere;
-  transition: all 120ms ease;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
 .answer-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--text-faint);
 }
 .answer-btn--locked {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-hover);
+  border-color: var(--text);
+  background: var(--surface-2);
+  color: var(--text);
   font-weight: 600;
 }
 .answer-btn--correct {
-  background: var(--success-soft);
   border-color: var(--success);
   color: var(--success);
+  background: var(--surface);
 }
 .answer-btn--wrong {
-  background: var(--danger-soft);
   border-color: var(--danger);
   color: var(--danger);
-  opacity: 0.72;
+  background: var(--surface);
+  opacity: 0.6;
 }
 
-/* Room code display (lobby) */
+/* Room code — solid hairline, large tabular display type */
 .room-code {
   font-family: var(--font-mono);
+  font-size: var(--text-display);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  background: var(--surface-2);
-  border: 1.5px solid var(--border);
-  border-radius: 18px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
   max-width: 100%;
 }
 
-/* Timer */
+/* Timer — neutral text until threshold */
 .timer {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--success);
-  transition: color 300ms ease;
+  color: var(--text);
+  transition: color 250ms ease;
 }
 .timer--low {
   color: var(--warning);
@@ -315,34 +283,39 @@
   color: var(--danger);
 }
 
-/* Leaderboard rows */
+/* Leaderboard rows — flat hairline list */
 .lb-row {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+.lb-row:last-child {
+  border-bottom: none;
+}
 .lb-row--1st {
-  background: var(--warning-soft);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
 }
 .lb-row--2nd {
-  background: var(--surface-2);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 .lb-row--me {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: 1.5px solid var(--text);
+  outline-offset: -1.5px;
 }
 
-/* Podium medals */
+/* Podium blocks — flat neutral steps, muted type */
 .medal--gold {
-  color: var(--medal-gold-fg);
-  background: var(--medal-gold-bg);
+  color: var(--text);
+  background: var(--surface-2);
 }
 .medal--silver {
-  color: var(--medal-silver-fg);
-  background: var(--medal-silver-bg);
+  color: var(--text-muted);
+  background: var(--surface);
 }
 .medal--bronze {
-  color: var(--medal-bronze-fg);
-  background: var(--medal-bronze-bg);
+  color: var(--text-muted);
+  background: var(--surface);
 }
 
 .tabular-nums {

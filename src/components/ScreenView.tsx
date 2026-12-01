@@ -28,17 +28,7 @@ function formatNameList(names: string[]): string {
 }
 
 function getScreenStateClass(status: RoomStatus): string {
-  switch (status) {
-    case 'setup':
-    case 'lobby':
-      return 'state-lobby';
-    case 'question':
-      return 'state-question';
-    case 'reveal':
-      return 'state-reveal';
-    case 'finished':
-      return 'state-podium';
-  }
+  return status === 'finished' ? 'bg-podium' : '';
 }
 
 export function ScreenView({ code, onExitHome }: ScreenViewProps) {
@@ -128,41 +118,41 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
 
   return (
     <div className={`min-h-screen cast-mode flex flex-col ${getScreenStateClass(view.status)}`}>
-      {/* Quiet TV Screen Header (solid --bg, high-contrast --cast-text, zero gradients) */}
+      {/* Quiet TV Screen Header */}
       <header className="w-full border-b border-border bg-surface">
-        <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <div className="flex items-center gap-4 min-w-0">
-            <span className="font-display font-extrabold text-lg text-text whitespace-nowrap shrink-0">
+            <span className="font-display font-bold text-lg tracking-tight text-text whitespace-nowrap shrink-0">
               noggin
             </span>
-            <span className="font-mono text-sm font-bold text-accent whitespace-nowrap shrink-0">
-              TV Screen · Room {view.code}
+            <span className="field-label font-mono whitespace-nowrap shrink-0">
+              TV Screen · {view.code}
             </span>
             {view.title && (
-              <span className="text-sm font-semibold text-text truncate">· {view.title}</span>
+              <span className="text-sm text-muted truncate">· {view.title}</span>
             )}
           </div>
           {wsStatus === 'reconnecting' && (
-            <span className="text-xs font-semibold text-danger">Hold on — reconnecting…</span>
+            <span className="text-xs font-medium text-warning">Hold on — reconnecting…</span>
           )}
         </div>
       </header>
 
-      {/* SETUP / LOBBY (.state-lobby) */}
+      {/* SETUP / LOBBY */}
       {(view.status === 'setup' || view.status === 'lobby') && (
         <main className="flex-1 flex flex-col">
           <section className="border-b border-border bg-surface pt-10 pb-8 px-6">
             <div className="max-w-5xl mx-auto text-center space-y-5">
-              <p className="text-base font-bold text-text break-words">
+              <p className="text-base text-muted break-words">
                 Share this with the house · Join on your phone at{' '}
-                <span className="font-mono break-all">{getShareUrlInfo().effectiveHost}</span>
+                <span className="font-mono text-text break-all">{getShareUrlInfo().effectiveHost}</span>
               </p>
               <div className="inline-block">
                 <span className="room-code inline-block text-6xl sm:text-8xl px-12 py-6 leading-none tabular-nums">
                   {view.code}
                 </span>
               </div>
-              <p className="text-base font-semibold text-text tabular-nums">
+              <p className="text-base text-muted tabular-nums">
                 {view.status === 'setup'
                   ? 'Host is setting up the round…'
                   : view.players.length === 0
@@ -174,28 +164,28 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
 
           <div className="max-w-5xl w-full mx-auto px-6 py-10 flex-1">
             {view.players.length === 0 ? (
-              <div className="bg-surface rounded-3xl border border-border p-12 text-center space-y-3">
-                <MascotIllustration className="w-36 h-36 mx-auto" />
-                <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-text">
+              <div className="bg-surface rounded-2xl border border-border p-12 text-center space-y-3">
+                <MascotIllustration className="w-32 h-32 mx-auto" />
+                <h1 className="font-display font-semibold text-2xl sm:text-3xl text-text">
                   Nobody yet. Share the code.
                 </h1>
                 <p className="text-base text-muted">
-                  Enter code <span className="font-mono font-bold text-accent">{view.code}</span> on your phone to hop in.
+                  Enter code <span className="font-mono font-semibold text-text">{view.code}</span> on your phone to hop in.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <h2 className="font-display font-extrabold text-2xl text-text flex items-center gap-2">
-                  <Users className="w-6 h-6 text-accent" />
+                <h2 className="field-label flex items-center gap-2 tabular-nums">
+                  <Users className="w-4 h-4 text-muted" />
                   Players · {view.players.length}
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                   {view.players.map((p) => (
                     <div
                       key={p.id}
                       className="bg-surface rounded-2xl border border-border px-5 py-4"
                     >
-                      <p className="font-display font-bold text-xl text-text truncate">{p.name}</p>
+                      <p className="font-display font-medium text-lg text-text truncate">{p.name}</p>
                     </div>
                   ))}
                 </div>
@@ -205,7 +195,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
         </main>
       )}
 
-      {/* QUESTION (.state-question) */}
+      {/* QUESTION */}
       {view.status === 'question' && view.currentQuestion && (
         <main className="flex-1 flex flex-col">
           <section className="border-b border-border bg-surface pt-8 pb-6 px-6">
@@ -216,10 +206,10 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
               />
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div>
-                  <p className="font-mono font-bold text-base text-accent tabular-nums">
+                  <p className="field-label font-mono tabular-nums">
                     Question {view.currentQuestionIndex + 1} of {view.totalQuestions}
                   </p>
-                  <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-text mt-2 leading-tight text-balance">
+                  <h1 className="font-display font-semibold text-3xl sm:text-5xl text-text mt-2 leading-tight text-balance">
                     {view.currentQuestion.prompt}
                   </h1>
                 </div>
@@ -234,19 +224,19 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
 
           <div className="max-w-5xl w-full mx-auto px-6 py-8 space-y-6 flex-1">
             {view.isPaused && (
-              <div className="rounded-2xl bg-surface border border-border px-5 py-3 flex items-center justify-center gap-2 font-bold text-base text-text">
-                <PauseCircle className="w-5 h-5 text-accent" />
+              <div className="rounded-2xl bg-surface border border-border px-5 py-3 flex items-center justify-center gap-2 font-medium text-base text-text">
+                <PauseCircle className="w-5 h-5 text-muted" />
                 Round paused — waiting for host
               </div>
             )}
 
             <div className="flex items-center justify-between gap-4 bg-surface rounded-2xl border border-border px-6 py-4">
-              <span className="font-display font-bold text-xl text-text tabular-nums">
+              <span className="font-medium text-lg text-text tabular-nums">
                 Answered · {view.answeredCount} of {view.players.length}
               </span>
-              <div className="flex-1 max-w-sm h-3.5 rounded-full bg-surface-2 border border-border overflow-hidden">
+              <div className="flex-1 max-w-sm h-2 rounded-full bg-surface-2 overflow-hidden">
                 <div
-                  className="h-full bg-accent transition-all duration-200"
+                  className="h-full bg-text transition-all duration-200"
                   style={{
                     width: `${view.players.length > 0 ? Math.round((view.answeredCount / view.players.length) * 100) : 0}%`,
                   }}
@@ -254,16 +244,16 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {view.currentQuestion.options.map((opt, idx) => (
                 <div
                   key={idx}
-                  className="bg-surface rounded-2xl border-2 border-border px-7 py-6 flex items-center gap-5"
+                  className="bg-surface rounded-2xl border border-border px-6 py-5 flex items-center gap-4"
                 >
-                  <span className="w-12 h-12 rounded-full bg-accent-soft border border-accent text-accent flex items-center justify-center font-display font-extrabold text-xl shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-surface-2 border border-border text-muted flex items-center justify-center font-display font-semibold text-base shrink-0">
                     {OPTION_LETTERS[idx]}
                   </span>
-                  <span className="font-display font-bold text-2xl sm:text-3xl text-text leading-snug">
+                  <span className="font-display font-medium text-2xl sm:text-3xl text-text leading-snug">
                     {opt}
                   </span>
                 </div>
@@ -273,7 +263,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
         </main>
       )}
 
-      {/* REVEAL (.state-reveal) */}
+      {/* REVEAL */}
       {view.status === 'reveal' && view.currentQuestion && (
         <main className="flex-1 flex flex-col">
           <section className="border-b border-border bg-surface pt-8 pb-6 px-6">
@@ -282,15 +272,15 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                 total={view.totalQuestions}
                 currentIndex={view.currentQuestionIndex}
               />
-              <p className="font-mono font-bold text-sm text-accent tabular-nums">
+              <p className="field-label font-mono tabular-nums">
                 Question {view.currentQuestionIndex + 1} of {view.totalQuestions}
               </p>
-              <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-text leading-tight text-balance">
+              <h1 className="font-display font-semibold text-3xl sm:text-4xl text-text leading-tight text-balance">
                 {view.currentQuestion.prompt}
               </h1>
               {view.currentQuestion.correctIndex !== undefined && (
-                <div className="inline-flex items-center gap-2 rounded-[14px] bg-success-soft border border-success px-4 py-2 text-base sm:text-lg font-bold text-success">
-                  <Check className="w-5 h-5 stroke-[2.5] shrink-0" />
+                <div className="inline-flex items-center gap-2 rounded-[14px] bg-surface border border-success px-4 py-2 text-base sm:text-lg font-medium text-success">
+                  <Check className="w-5 h-5 stroke-[2] shrink-0" />
                   <span>
                     The answer was: {OPTION_LETTERS[view.currentQuestion.correctIndex]}.{' '}
                     {view.currentQuestion.options[view.currentQuestion.correctIndex]}
@@ -301,7 +291,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
           </section>
 
           <div className="max-w-5xl w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
-            <div className="lg:col-span-7 space-y-4">
+            <div className="lg:col-span-7 space-y-3">
               {view.currentQuestion.options.map((opt, idx) => {
                 const isCorrect = idx === view.currentQuestion?.correctIndex;
                 const count = view.answerDistribution[idx] ?? 0;
@@ -310,26 +300,30 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                 return (
                   <div
                     key={idx}
-                    className={`rounded-2xl border-2 p-5 ${
-                      isCorrect ? 'bg-success-soft border-success' : 'bg-surface border-border'
+                    className={`rounded-2xl border bg-surface p-5 ${
+                      isCorrect ? 'border-success' : 'border-border'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span
-                          className={`w-10 h-10 rounded-full border flex items-center justify-center font-display font-bold text-base shrink-0 ${
+                          className={`w-9 h-9 rounded-full border flex items-center justify-center font-display font-semibold text-sm shrink-0 ${
                             isCorrect
-                              ? 'bg-success border-success text-on-accent'
-                              : 'bg-surface-2 border-border text-muted'
+                              ? 'border-success text-success bg-surface'
+                              : 'border-border text-muted bg-surface-2'
                           }`}
                         >
-                          {isCorrect ? <Check className="w-5 h-5 stroke-[2.5]" /> : OPTION_LETTERS[idx]}
+                          {isCorrect ? <Check className="w-4 h-4 stroke-[2]" /> : OPTION_LETTERS[idx]}
                         </span>
-                        <span className="font-display font-bold text-xl text-text truncate">
+                        <span
+                          className={`font-display font-medium text-xl truncate ${
+                            isCorrect ? 'text-success' : 'text-text'
+                          }`}
+                        >
                           {opt}
                         </span>
                       </div>
-                      <span className="font-mono font-bold text-base text-text tabular-nums shrink-0">
+                      <span className="font-mono text-base text-muted tabular-nums shrink-0">
                         {count} ({pct}%)
                       </span>
                     </div>
@@ -340,7 +334,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
 
             <div className="lg:col-span-5 bg-surface rounded-2xl border border-border overflow-hidden">
               <div className="px-6 py-4 border-b border-border">
-                <h2 className="font-display font-extrabold text-xl text-text">Leaderboard</h2>
+                <h2 className="field-label">Leaderboard</h2>
               </div>
               <div>
                 {view.leaderboard.slice(0, 5).map((entry) => {
@@ -353,17 +347,17 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                   return (
                     <div
                       key={entry.id}
-                      className={`${rowTone} px-6 py-3 flex items-center justify-between gap-3`}
+                      className={`${rowTone} px-6 py-3.5 flex items-center justify-between gap-3`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-full border border-border bg-surface font-mono font-bold text-xs text-text flex items-center justify-center tabular-nums shrink-0">
-                          {entry.rank}
+                        <span className="font-mono text-xs text-faint w-6 tabular-nums shrink-0">
+                          {entry.rank}.
                         </span>
-                        <span className="font-display font-bold text-lg text-text truncate">
+                        <span className="font-medium text-lg text-text truncate">
                           {entry.name}
                         </span>
                       </div>
-                      <span className="font-mono font-bold text-lg text-text tabular-nums shrink-0">
+                      <span className="font-mono font-semibold text-lg text-text tabular-nums shrink-0">
                         {entry.score}
                       </span>
                     </div>
@@ -375,18 +369,18 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
         </main>
       )}
 
-      {/* FINISHED (.state-podium, flat --bg in cast-mode) */}
+      {/* FINISHED */}
       {view.status === 'finished' && (
         <main className="flex-1 flex flex-col">
           <ConfettiBurst triggerKey={`screen-finished-${view.roundNumber}`} count={110} />
-          <section className="pt-8 pb-4 px-6 text-center">
-            <p className="text-sm font-bold text-accent">
+          <section className="pt-10 pb-4 px-6 text-center">
+            <p className="field-label">
               {view.title} · Room {view.code}
             </p>
-            <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-text mt-1">
+            <h1 className="font-display font-semibold text-4xl sm:text-6xl tracking-tight text-text mt-1">
               That&apos;s a wrap.
             </h1>
-            <p className="text-base sm:text-lg font-semibold text-text mt-2 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-muted mt-2 max-w-2xl mx-auto">
               {finishedSubtitle}
             </p>
           </section>

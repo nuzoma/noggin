@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Check,
-  ClipboardList,
-  Layers,
   Pencil,
   Plus,
   Trash2,
@@ -27,9 +26,54 @@ interface QuestionEditorProps {
   onOpenLobby: () => void;
 }
 
+interface PresetCategory {
+  id: string;
+  emoji: string;
+  title: string;
+  packIds: string[];
+}
+
+const PRESET_CATEGORIES: PresetCategory[] = [
+  {
+    id: 'everyday',
+    emoji: '🎯',
+    title: 'Everyday & Mix',
+    packIds: ['living-room-mix', 'kitchen-food', 'fast-odd', 'everyday-oddities'],
+  },
+  {
+    id: 'world',
+    emoji: '🌍',
+    title: 'World & History',
+    packIds: ['world-places', 'history-makers'],
+  },
+  {
+    id: 'culture',
+    emoji: '🎬',
+    title: 'Screen & Sport',
+    packIds: ['screen-sound', 'sports-games'],
+  },
+  {
+    id: 'science',
+    emoji: '🔬',
+    title: 'Science & Wild',
+    packIds: ['weird-science', 'nature-wild'],
+  },
+  {
+    id: 'bible',
+    emoji: '📖',
+    title: 'Bible & Scripture',
+    packIds: ['bible-basics', 'parables-letters'],
+  },
+];
+
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const MIN_QUESTIONS = 10;
 const MAX_QUESTIONS = 50;
+
+function estimateMinutes(questions: QuestionInput[]): number {
+  const totalSec = questions.reduce((sum, q) => sum + (q.timeLimitSec ?? 20) + 6, 0);
+  return Math.max(1, Math.round(totalSec / 60));
+}
 
 export function QuestionEditor({
   title,
@@ -48,12 +92,14 @@ export function QuestionEditor({
   const [startError, setStartError] = useState<string | null>(null);
 
   const [showPresetsModal, setShowPresetsModal] = useState(false);
+  const [presetCategoryId, setPresetCategoryId] = useState<string | null>(null);
+  const [previewPackId, setPreviewPackId] = useState<string | null>(null);
   const [presetTimeSec, setPresetTimeSec] = useState<'default' | number>('default');
+
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
-  const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
 
   useEffect(() => {
     setRoundTitle(title);
@@ -210,7 +256,8 @@ export function QuestionEditor({
       setRoundTitle(pack.title);
       onTitleChange(pack.title);
     }
-    setPendingPresetId(null);
+    setPresetCategoryId(null);
+    setPreviewPackId(null);
     setShowPresetsModal(false);
     setStartError(null);
   };
@@ -239,22 +286,38 @@ export function QuestionEditor({
     onOpenLobby();
   };
 
+  const openPresetsLibrary = () => {
+    setPresetCategoryId(null);
+    setPreviewPackId(null);
+    setShowPresetsModal(true);
+  };
+
   const canStart = questions.length >= MIN_QUESTIONS;
   const countStatus =
     questions.length < MIN_QUESTIONS
-      ? `${questions.length} of ${MIN_QUESTIONS} minimum`
-      : `${questions.length} of ${MAX_QUESTIONS} · Ready to host`;
+      ? `${questions.length} of ${MIN_QUESTIONS} min`
+      : `${questions.length} of ${MAX_QUESTIONS} · Ready`;
+
+  const selectedCategory = presetCategoryId
+    ? PRESET_CATEGORIES.find((c) => c.id === presetCategoryId) ?? null
+    : null;
+  const categoryPacks = selectedCategory
+    ? PRESET_PACKS.filter((p) => selectedCategory.packIds.includes(p.id))
+    : PRESET_PACKS;
+  const previewPack = previewPackId
+    ? PRESET_PACKS.find((p) => p.id === previewPackId) ?? null
+    : null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+    <div className="max-w-6xl mx-auto px-6 py-8 sm:py-10 space-y-8 min-w-0">
       {/* Streamlined Setup Bar */}
-      <div className="pb-5 border-b border-border flex flex-col lg:flex-row lg:items-end justify-between gap-4 min-w-0">
+      <div className="pb-6 border-b border-border flex flex-col lg:flex-row lg:items-end justify-between gap-5 min-w-0">
         <div className="space-y-2 flex-1 min-w-0 max-w-lg">
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="round-title" className="text-xs font-bold text-muted">
+            <label htmlFor="round-title" className="field-label">
               Round title
             </label>
-            <span className="font-mono text-xs font-semibold text-muted tabular-nums whitespace-nowrap">
+            <span className="font-mono text-[13px] font-medium text-faint tabular-nums whitespace-nowrap">
               {countStatus}
             </span>
           </div>
@@ -266,26 +329,22 @@ export function QuestionEditor({
             onChange={(e) => setRoundTitle(e.target.value)}
             onBlur={() => onTitleChange(roundTitle)}
             placeholder="Untitled house round"
-            className="w-full min-w-0 h-11 rounded-[14px] border border-border focus:border-accent bg-surface px-4 text-base font-display font-bold text-text placeholder:text-faint focus:outline-none"
+            className="w-full min-w-0 h-12 rounded-[14px] border border-border focus:border-text bg-surface px-4 text-base font-display font-semibold text-text placeholder:text-faint focus:outline-none"
           />
           {startError && (
-            <p className="text-xs font-semibold text-danger" role="alert">
+            <p className="text-sm font-medium text-danger" role="alert">
               {startError}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              setPendingPresetId(null);
-              setShowPresetsModal(true);
-            }}
-            className="btn-secondary inline-flex items-center gap-2 px-4 h-11 text-sm whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={openPresetsLibrary}
+            className="btn-secondary px-5 h-[52px] text-sm whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Layers className="w-4 h-4" />
-            Preset rounds
+            Preset library
           </button>
           <button
             type="button"
@@ -293,16 +352,15 @@ export function QuestionEditor({
               setImportErrors([]);
               setShowImportModal(true);
             }}
-            className="btn-secondary inline-flex items-center gap-2 px-4 h-11 text-sm whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-ghost px-4 h-[52px] text-sm whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <ClipboardList className="w-4 h-4" />
             Paste a list
           </button>
           <button
             type="button"
             onClick={handleTryOpenLobby}
-            className={`btn-primary inline-flex items-center gap-2 px-5 sm:px-6 h-11 text-sm whitespace-nowrap shrink-0 cursor-pointer ${
-              !canStart ? 'opacity-65' : ''
+            className={`btn-primary inline-flex items-center gap-2 px-6 h-[52px] text-base whitespace-nowrap shrink-0 cursor-pointer ${
+              !canStart ? 'opacity-60' : ''
             }`}
           >
             {canStart ? 'Start round' : 'Start round (needs 10+)'}
@@ -312,14 +370,14 @@ export function QuestionEditor({
       </div>
 
       {/* Main Two-Column Setup Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Single Question Composer */}
         <form
           onSubmit={handleSaveQuestion}
-          className="lg:col-span-5 bg-surface rounded-2xl border border-border p-5 space-y-4 min-w-0"
+          className="lg:col-span-5 card space-y-5 min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display font-bold text-base text-text">
+            <h2 className="font-display font-semibold text-base text-text">
               {editingIndex !== null ? `Edit question #${editingIndex + 1}` : 'Add a question'}
             </h2>
             {(editingIndex !== null || prompt || options.some((o) => o)) && (
@@ -334,7 +392,7 @@ export function QuestionEditor({
           </div>
 
           <div>
-            <label htmlFor="question-prompt" className="sr-only">
+            <label htmlFor="question-prompt" className="field-label block mb-2">
               Question
             </label>
             <textarea
@@ -343,32 +401,28 @@ export function QuestionEditor({
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Write your question…"
-              className="w-full rounded-[14px] border border-border focus:border-accent focus:outline-none px-3.5 py-2.5 text-sm bg-surface-2 text-text placeholder:text-faint resize-none"
+              className="w-full rounded-[14px] border border-border focus:border-text focus:outline-none px-4 py-3 text-base bg-surface text-text placeholder:text-faint resize-none"
             />
           </div>
 
-          <div className="space-y-2 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted">
-                Options — tap letter for correct answer
-              </span>
-            </div>
-            <div className="space-y-2 min-w-0">
+          <div className="space-y-3 min-w-0">
+            <span className="field-label block">Options — tap letter for correct</span>
+            <div className="space-y-2.5 min-w-0">
               {options.map((val, idx) => {
                 const isCorrect = correctIndex === idx;
                 return (
-                  <div key={idx} className="flex items-center gap-2 min-w-0">
+                  <div key={idx} className="flex items-center gap-2.5 min-w-0">
                     <button
                       type="button"
                       onClick={() => setCorrectIndex(idx)}
                       aria-label={`Mark option ${OPTION_LETTERS[idx]} as correct`}
-                      className={`w-9 h-9 rounded-full border-[1.5px] flex items-center justify-center font-display font-bold text-xs shrink-0 transition-colors cursor-pointer ${
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center font-display font-semibold text-xs shrink-0 transition-colors cursor-pointer ${
                         isCorrect
-                          ? 'bg-success-soft border-success text-success'
-                          : 'bg-surface border-border text-muted hover:border-accent hover:text-accent'
+                          ? 'bg-accent border-accent text-on-accent'
+                          : 'bg-surface border-border text-muted hover:border-text-faint hover:text-text'
                       }`}
                     >
-                      {isCorrect ? <Check className="w-4 h-4 stroke-[2.5]" /> : OPTION_LETTERS[idx]}
+                      {isCorrect ? <Check className="w-4 h-4 stroke-[2.2]" /> : OPTION_LETTERS[idx]}
                     </button>
                     <input
                       type="text"
@@ -379,7 +433,7 @@ export function QuestionEditor({
                         setOptions(next);
                       }}
                       placeholder={`Option ${OPTION_LETTERS[idx]}`}
-                      className="flex-1 min-w-0 w-full h-10 rounded-[12px] border border-border focus:border-accent focus:outline-none px-3.5 text-sm bg-surface-2 text-text placeholder:text-faint"
+                      className="flex-1 min-w-0 w-full h-11 rounded-[12px] border border-border focus:border-text focus:outline-none px-3.5 text-sm bg-surface text-text placeholder:text-faint"
                     />
                   </div>
                 );
@@ -390,7 +444,7 @@ export function QuestionEditor({
               <button
                 type="button"
                 onClick={handleAddOptionField}
-                className="btn-ghost inline-flex items-center gap-1 text-xs px-1.5 py-1 cursor-pointer"
+                className="btn-ghost inline-flex items-center gap-1.5 text-sm px-1.5 py-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add option
@@ -398,14 +452,14 @@ export function QuestionEditor({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/70">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
             <div className="flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 border border-border">
               {[5, 10, 15, 20, 30].map((sec) => (
                 <button
                   key={sec}
                   type="button"
                   onClick={() => setTimeLimitSec(sec)}
-                  className={`px-2 py-1 rounded-[8px] text-xs font-mono font-bold tabular-nums transition-colors cursor-pointer ${
+                  className={`px-2 py-1 rounded-[8px] text-xs font-mono font-semibold tabular-nums transition-colors cursor-pointer ${
                     timeLimitSec === sec
                       ? 'bg-accent text-on-accent'
                       : 'text-muted hover:text-text'
@@ -418,7 +472,7 @@ export function QuestionEditor({
 
             <button
               type="submit"
-              className="btn-primary inline-flex items-center gap-1.5 px-4 h-10 text-sm cursor-pointer whitespace-nowrap shrink-0"
+              className="btn-primary inline-flex items-center gap-1.5 px-5 h-11 text-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               {editingIndex !== null ? 'Save edit' : 'Add question'}
@@ -426,18 +480,18 @@ export function QuestionEditor({
           </div>
 
           {formError && (
-            <p className="text-xs font-semibold text-danger" role="alert">
+            <p className="text-sm font-medium text-danger" role="alert">
               {formError}
             </p>
           )}
         </form>
 
         {/* Right: Clean Question Queue */}
-        <div className="lg:col-span-7 space-y-2.5 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div className="flex items-baseline gap-2.5">
-              <h2 className="font-display font-bold text-base text-text">Question queue</h2>
-              <span className="text-xs font-mono text-muted tabular-nums">
+        <div className="lg:col-span-7 space-y-3 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="flex items-baseline gap-3">
+              <h2 className="field-label">Question queue</h2>
+              <span className="text-[13px] font-mono text-faint tabular-nums">
                 {questions.length} / {MAX_QUESTIONS}
               </span>
             </div>
@@ -448,16 +502,14 @@ export function QuestionEditor({
                 firstTimer !== undefined && questions.every((q) => q.timeLimitSec === firstTimer);
               return (
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-semibold text-muted whitespace-nowrap">
-                    All timers
-                  </span>
+                  <span className="field-label whitespace-nowrap">All timers</span>
                   <div className="flex items-center gap-0.5 p-0.5 rounded-[10px] bg-surface-2 border border-border">
                     {[5, 10, 15, 20, 30].map((sec) => (
                       <button
                         key={sec}
                         type="button"
                         onClick={() => handleApplyAllTimers(sec)}
-                        className={`px-2 py-1 rounded-[7px] text-[11px] font-mono font-bold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-2 py-1 rounded-[7px] text-[12px] font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
                           allSameTimer && firstTimer === sec
                             ? 'bg-accent text-on-accent'
                             : 'text-muted hover:text-text'
@@ -473,18 +525,18 @@ export function QuestionEditor({
           </div>
 
           {questions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center space-y-3">
-              <p className="font-display font-bold text-base text-text">No questions yet</p>
+            <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center space-y-4">
+              <p className="font-display font-semibold text-base text-text">No questions yet</p>
               <p className="text-sm text-muted max-w-sm mx-auto">
-                Add questions on the left, paste a list, or load a ready-made preset round.
+                Add questions on the left, paste a list, or pick a pack from the preset library.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => setShowPresetsModal(true)}
-                  className="btn-secondary px-4 py-2 text-xs cursor-pointer"
+                  onClick={openPresetsLibrary}
+                  className="btn-secondary px-4 h-10 text-sm cursor-pointer"
                 >
-                  Browse preset rounds
+                  Browse preset library
                 </button>
                 <button
                   type="button"
@@ -492,7 +544,7 @@ export function QuestionEditor({
                     setImportErrors([]);
                     setShowImportModal(true);
                   }}
-                  className="btn-ghost px-3 py-2 text-xs cursor-pointer"
+                  className="btn-ghost px-4 h-10 text-sm cursor-pointer"
                 >
                   Paste a list
                 </button>
@@ -505,23 +557,23 @@ export function QuestionEditor({
                 return (
                   <div
                     key={q.id}
-                    className={`px-4 py-3 flex items-start justify-between gap-3 min-w-0 transition-colors ${
-                      isEditing ? 'bg-accent-soft/45' : 'hover:bg-surface-2/40'
+                    className={`px-5 py-3.5 flex items-start justify-between gap-3 min-w-0 transition-colors ${
+                      isEditing ? 'bg-surface-2' : 'hover:bg-surface-2/40'
                     }`}
                   >
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-baseline gap-2 min-w-0">
-                        <span className="font-mono text-xs font-bold text-faint tabular-nums shrink-0">
+                      <div className="flex items-baseline gap-2.5 min-w-0">
+                        <span className="font-mono text-xs text-faint tabular-nums shrink-0">
                           {idx + 1}.
                         </span>
-                        <p className="font-display font-semibold text-sm text-text leading-snug break-words">
+                        <p className="font-display font-medium text-sm text-text leading-snug break-words">
                           {q.prompt}
                         </p>
                       </div>
-                      <p className="pl-5 text-xs text-muted truncate">
-                        <span className="font-mono tabular-nums">{q.timeLimitSec}s</span>
+                      <p className="pl-5 text-[13px] text-muted truncate">
+                        <span className="font-mono tabular-nums text-faint">{q.timeLimitSec}s</span>
                         {' · '}
-                        <span className="font-semibold text-success">
+                        <span>
                           {OPTION_LETTERS[q.correctIndex]}. {q.options[q.correctIndex]}
                         </span>
                       </p>
@@ -533,7 +585,7 @@ export function QuestionEditor({
                         onClick={() => handleMove(idx, -1)}
                         disabled={idx === 0}
                         aria-label="Move question up"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 hover:text-text disabled:opacity-25 cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-25 cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -542,7 +594,7 @@ export function QuestionEditor({
                         onClick={() => handleMove(idx, 1)}
                         disabled={idx === questions.length - 1}
                         aria-label="Move question down"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 hover:text-text disabled:opacity-25 cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-25 cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -550,7 +602,7 @@ export function QuestionEditor({
                         type="button"
                         onClick={() => handleEditClick(idx)}
                         aria-label="Edit question"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 hover:text-accent cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -558,7 +610,7 @@ export function QuestionEditor({
                         type="button"
                         onClick={() => handleDelete(idx)}
                         aria-label="Delete question"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-danger cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -571,46 +623,73 @@ export function QuestionEditor({
         </div>
       </div>
 
-      {/* Preset Rounds Modal */}
+      {/* Preset Library Modal (Design System v2: Category grid -> Divider pack list -> Pack preview) */}
       {showPresetsModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Preset rounds"
+          aria-label="Preset library"
         >
-          <div className="bg-surface rounded-3xl border border-border w-full max-w-xl max-h-[88vh] flex flex-col p-5 sm:p-6 gap-4 min-w-0">
+          <div className="bg-surface rounded-2xl border border-border w-full max-w-xl max-h-[88vh] flex flex-col p-6 gap-5 min-w-0">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="font-display font-extrabold text-xl text-text">Preset rounds</h2>
-                <p className="text-xs text-muted mt-0.5">
-                  One tap loads 10 ready-to-play questions. Tweak or add more anytime.
+              <div className="min-w-0 space-y-1">
+                {(selectedCategory || previewPack) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (previewPack) {
+                        setPreviewPackId(null);
+                      } else {
+                        setPresetCategoryId(null);
+                      }
+                    }}
+                    className="btn-ghost inline-flex items-center gap-1.5 text-sm -ml-1.5 px-1.5 py-0.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    {previewPack ? (selectedCategory ? selectedCategory.title : 'All categories') : 'Categories'}
+                  </button>
+                )}
+                <h2 className="font-display font-semibold text-xl text-text">
+                  {previewPack
+                    ? previewPack.title
+                    : selectedCategory
+                      ? selectedCategory.title
+                      : 'Preset library'}
+                </h2>
+                <p className="text-sm text-muted">
+                  {previewPack
+                    ? `${previewPack.questions.length} questions · ~${estimateMinutes(previewPack.questions)} min`
+                    : selectedCategory
+                      ? `${categoryPacks.length} packs · Tap any pack to preview`
+                      : `${PRESET_PACKS.length} packs across ${PRESET_CATEGORIES.length} categories`}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPresetsModal(false)}
-                aria-label="Close preset rounds"
+                aria-label="Close preset library"
                 className="btn-secondary w-9 h-9 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-surface-2/65 border border-border px-3.5 py-2.5">
+            {/* Timer for preset bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-surface-2 border border-border px-4 py-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-text">Timer for preset</p>
-                <p className="text-[11px] text-muted">
+                <p className="field-label">Timer for preset</p>
+                <p className="text-xs text-muted mt-0.5">
                   {presetTimeSec === 'default'
-                    ? 'Uses each pack’s built-in pace (5s–20s).'
-                    : `Sets all 10 questions to ${presetTimeSec}s.`}
+                    ? 'Uses each pack’s built-in pace'
+                    : `Sets all 10 questions to ${presetTimeSec}s`}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-surface border border-border self-start sm:self-center shrink-0">
                 <button
                   type="button"
                   onClick={() => setPresetTimeSec('default')}
-                  className={`px-2.5 py-1 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     presetTimeSec === 'default'
                       ? 'bg-accent text-on-accent'
                       : 'text-muted hover:text-text'
@@ -623,7 +702,7 @@ export function QuestionEditor({
                     key={sec}
                     type="button"
                     onClick={() => setPresetTimeSec(sec)}
-                    className={`px-2 py-1 rounded-[8px] text-xs font-mono font-bold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-2 py-1 rounded-[8px] text-xs font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
                       presetTimeSec === sec
                         ? 'bg-accent text-on-accent'
                         : 'text-muted hover:text-text'
@@ -635,29 +714,76 @@ export function QuestionEditor({
               </div>
             </div>
 
-            <div className="divide-y divide-border rounded-2xl border border-border overflow-y-auto flex-1 min-h-0">
-              {PRESET_PACKS.map((pack) => {
-                const isPending = pendingPresetId === pack.id;
-                const canAppend = questions.length + pack.questions.length <= MAX_QUESTIONS;
-                return (
-                  <div
-                    key={pack.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface min-w-0"
+            {/* View 1: 2-column Category Grid */}
+            {!selectedCategory && !previewPack && (
+              <div className="overflow-y-auto flex-1 min-h-0 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {PRESET_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setPresetCategoryId(cat.id)}
+                      className="card card--interactive text-left flex flex-col gap-3 cursor-pointer"
+                    >
+                      <span className="text-2xl leading-none" aria-hidden="true">
+                        {cat.emoji}
+                      </span>
+                      <div className="space-y-0.5">
+                        <p className="font-display font-semibold text-base text-text">
+                          {cat.title}
+                        </p>
+                        <p className="text-sm text-faint tabular-nums">
+                          {cat.packIds.length} packs
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setPresetCategoryId('all')}
+                    className="card card--interactive text-left flex flex-col justify-between gap-3 cursor-pointer"
                   >
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="font-display font-bold text-base text-text truncate">
-                        {pack.title}
+                    <span className="field-label">Browse</span>
+                    <div className="space-y-0.5">
+                      <p className="font-display font-semibold text-base text-text">All packs</p>
+                      <p className="text-sm text-faint tabular-nums">
+                        {PRESET_PACKS.length} packs total
                       </p>
-                      <p className="text-xs text-muted break-words">{pack.subtitle}</p>
                     </div>
+                  </button>
+                </div>
+              </div>
+            )}
 
-                    {isPending ? (
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        {canAppend && (
+            {/* View 2: Divider Pack List */}
+            {selectedCategory !== undefined && (presetCategoryId === 'all' || selectedCategory) && !previewPack && (
+              <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-border border-t border-b border-border">
+                {(presetCategoryId === 'all' ? PRESET_PACKS : categoryPacks).map((pack) => {
+                  const canAppend = questions.length + pack.questions.length <= MAX_QUESTIONS;
+                  return (
+                    <div
+                      key={pack.id}
+                      className="min-h-[72px] py-3.5 flex items-center justify-between gap-4 min-w-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPreviewPackId(pack.id)}
+                        className="flex-1 min-w-0 text-left cursor-pointer group"
+                      >
+                        <p className="font-display font-medium text-base text-text group-hover:underline underline-offset-4 truncate">
+                          {pack.title}
+                        </p>
+                        <p className="text-sm text-faint tabular-nums truncate mt-0.5">
+                          {pack.questions.length} questions · ~{estimateMinutes(pack.questions)} min
+                        </p>
+                      </button>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {questions.length > 0 && canAppend && (
                           <button
                             type="button"
                             onClick={() => handleApplyPreset(pack, 'append')}
-                            className="btn-secondary px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap"
+                            className="btn-secondary px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
                           >
                             Add +10
                           </button>
@@ -665,37 +791,51 @@ export function QuestionEditor({
                         <button
                           type="button"
                           onClick={() => handleApplyPreset(pack, 'replace')}
-                          className="btn-primary px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap"
+                          className="btn-primary px-3.5 h-9 text-xs cursor-pointer whitespace-nowrap"
                         >
-                          Replace queue
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPendingPresetId(null)}
-                          className="btn-ghost px-2.5 py-1.5 text-xs cursor-pointer whitespace-nowrap"
-                        >
-                          Cancel
+                          {questions.length === 0 ? 'Use pack' : 'Replace'}
                         </button>
                       </div>
-                    ) : (
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* View 3: Clean Pack Preview (divider rows, number + prompt only) */}
+            {previewPack && (
+              <>
+                <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-border border-t border-b border-border">
+                  {previewPack.questions.map((q, idx) => (
+                    <div key={idx} className="py-3.5 flex items-baseline gap-3 text-sm">
+                      <span className="font-mono text-xs text-faint tabular-nums w-5 shrink-0">
+                        {idx + 1}
+                      </span>
+                      <p className="text-text leading-snug">{q.prompt}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                  {questions.length > 0 &&
+                    questions.length + previewPack.questions.length <= MAX_QUESTIONS && (
                       <button
                         type="button"
-                        onClick={() => {
-                          if (questions.length === 0) {
-                            handleApplyPreset(pack, 'replace');
-                          } else {
-                            setPendingPresetId(pack.id);
-                          }
-                        }}
-                        className="btn-secondary px-3.5 py-1.5 text-xs cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
+                        onClick={() => handleApplyPreset(previewPack, 'append')}
+                        className="btn-secondary px-4 h-11 text-sm cursor-pointer whitespace-nowrap"
                       >
-                        {questions.length === 0 ? 'Use this round' : 'Load preset'}
+                        Add +10 to queue
                       </button>
                     )}
-                  </div>
-                );
-              })}
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset(previewPack, 'replace')}
+                    className="btn-primary px-5 h-11 text-sm cursor-pointer whitespace-nowrap"
+                  >
+                    {questions.length === 0 ? 'Use this round' : 'Replace queue'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -703,17 +843,17 @@ export function QuestionEditor({
       {/* Paste a list modal */}
       {showImportModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Paste a list of questions"
         >
-          <div className="bg-surface rounded-3xl border border-border w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 min-w-0">
+          <div className="bg-surface rounded-2xl border border-border w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 min-w-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-display font-extrabold text-xl text-text">Paste a list</h2>
-                <p className="text-xs text-muted mt-0.5 break-words">
-                  Paste normal text — leave a blank line between questions, and put * on the right answer (or add Answer: A).
+                <h2 className="font-display font-semibold text-xl text-text">Paste a list</h2>
+                <p className="text-sm text-muted mt-1 break-words">
+                  Leave a blank line between questions, and put * on the right answer (or add Answer: A).
                 </p>
               </div>
               <button
@@ -733,7 +873,7 @@ export function QuestionEditor({
                   setImportText(TEXT_FORMAT_SPEC_EXAMPLE);
                   setImportErrors([]);
                 }}
-                className="btn-secondary px-3 py-1.5 cursor-pointer"
+                className="btn-secondary px-3.5 h-8 cursor-pointer"
               >
                 Load example
               </button>
@@ -750,14 +890,14 @@ export function QuestionEditor({
                 setImportErrors([]);
               }}
               placeholder={`Who left the fridge open?\nSam\n*Ada\nLeo\n\nWhich burner heats evenly?\nA) Front left\nB) Back right\nAnswer: A`}
-              className="w-full rounded-[14px] border border-border bg-surface-2 text-text placeholder:text-faint p-4 text-sm leading-relaxed focus:outline-none focus:border-accent"
+              className="w-full rounded-[14px] border border-border bg-surface text-text placeholder:text-faint p-4 text-sm leading-relaxed focus:outline-none focus:border-text"
             />
 
             {importText.trim().length > 0 && importErrors.length === 0 && (() => {
               const preview = parseQuestionsInput(importText);
               if (preview.questions.length > 0 && preview.errors.length === 0) {
                 return (
-                  <p className="text-xs font-semibold text-success tabular-nums">
+                  <p className="text-xs font-medium text-success tabular-nums">
                     Ready to add · {preview.questions.length}{' '}
                     {preview.questions.length === 1 ? 'question' : 'questions'} detected.
                   </p>
@@ -767,21 +907,21 @@ export function QuestionEditor({
             })()}
 
             {importErrors.length > 0 && (
-              <div className="rounded-2xl bg-danger-soft border border-danger p-3.5 space-y-1">
+              <div className="rounded-2xl border border-danger p-4 space-y-1">
                 {importErrors.map((err, i) => (
-                  <p key={i} className="text-xs font-semibold text-danger">
-                    • {err}
+                  <p key={i} className="text-xs font-medium text-danger">
+                    {err}
                   </p>
                 ))}
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-1 p-1 rounded-[14px] bg-surface-2 border border-border w-fit">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 border border-border w-fit">
                 <button
                   type="button"
                   onClick={() => setImportMode('append')}
-                  className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium cursor-pointer ${
                     importMode === 'append' ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
                   }`}
                 >
@@ -790,7 +930,7 @@ export function QuestionEditor({
                 <button
                   type="button"
                   onClick={() => setImportMode('replace')}
-                  className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium cursor-pointer ${
                     importMode === 'replace' ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
                   }`}
                 >
@@ -802,14 +942,14 @@ export function QuestionEditor({
                 <button
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="btn-ghost px-4 py-2.5 text-sm cursor-pointer"
+                  className="btn-ghost px-4 h-11 text-sm cursor-pointer"
                 >
                   Discard
                 </button>
                 <button
                   type="button"
                   onClick={handleImportSubmit}
-                  className="btn-primary px-5 py-2.5 text-sm cursor-pointer"
+                  className="btn-primary px-5 h-11 text-sm cursor-pointer"
                 >
                   Add questions
                 </button>
