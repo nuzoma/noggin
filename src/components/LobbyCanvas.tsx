@@ -1067,7 +1067,7 @@ export function LobbyCanvas({
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
             <div className="bg-surface rounded-2xl border border-border px-6 py-5 max-w-sm space-y-1.5">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-text">
-                Waiting for the house
+                Waiting for players
               </h2>
               <p className="text-sm text-muted">
                 {subtitle ?? 'Avatars pop in and settle here as everyone hops in.'}

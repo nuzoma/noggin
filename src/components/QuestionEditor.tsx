@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   Check,
   Pencil,
   Plus,
+  Shuffle,
   Trash2,
   X,
 } from 'lucide-react';
@@ -83,6 +84,7 @@ export function QuestionEditor({
   onOpenLobby,
 }: QuestionEditorProps) {
   const [roundTitle, setRoundTitle] = useState(title);
+  const [showComposer, setShowComposer] = useState(() => questions.length === 0);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [prompt, setPrompt] = useState('');
   const [options, setOptions] = useState<string[]>(['', '']);
@@ -100,6 +102,8 @@ export function QuestionEditor({
   const [importText, setImportText] = useState('');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
+  const composerRef = useRef<HTMLFormElement | null>(null);
+  const promptRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     setRoundTitle(title);
@@ -122,6 +126,19 @@ export function QuestionEditor({
     setFormError(null);
   };
 
+  const focusComposer = () => {
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      promptRef.current?.focus();
+    });
+  };
+
+  const handleOpenComposer = () => {
+    resetForm();
+    setShowComposer(true);
+    focusComposer();
+  };
+
   const handleEditClick = (idx: number) => {
     const q = questions[idx];
     if (!q) return;
@@ -131,6 +148,8 @@ export function QuestionEditor({
     setCorrectIndex(q.correctIndex);
     setTimeLimitSec(q.timeLimitSec);
     setFormError(null);
+    setShowComposer(true);
+    focusComposer();
   };
 
   const handleAddOptionField = () => {
@@ -196,6 +215,7 @@ export function QuestionEditor({
     current.splice(idx, 1);
     onChange(current);
     if (editingIndex === idx) resetForm();
+    if (current.length === 0) setShowComposer(true);
     setStartError(null);
   };
 
@@ -207,6 +227,23 @@ export function QuestionEditor({
     current.splice(target, 0, item);
     onChange(current);
     if (editingIndex === idx) setEditingIndex(target);
+  };
+
+  const handleShuffleQuestions = () => {
+    if (questions.length < 2) return;
+    const indexed = toInputs(questions).map((q, origIdx) => ({ q, origIdx }));
+    for (let i = indexed.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    }
+    if (indexed.every((item, idx) => item.origIdx === idx)) {
+      [indexed[0], indexed[1]] = [indexed[1], indexed[0]];
+    }
+    onChange(indexed.map((item) => item.q));
+    if (editingIndex !== null) {
+      const nextIdx = indexed.findIndex((item) => item.origIdx === editingIndex);
+      setEditingIndex(nextIdx >= 0 ? nextIdx : null);
+    }
   };
 
   const handleImportSubmit = () => {
@@ -251,7 +288,9 @@ export function QuestionEditor({
     onChange(next);
     if (
       mode === 'replace' &&
-      (!roundTitle.trim() || roundTitle.trim().toLowerCase() === 'untitled house round')
+      (!roundTitle.trim() ||
+        roundTitle.trim().toLowerCase() === 'untitled round' ||
+        roundTitle.trim().toLowerCase() === 'untitled house round')
     ) {
       setRoundTitle(pack.title);
       onTitleChange(pack.title);
@@ -259,6 +298,8 @@ export function QuestionEditor({
     setPresetCategoryId(null);
     setPreviewPackId(null);
     setShowPresetsModal(false);
+    resetForm();
+    setShowComposer(false);
     setStartError(null);
   };
 
@@ -328,7 +369,7 @@ export function QuestionEditor({
             value={roundTitle}
             onChange={(e) => setRoundTitle(e.target.value)}
             onBlur={() => onTitleChange(roundTitle)}
-            placeholder="Untitled house round"
+            placeholder="Untitled round"
             className="w-full min-w-0 h-12 rounded-[14px] border border-border focus:border-text bg-surface px-4 text-base font-display font-semibold text-text placeholder:text-faint focus:outline-none"
           />
           {startError && (
@@ -369,41 +410,59 @@ export function QuestionEditor({
         </div>
       </div>
 
-      {/* Main Two-Column Setup Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Main Setup Workspace */}
+      <div className={showComposer ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-start' : 'space-y-4'}>
         {/* Left: Single Question Composer */}
-        <form
-          onSubmit={handleSaveQuestion}
-          className="lg:col-span-5 card space-y-5 min-w-0"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display font-semibold text-base text-text">
-              {editingIndex !== null ? `Edit question #${editingIndex + 1}` : 'Add a question'}
-            </h2>
-            {(editingIndex !== null || prompt || options.some((o) => o)) && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="btn-ghost text-xs underline underline-offset-4 px-2 py-1 cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+        {showComposer && (
+          <form
+            ref={composerRef}
+            onSubmit={handleSaveQuestion}
+            className="lg:col-span-5 card space-y-5 min-w-0"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display font-semibold text-base text-text">
+                {editingIndex !== null ? `Edit question #${editingIndex + 1}` : 'Add a question'}
+              </h2>
+              <div className="flex items-center gap-1">
+                {(editingIndex !== null || prompt || options.some((o) => o)) && (
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="btn-ghost text-xs underline underline-offset-4 px-2 py-1 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+                {questions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetForm();
+                      setShowComposer(false);
+                    }}
+                    aria-label="Hide question editor"
+                    className="btn-ghost text-xs px-2 py-1 cursor-pointer"
+                  >
+                    Done
+                  </button>
+                )}
+              </div>
+            </div>
 
-          <div>
-            <label htmlFor="question-prompt" className="field-label block mb-2">
-              Question
-            </label>
-            <textarea
-              id="question-prompt"
-              rows={2}
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Write your question…"
-              className="w-full rounded-[14px] border border-border focus:border-text focus:outline-none px-4 py-3 text-base bg-surface text-text placeholder:text-faint resize-none"
-            />
-          </div>
+            <div>
+              <label htmlFor="question-prompt" className="field-label block mb-2">
+                Question
+              </label>
+              <textarea
+                ref={promptRef}
+                id="question-prompt"
+                rows={2}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Write your question…"
+                className="w-full rounded-[14px] border border-border focus:border-text focus:outline-none px-4 py-3 text-base bg-surface text-text placeholder:text-faint resize-none"
+              />
+            </div>
 
           <div className="space-y-3 min-w-0">
             <span className="field-label block">Options — tap letter for correct</span>
@@ -484,10 +543,11 @@ export function QuestionEditor({
               {formError}
             </p>
           )}
-        </form>
+          </form>
+        )}
 
         {/* Right: Clean Question Queue */}
-        <div className="lg:col-span-7 space-y-3 min-w-0">
+        <div className={`${showComposer ? 'lg:col-span-7' : 'w-full'} space-y-3 min-w-0`}>
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <div className="flex items-baseline gap-3">
               <h2 className="field-label">Question queue</h2>
@@ -501,23 +561,35 @@ export function QuestionEditor({
               const allSameTimer =
                 firstTimer !== undefined && questions.every((q) => q.timeLimitSec === firstTimer);
               return (
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="field-label whitespace-nowrap">All timers</span>
-                  <div className="flex items-center gap-0.5 p-0.5 rounded-[10px] bg-surface-2 border border-border">
-                    {[5, 10, 15, 20, 30].map((sec) => (
-                      <button
-                        key={sec}
-                        type="button"
-                        onClick={() => handleApplyAllTimers(sec)}
-                        className={`px-2 py-1 rounded-[7px] text-[12px] font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
-                          allSameTimer && firstTimer === sec
-                            ? 'bg-accent text-on-accent'
-                            : 'text-muted hover:text-text'
-                        }`}
-                      >
-                        {sec}s
-                      </button>
-                    ))}
+                <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                  {questions.length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={handleShuffleQuestions}
+                      className="btn-secondary inline-flex items-center gap-1.5 px-3 h-8 text-xs cursor-pointer whitespace-nowrap"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" />
+                      Shuffle
+                    </button>
+                  )}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="field-label whitespace-nowrap">All timers</span>
+                    <div className="flex items-center gap-0.5 p-0.5 rounded-[10px] bg-surface-2 border border-border">
+                      {[5, 10, 15, 20, 30].map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => handleApplyAllTimers(sec)}
+                          className={`px-2 py-1 rounded-[7px] text-[12px] font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                            allSameTimer && firstTimer === sec
+                              ? 'bg-accent text-on-accent'
+                              : 'text-muted hover:text-text'
+                          }`}
+                        >
+                          {sec}s
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );
@@ -618,6 +690,19 @@ export function QuestionEditor({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {!showComposer && questions.length < MAX_QUESTIONS && (
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleOpenComposer}
+                className="btn-secondary inline-flex items-center gap-2 px-5 h-11 text-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Add question
+              </button>
             </div>
           )}
         </div>

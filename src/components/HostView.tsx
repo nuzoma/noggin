@@ -238,7 +238,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const finishedSubtitle = (() => {
     if (room.leaderboard.length === 0) return 'No players finished this round.';
     if (room.leaderboard.length === 1) {
-      return `Solo round. You scored ${room.leaderboard[0].score} — now get some housemates in here.`;
+      return `Solo round. You scored ${room.leaderboard[0].score} — invite some players next time.`;
     }
     if (topWinners.length > 1) {
       const names = formatNameList(topWinners.map((w) => w.name));
@@ -330,7 +330,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               <div className="space-y-1.5 min-w-0">
                 <p className="field-label">Room code</p>
                 <p className="text-sm text-muted break-words">
-                  Share this with the house. Join on phones at{' '}
+                  Share this with everyone. Join on phones at{' '}
                   <span className="font-mono text-text break-all">{shareInfo.effectiveHost}</span>
                 </p>
               </div>

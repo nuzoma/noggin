@@ -203,7 +203,7 @@ export class RoomManager {
           id: item.id,
           code: item.code,
           hostToken: item.hostToken,
-          title: item.title || 'Untitled house round',
+          title: item.title || 'Untitled round',
           roundNumber: item.roundNumber || 1,
           status: item.status,
           questions: item.questions,
@@ -314,7 +314,7 @@ export class RoomManager {
       id: crypto.randomUUID(),
       code,
       hostToken,
-      title: 'Untitled house round',
+      title: 'Untitled round',
       roundNumber: 1,
       status: 'setup',
       questions: [],
@@ -509,7 +509,7 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     const clean = rawTitle.trim().slice(0, 60);
-    room.title = clean || 'Untitled house round';
+    room.title = clean || 'Untitled round';
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };

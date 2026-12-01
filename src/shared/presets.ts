@@ -10,7 +10,7 @@ export interface PresetPack {
 export const PRESET_PACKS: PresetPack[] = [
   {
     id: 'living-room-mix',
-    title: 'Living Room Mix',
+    title: 'Warm-Up Mix',
     subtitle: '10 questions · Everyday facts & warm-up',
     questions: [
       {

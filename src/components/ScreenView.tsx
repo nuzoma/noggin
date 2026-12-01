@@ -107,7 +107,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
   const finishedSubtitle = (() => {
     if (view.leaderboard.length === 0) return 'No players finished this round.';
     if (view.leaderboard.length === 1) {
-      return `Solo round. ${view.leaderboard[0].name} scored ${view.leaderboard[0].score} — now get some housemates in here.`;
+      return `Solo round. ${view.leaderboard[0].name} scored ${view.leaderboard[0].score} — invite some players next time.`;
     }
     if (topWinners.length > 1) {
       const names = formatNameList(topWinners.map((w) => w.name));
@@ -144,7 +144,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
           <section className="border-b border-border bg-surface pt-10 pb-8 px-6">
             <div className="max-w-5xl mx-auto text-center space-y-5">
               <p className="text-base text-muted break-words">
-                Share this with the house · Join on your phone at{' '}
+                Share this with everyone · Join on your phone at{' '}
                 <span className="font-mono text-text break-all">{getShareUrlInfo().effectiveHost}</span>
               </p>
               <div className="inline-block">

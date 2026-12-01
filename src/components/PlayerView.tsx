@@ -242,7 +242,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
   const finishedSubtext = (() => {
     const lb = view.fullLeaderboard;
     if (view.playersCount <= 1 || lb.length <= 1) {
-      return `Solo round. You scored ${view.me.score} — now get some housemates in here.`;
+      return `Solo round. You scored ${view.me.score} — invite some friends next time.`;
     }
     const topScore = lb[0].score;
     const winners = lb.filter((e) => e.score === topScore);
@@ -293,10 +293,10 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
             <div className="space-y-3 min-w-0">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-display font-semibold text-base text-text truncate">
-                  {view.title || 'House round'}
+                  {view.title || 'Trivia round'}
                 </p>
                 <p className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
-                  {view.playersCount} {view.playersCount === 1 ? 'housemate' : 'housemates'} in
+                  {view.playersCount} {view.playersCount === 1 ? 'player' : 'players'} in
                 </p>
               </div>
 
