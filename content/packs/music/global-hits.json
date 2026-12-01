@@ -1,0 +1,233 @@
+{
+  "slug": "global-hits",
+  "category": "music",
+  "title": "Global Hits",
+  "description": "Chart-topping anthems, pop icons, and hooks everyone can hum.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "Which Michael Jackson album remains the best-selling album in music history?",
+      "options": [
+        "Bad",
+        "Off the Wall",
+        "Thriller",
+        "Dangerous"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which artist released the global smash hit \"Blinding Lights\" in 2019?",
+      "options": [
+        "Drake",
+        "The Weeknd",
+        "Bruno Mars",
+        "Post Malone"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who sang \"Rolling in the Deep\" and \"Hello\"?",
+      "options": [
+        "Amy Winehouse",
+        "Adele",
+        "Sia",
+        "Sam Smith"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which K-pop boy band released the record-breaking English single \"Dynamite\"?",
+      "options": [
+        "EXO",
+        "BTS",
+        "Stray Kids",
+        "SEVENTEEN"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is Beyoncé’s loyal fanbase famously called?",
+      "options": [
+        "Swarm",
+        "BeyHive",
+        "Queens",
+        "Sashas"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which pop star’s record-breaking world tour is called The Eras Tour?",
+      "options": [
+        "Ariana Grande",
+        "Taylor Swift",
+        "Dua Lipa",
+        "Billie Eilish"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who featured alongside Mark Ronson on the mega-hit \"Uptown Funk\"?",
+      "options": [
+        "Pharrell Williams",
+        "Bruno Mars",
+        "Justin Timberlake",
+        "Anderson .Paak"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which South African singer won a Grammy in 2024 for the global hit \"Water\"?",
+      "options": [
+        "Tyla",
+        "Sho Madjozi",
+        "Makhadzi",
+        "Nomcebo"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Queen song opens with \"Is this the real life? Is this just fantasy?\"",
+      "options": [
+        "We Will Rock You",
+        "Bohemian Rhapsody",
+        "Don’t Stop Me Now",
+        "Radio Ga Ga"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who released the hit song \"Shape of You\"?",
+      "options": [
+        "Shawn Mendes",
+        "Ed Sheeran",
+        "Charlie Puth",
+        "Harry Styles"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Barbadian superstar headlined the 2023 Super Bowl Halftime Show while revealing her pregnancy?",
+      "options": [
+        "Nicki Minaj",
+        "Rihanna",
+        "Alicia Keys",
+        "Cardi B"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which song by Luis Fonsi and Daddy Yankee became the first YouTube video to pass 5 billion views?",
+      "options": [
+        "Gasolina",
+        "Despacito",
+        "Bailando",
+        "Vivir Mi Vida"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who collaborated with Pharrell Williams and Daft Punk on \"Get Lucky\"?",
+      "options": [
+        "Nile Rodgers",
+        "Timbaland",
+        "Calvin Harris",
+        "David Guetta"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Billie Eilish song opens with the line \"White shirt now red, my bloody nose\"?",
+      "options": [
+        "Ocean Eyes",
+        "Bad Guy",
+        "Lovely",
+        "Happier Than Ever"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Jamaican reggae legend sang \"No Woman, No Cry\" and \"Three Little Birds\"?",
+      "options": [
+        "Peter Tosh",
+        "Bob Marley",
+        "Jimmy Cliff",
+        "Shaggy"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In 2024, which Kendrick Lamar track sparked one of hip-hop’s biggest chart runs?",
+      "options": [
+        "HUMBLE.",
+        "Not Like Us",
+        "DNA.",
+        "Alright"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which British singer released \"As It Was\" on Harry’s House?",
+      "options": [
+        "Zayn Malik",
+        "Harry Styles",
+        "Louis Tomlinson",
+        "Niall Horan"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which classic Whitney Houston ballad starts with \"If I should stay, I would only be in your way\"?",
+      "options": [
+        "I Wanna Dance with Somebody",
+        "I Will Always Love You",
+        "Greatest Love of All",
+        "Saving All My Love"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which artist won Album of the Year at the 2024 Grammys for Midnights?",
+      "options": [
+        "SZA",
+        "Taylor Swift",
+        "Olivia Rodrigo",
+        "Miley Cyrus"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which duo released \"Old Town Road\" in its remix that topped the Billboard Hot 100 for 19 weeks?",
+      "options": [
+        "Lil Nas X & Billy Ray Cyrus",
+        "Post Malone & Swae Lee",
+        "Drake & Future",
+        "Khalid & Normani"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

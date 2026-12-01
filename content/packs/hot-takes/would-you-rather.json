@@ -1,0 +1,233 @@
+{
+  "slug": "would-you-rather",
+  "category": "hot-takes",
+  "title": "Would You Rather",
+  "description": "Tough choices, hilarious dilemmas. Pick what the room agrees on.",
+  "difficulty": "easy",
+  "scoring": "majority",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "Would you rather have free flights for life or free restaurant food for life?",
+      "options": [
+        "Free flights for life",
+        "Free food for life",
+        "Neither — give me free rent",
+        "Flip a coin"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather lose your phone for a week or have no internet for a week?",
+      "options": [
+        "Lose phone (keep laptop Wi-Fi)",
+        "No internet at all for a week",
+        "Give up coffee instead",
+        "Sleep all week"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather always be 20 minutes early or always 10 minutes late?",
+      "options": [
+        "20 minutes early",
+        "10 minutes late",
+        "Reschedule everything",
+        "Arrive randomly"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather speak every language fluently or talk to animals?",
+      "options": [
+        "Speak every human language",
+        "Talk to animals",
+        "Read minds instead",
+        "Teleport"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather eat only Jollof rice for a month or only swallow & soup for a month?",
+      "options": [
+        "Only Jollof rice",
+        "Only swallow & soup",
+        "Bread & tea forever",
+        "Salad only"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather know how every movie ends before watching or never see trailers?",
+      "options": [
+        "Never see trailers",
+        "Know every ending",
+        "Watch on 2x speed",
+        "Only read reviews"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather have a rewind button for your life or a pause button?",
+      "options": [
+        "Pause button",
+        "Rewind button",
+        "Fast-forward button",
+        "Neither"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather work 4 ten-hour days or 5 eight-hour days?",
+      "options": [
+        "4 ten-hour days (3-day weekend!)",
+        "5 eight-hour days",
+        "6 shorter days",
+        "Work nights only"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather live in eternal summer heat or eternal winter cold?",
+      "options": [
+        "Eternal summer",
+        "Eternal winter",
+        "Mild autumn",
+        "Depends on AC/heating"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather give up music for a year or movies/TV for a year?",
+      "options": [
+        "Give up movies/TV",
+        "Give up music",
+        "Give up social media instead",
+        "Impossible choice"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather find ₦500,000 in an old jacket or skip Lagos/city traffic for an entire year?",
+      "options": [
+        "Skip traffic for a year",
+        "Find ₦500,000",
+        "Both are equal",
+        "Work from home forever"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather have instant chef-level cooking skills or instant mastery of 3 instruments?",
+      "options": [
+        "Chef-level cooking",
+        "3 musical instruments",
+        "Speak 5 languages",
+        "Pro photography"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather never wait in a queue again or never lose your keys/wallet again?",
+      "options": [
+        "Never wait in a queue",
+        "Never lose keys/wallet",
+        "Never drop a phone",
+        "Never get mosquito bites"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather be famous with moderate money or completely private with huge wealth?",
+      "options": [
+        "Private with huge wealth",
+        "Famous with moderate money",
+        "Famous for 1 week only",
+        "Moderate & private"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather wake up refreshed on 4 hours of sleep or need 10 hours but get super dreams?",
+      "options": [
+        "Need only 4 hours of sleep",
+        "10 hours with super dreams",
+        "Normal 7 hours",
+        "No sleep ever"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather live without air conditioning or without hot showers?",
+      "options": [
+        "Keep AC, take cool showers",
+        "Keep hot showers, skip AC",
+        "Live by the ocean",
+        "Move to Jos"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather win the lottery tomorrow or live to 120 in great health?",
+      "options": [
+        "Live to 120 in great health",
+        "Win the lottery tomorrow",
+        "Win a smaller prize + 100 yrs",
+        "Ask my lawyer"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather have your battery stay at 100% forever or have 10x faster Wi-Fi everywhere?",
+      "options": [
+        "Battery 100% forever",
+        "10x faster Wi-Fi everywhere",
+        "Unlimited storage",
+        "Uncrackable screen"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather accidentally send a screenshot to the person it’s about or reply-all an awkward work email?",
+      "options": [
+        "Reply-all awkward work email",
+        "Screenshot to the person",
+        "Delete the account",
+        "Fake a hack"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather play trivia for bragging rights or for a ₦5,000 lunch bet?",
+      "options": [
+        "Bragging rights forever",
+        "₦5,000 lunch bet",
+        "Both!",
+        "Just here for snacks"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    }
+  ]
+}

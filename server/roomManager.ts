@@ -5,12 +5,16 @@ import type { WebSocket } from 'ws';
 import type {
   HostRoomView,
   LeaderboardEntry,
+  PlayMode,
   PlayerPublic,
   PlayerRoomView,
   Question,
   QuestionInput,
+  QuestionScoring,
   RoomStatus,
   ScreenRoomView,
+  TeamId,
+  TeamScoreEntry,
 } from '../src/shared/types';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -37,6 +41,7 @@ interface InternalPlayer {
   lastSeen: number;
   lastPoints: number;
   lastCorrect: boolean | null;
+  team: TeamId | null;
 }
 
 interface InternalRoom {
@@ -46,6 +51,9 @@ interface InternalRoom {
   title: string;
   roundNumber: number;
   status: RoomStatus;
+  playMode: PlayMode;
+  teamAName: string | null;
+  teamBName: string | null;
   questions: Question[];
   currentQuestionIndex: number;
   questionStartedAt: number | null;
@@ -53,6 +61,7 @@ interface InternalRoom {
   pausedRemainingMs: number | null;
   players: Map<string, InternalPlayer>;
   answers: AnswerEntry[];
+  revealedWinningIndices: Record<number, number[]>;
   createdAt: number;
   updatedAt: number;
 }
@@ -64,13 +73,17 @@ interface SerializedRoom {
   title?: string;
   roundNumber?: number;
   status: RoomStatus;
-  questions: Question[];
+  playMode?: PlayMode;
+  teamAName?: string | null;
+  teamBName?: string | null;
+  questions: Array<Question & { scoring?: QuestionScoring }>;
   currentQuestionIndex: number;
   questionStartedAt: number | null;
   isPaused: boolean;
   pausedRemainingMs: number | null;
-  players: InternalPlayer[];
+  players: Array<InternalPlayer & { team?: TeamId | null }>;
   answers: AnswerEntry[];
+  revealedWinningIndices?: Record<number, number[]>;
   createdAt: number;
   updatedAt: number;
 }
@@ -105,12 +118,14 @@ function sanitizeQuestions(inputs: QuestionInput[]): Question[] {
     const timeLimitSec = Number.isFinite(rawTime)
       ? Math.max(5, Math.min(120, Math.round(rawTime)))
       : 20;
+    const scoring: QuestionScoring = item.scoring === 'majority' ? 'majority' : 'correct';
     valid.push({
       id: crypto.randomUUID(),
       prompt,
       options,
       correctIndex,
       timeLimitSec,
+      scoring,
     });
   }
   return valid;
@@ -120,6 +135,12 @@ function sanitizeDisplayName(raw: string): string {
   const cleaned = raw.replace(/\s+/g, ' ').trim();
   if (!cleaned) return 'Player';
   return cleaned.slice(0, 16);
+}
+
+function sanitizeTeamName(raw?: string | null): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/\s+/g, ' ').trim().slice(0, 16);
+  return cleaned || null;
 }
 
 function dedupeName(desired: string, existingNames: Set<string>): string {
@@ -173,6 +194,9 @@ export class RoomManager {
           title: room.title,
           roundNumber: room.roundNumber,
           status: room.status,
+          playMode: room.playMode,
+          teamAName: room.teamAName,
+          teamBName: room.teamBName,
           questions: room.questions,
           currentQuestionIndex: room.currentQuestionIndex,
           questionStartedAt: room.questionStartedAt,
@@ -180,6 +204,7 @@ export class RoomManager {
           pausedRemainingMs: room.pausedRemainingMs,
           players: Array.from(room.players.values()),
           answers: room.answers,
+          revealedWinningIndices: room.revealedWinningIndices,
           createdAt: room.createdAt,
           updatedAt: room.updatedAt,
         });
@@ -206,7 +231,13 @@ export class RoomManager {
           title: item.title || 'Untitled round',
           roundNumber: item.roundNumber || 1,
           status: item.status,
-          questions: item.questions,
+          playMode: item.playMode === 'team' ? 'team' : 'individual',
+          teamAName: item.teamAName ?? null,
+          teamBName: item.teamBName ?? null,
+          questions: (item.questions ?? []).map((q) => ({
+            ...q,
+            scoring: q.scoring === 'majority' ? 'majority' : 'correct',
+          })),
           currentQuestionIndex: item.currentQuestionIndex,
           questionStartedAt: item.questionStartedAt,
           isPaused: item.status === 'question' ? true : item.isPaused,
@@ -218,8 +249,17 @@ export class RoomManager {
                     (now - item.questionStartedAt),
                 )
               : item.pausedRemainingMs,
-          players: new Map(item.players.map((p) => [p.id, p])),
+          players: new Map(
+            (item.players ?? []).map((p) => [
+              p.id,
+              {
+                ...p,
+                team: p.team === 'A' || p.team === 'B' ? p.team : null,
+              },
+            ]),
+          ),
           answers: item.answers ?? [],
+          revealedWinningIndices: item.revealedWinningIndices ?? {},
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
         };
@@ -317,6 +357,9 @@ export class RoomManager {
       title: 'Untitled round',
       roundNumber: 1,
       status: 'setup',
+      playMode: 'individual',
+      teamAName: null,
+      teamBName: null,
       questions: [],
       currentQuestionIndex: 0,
       questionStartedAt: null,
@@ -324,6 +367,7 @@ export class RoomManager {
       pausedRemainingMs: null,
       players: new Map(),
       answers: [],
+      revealedWinningIndices: {},
       createdAt: now,
       updatedAt: now,
     };
@@ -365,7 +409,10 @@ export class RoomManager {
     code: string,
     rawName: string,
     existingPlayerId?: string,
-  ): { ok: true; playerId: string; name: string; code: string } | { ok: false; error: string } {
+    rawTeam?: TeamId,
+  ):
+    | { ok: true; playerId: string; name: string; code: string; team: TeamId | null }
+    | { ok: false; error: string; needsTeam?: boolean } {
     const room = this.getRoomByCode(code);
     if (!room) {
       return {
@@ -374,14 +421,33 @@ export class RoomManager {
       };
     }
 
+    const validTeam: TeamId | null = rawTeam === 'A' || rawTeam === 'B' ? rawTeam : null;
+
     if (existingPlayerId) {
       const existing = room.players.get(existingPlayerId);
       if (existing) {
         existing.lastSeen = Date.now();
+        if (room.playMode === 'team' && existing.team === null && validTeam) {
+          existing.team = validTeam;
+        }
         this.touch(room);
         this.broadcastRoomState(room);
-        return { ok: true, playerId: existing.id, name: existing.name, code: room.code };
+        return {
+          ok: true,
+          playerId: existing.id,
+          name: existing.name,
+          code: room.code,
+          team: existing.team,
+        };
       }
+    }
+
+    if (room.playMode === 'team' && !validTeam) {
+      return {
+        ok: false,
+        error: 'Pick a team first.',
+        needsTeam: true,
+      };
     }
 
     const desired = sanitizeDisplayName(rawName);
@@ -394,12 +460,19 @@ export class RoomManager {
       lastSeen: Date.now(),
       lastPoints: 0,
       lastCorrect: null,
+      team: room.playMode === 'team' ? validTeam : null,
     };
 
     room.players.set(player.id, player);
     this.touch(room);
     this.broadcastRoomState(room);
-    return { ok: true, playerId: player.id, name: player.name, code: room.code };
+    return {
+      ok: true,
+      playerId: player.id,
+      name: player.name,
+      code: room.code,
+      team: player.team,
+    };
   }
 
   public registerHostSocket(hostToken: string, ws: WebSocket): InternalRoom | null {
@@ -440,7 +513,6 @@ export class RoomManager {
     if (set.size === 0) {
       this.hostSockets.delete(code);
       const room = this.roomsByCode.get(code);
-      // FR-28: Host closes tab -> game pauses; room persists until expiry
       if (room && room.status === 'question' && !room.isPaused && room.questionStartedAt) {
         const q = room.questions[room.currentQuestionIndex];
         if (q) {
@@ -515,6 +587,43 @@ export class RoomManager {
     return { ok: true };
   }
 
+  public setPlayMode(
+    hostToken: string,
+    playMode: PlayMode,
+    rawTeamAName?: string | null,
+    rawTeamBName?: string | null,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByHostToken(hostToken);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.status !== 'setup' && room.status !== 'lobby' && room.status !== 'finished') {
+      return { ok: false, error: 'Cannot change play mode while a round is active.' };
+    }
+
+    const prevMode = room.playMode;
+    const nextMode: PlayMode = playMode === 'team' ? 'team' : 'individual';
+    room.playMode = nextMode;
+
+    if (nextMode === 'individual') {
+      room.teamAName = null;
+      room.teamBName = null;
+      for (const player of room.players.values()) {
+        player.team = null;
+      }
+    } else {
+      room.teamAName = sanitizeTeamName(rawTeamAName);
+      room.teamBName = sanitizeTeamName(rawTeamBName);
+      if (prevMode === 'individual') {
+        for (const player of room.players.values()) {
+          player.team = null;
+        }
+      }
+    }
+
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
   public setQuestions(hostToken: string, inputs: QuestionInput[]): { ok: boolean; error?: string } {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
@@ -533,6 +642,17 @@ export class RoomManager {
     return { ok: true };
   }
 
+  private validateTeamSetup(room: InternalRoom): string | null {
+    if (room.playMode !== 'team') return null;
+    if (!room.teamAName || !room.teamBName) {
+      return 'Start round (name both teams first)';
+    }
+    if (room.teamAName.toLowerCase() === room.teamBName.toLowerCase()) {
+      return 'Give the teams different names.';
+    }
+    return null;
+  }
+
   public openLobby(hostToken: string): { ok: boolean; error?: string } {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
@@ -541,6 +661,10 @@ export class RoomManager {
         ok: false,
         error: `Almost there — you need at least ${MIN_QUESTIONS} questions to start. You've got ${room.questions.length}.`,
       };
+    }
+    const teamErr = this.validateTeamSetup(room);
+    if (teamErr) {
+      return { ok: false, error: teamErr };
     }
     room.status = 'lobby';
     this.touch(room);
@@ -570,8 +694,30 @@ export class RoomManager {
       };
     }
 
+    const teamErr = this.validateTeamSetup(room);
+    if (teamErr) {
+      return { ok: false, error: teamErr };
+    }
+
+    if (room.playMode === 'team') {
+      let countA = 0;
+      let countB = 0;
+      for (const p of room.players.values()) {
+        if (p.team === 'A') countA++;
+        else if (p.team === 'B') countB++;
+      }
+      if (countA === 0 || countB === 0) {
+        return {
+          ok: false,
+          error:
+            'Only one team has players. Add someone to the other side, or switch to Individual.',
+        };
+      }
+    }
+
     // Reset scores & answers for a clean run
     room.answers = [];
+    room.revealedWinningIndices = {};
     for (const player of room.players.values()) {
       player.score = 0;
       player.lastPoints = 0;
@@ -604,6 +750,46 @@ export class RoomManager {
 
   private revealCurrentQuestion(room: InternalRoom) {
     this.clearQuestionTimer(room.code);
+    const q = room.questions[room.currentQuestionIndex];
+    if (q) {
+      if (q.scoring === 'majority') {
+        const counts = new Array<number>(q.options.length).fill(0);
+        const currentAnswers = room.answers.filter(
+          (a) => a.questionIndex === room.currentQuestionIndex,
+        );
+        for (const ans of currentAnswers) {
+          if (ans.choiceIndex >= 0 && ans.choiceIndex < counts.length) {
+            counts[ans.choiceIndex] += 1;
+          }
+        }
+        const maxVotes = counts.length > 0 ? Math.max(...counts) : 0;
+        const winningIndices =
+          maxVotes > 0
+            ? counts
+                .map((count, idx) => (count === maxVotes ? idx : -1))
+                .filter((idx) => idx >= 0)
+            : [];
+
+        room.revealedWinningIndices[room.currentQuestionIndex] = winningIndices;
+
+        for (const ans of currentAnswers) {
+          const won = winningIndices.includes(ans.choiceIndex);
+          ans.isCorrect = won;
+          ans.speedBonus = won ? ans.speedBonus : 0;
+          ans.points = won ? 100 + ans.speedBonus : 0;
+
+          const player = room.players.get(ans.playerId);
+          if (player) {
+            player.score += ans.points;
+            player.lastPoints = ans.points;
+            player.lastCorrect = won;
+          }
+        }
+      } else {
+        room.revealedWinningIndices[room.currentQuestionIndex] = [q.correctIndex];
+      }
+    }
+
     room.status = 'reveal';
     room.isPaused = false;
     room.pausedRemainingMs = null;
@@ -669,6 +855,7 @@ export class RoomManager {
     this.clearQuestionTimer(room.code);
     room.roundNumber += 1;
     room.answers = [];
+    room.revealedWinningIndices = {};
     for (const player of room.players.values()) {
       player.score = 0;
       player.lastPoints = 0;
@@ -698,7 +885,8 @@ export class RoomManager {
       if (sockets) {
         const msg = JSON.stringify({
           type: 'kicked',
-          message: 'The host removed you from the lobby. No hard feelings. Ask them to let you back in.',
+          message:
+            'The host removed you from the lobby. No hard feelings. Ask them to let you back in.',
         });
         for (const ws of sockets) {
           if (ws.readyState === 1) ws.send(msg);
@@ -707,6 +895,50 @@ export class RoomManager {
       }
     }
 
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public swapPlayerTeam(hostToken: string, playerId: string): { ok: boolean; error?: string } {
+    const room = this.getRoomByHostToken(hostToken);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.playMode !== 'team') {
+      return { ok: false, error: 'Room is not in team mode.' };
+    }
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: false, error: 'Teams can only be swapped before a round starts.' };
+    }
+    const player = room.players.get(playerId);
+    if (!player) return { ok: false, error: 'Player not found.' };
+
+    player.team = player.team === 'A' ? 'B' : 'A';
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public setPlayerTeam(
+    code: string,
+    playerId: string,
+    team: TeamId,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.playMode !== 'team') {
+      return { ok: false, error: 'Room is not in team mode.' };
+    }
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: false, error: 'Cannot switch teams after the round has started.' };
+    }
+    const player = room.players.get(playerId);
+    if (!player) return { ok: false, error: 'Player not in room.' };
+    if (team !== 'A' && team !== 'B') {
+      return { ok: false, error: 'Invalid team selected.' };
+    }
+
+    player.team = team;
+    player.lastSeen = Date.now();
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };
@@ -765,29 +997,54 @@ export class RoomManager {
     }
 
     const remainingMs = Math.max(0, totalMs - elapsedMs);
-    const isCorrect = choiceIndex === q.correctIndex;
-    const speedBonus = isCorrect ? Math.round(50 * (remainingMs / totalMs)) : 0;
-    const points = isCorrect ? 100 + speedBonus : 0;
+    const speedBonusCandidate = Math.round(50 * (remainingMs / totalMs));
 
-    const record: AnswerEntry = {
-      playerId,
-      questionIndex,
-      choiceIndex,
-      answeredAt: now,
-      isCorrect,
-      points,
-      speedBonus,
-    };
+    if (q.scoring === 'majority') {
+      const record: AnswerEntry = {
+        playerId,
+        questionIndex,
+        choiceIndex,
+        answeredAt: now,
+        isCorrect: false,
+        points: 0,
+        speedBonus: speedBonusCandidate,
+      };
+      room.answers.push(record);
+      player.lastSeen = now;
+    } else {
+      const isCorrect = choiceIndex === q.correctIndex;
+      const speedBonus = isCorrect ? speedBonusCandidate : 0;
+      const points = isCorrect ? 100 + speedBonus : 0;
 
-    room.answers.push(record);
-    player.score += points;
-    player.lastPoints = points;
-    player.lastCorrect = isCorrect;
-    player.lastSeen = now;
+      const record: AnswerEntry = {
+        playerId,
+        questionIndex,
+        choiceIndex,
+        answeredAt: now,
+        isCorrect,
+        points,
+        speedBonus,
+      };
+
+      room.answers.push(record);
+      player.score += points;
+      player.lastPoints = points;
+      player.lastCorrect = isCorrect;
+      player.lastSeen = now;
+    }
 
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };
+  }
+
+  private getWinningIndicesForQuestion(room: InternalRoom, qIndex: number): number[] {
+    const q = room.questions[qIndex];
+    if (!q) return [];
+    const saved = room.revealedWinningIndices[qIndex];
+    if (Array.isArray(saved)) return saved;
+    if (q.scoring === 'majority') return [];
+    return [q.correctIndex];
   }
 
   private buildLeaderboard(room: InternalRoom): LeaderboardEntry[] {
@@ -802,7 +1059,40 @@ export class RoomManager {
       rank: idx + 1,
       lastPoints: p.lastPoints,
       lastCorrect: p.lastCorrect,
+      team: room.playMode === 'team' ? p.team : null,
     }));
+  }
+
+  private buildTeamScores(room: InternalRoom): TeamScoreEntry[] {
+    if (room.playMode !== 'team') return [];
+    const membersA: InternalPlayer[] = [];
+    const membersB: InternalPlayer[] = [];
+    for (const p of room.players.values()) {
+      if (p.team === 'A') membersA.push(p);
+      else if (p.team === 'B') membersB.push(p);
+    }
+    const totalA = membersA.reduce((sum, p) => sum + p.score, 0);
+    const totalB = membersB.reduce((sum, p) => sum + p.score, 0);
+
+    const entryA: TeamScoreEntry = {
+      team: 'A',
+      name: room.teamAName || 'Team 1',
+      playerCount: membersA.length,
+      total: totalA,
+      average: membersA.length > 0 ? Math.round(totalA / membersA.length) : 0,
+    };
+    const entryB: TeamScoreEntry = {
+      team: 'B',
+      name: room.teamBName || 'Team 2',
+      playerCount: membersB.length,
+      total: totalB,
+      average: membersB.length > 0 ? Math.round(totalB / membersB.length) : 0,
+    };
+
+    return [entryA, entryB].sort((a, b) => {
+      if (b.average !== a.average) return b.average - a.average;
+      return a.team === 'A' ? -1 : 1;
+    });
   }
 
   public getHostView(room: InternalRoom): HostRoomView {
@@ -813,6 +1103,7 @@ export class RoomManager {
       connected: this.isPlayerConnected(room.code, p.id),
       lastPoints: p.lastPoints,
       lastCorrect: p.lastCorrect,
+      team: room.playMode === 'team' ? p.team : null,
     }));
 
     const currentQ = room.questions[room.currentQuestionIndex];
@@ -828,12 +1119,17 @@ export class RoomManager {
       }
     }
 
+    const showWinning = room.status === 'reveal' || room.status === 'finished';
+
     return {
       code: room.code,
       hostToken: room.hostToken,
       title: room.title,
       roundNumber: room.roundNumber,
       status: room.status,
+      playMode: room.playMode,
+      teamAName: room.teamAName,
+      teamBName: room.teamBName,
       questions: room.questions,
       currentQuestionIndex: room.currentQuestionIndex,
       questionStartedAt: room.questionStartedAt,
@@ -843,7 +1139,11 @@ export class RoomManager {
       players,
       answeredPlayerIds: currentAnswers.map((a) => a.playerId),
       answerDistribution: distribution,
+      currentWinningIndices: showWinning
+        ? this.getWinningIndicesForQuestion(room, room.currentQuestionIndex)
+        : [],
       leaderboard: this.buildLeaderboard(room),
+      teamScores: this.buildTeamScores(room),
       createdAt: room.createdAt,
       expiresAt: room.updatedAt + ROOM_TTL_MS,
     };
@@ -858,6 +1158,9 @@ export class RoomManager {
 
     const q = room.questions[room.currentQuestionIndex] ?? null;
     const showCorrect = room.status === 'reveal' || room.status === 'finished';
+    const winningIndices = showCorrect
+      ? this.getWinningIndicesForQuestion(room, room.currentQuestionIndex)
+      : [];
 
     const currentCorrectAnswers = room.answers.filter(
       (a) => a.questionIndex === room.currentQuestionIndex && a.isCorrect,
@@ -880,6 +1183,9 @@ export class RoomManager {
       title: room.title,
       roundNumber: room.roundNumber,
       status: room.status,
+      playMode: room.playMode,
+      teamAName: room.teamAName,
+      teamBName: room.teamBName,
       me: {
         id: player.id,
         name: player.name,
@@ -887,6 +1193,7 @@ export class RoomManager {
         connected: this.isPlayerConnected(room.code, player.id),
         lastPoints: player.lastPoints,
         lastCorrect: player.lastCorrect,
+        team: room.playMode === 'team' ? player.team : null,
         rank: myRank,
       },
       currentQuestionIndex: room.currentQuestionIndex,
@@ -896,7 +1203,8 @@ export class RoomManager {
             prompt: q.prompt,
             options: q.options,
             timeLimitSec: q.timeLimitSec,
-            ...(showCorrect ? { correctIndex: q.correctIndex } : {}),
+            scoring: q.scoring,
+            ...(showCorrect ? { correctIndex: q.correctIndex, winningIndices } : {}),
           }
         : null,
       questionStartedAt: room.questionStartedAt,
@@ -924,9 +1232,11 @@ export class RoomManager {
         name: p.name,
         score: p.score,
         connected: this.isPlayerConnected(room.code, p.id),
+        team: room.playMode === 'team' ? p.team : null,
       })),
       topLeaderboard: leaderboard.slice(0, 5),
       fullLeaderboard: leaderboard,
+      teamScores: this.buildTeamScores(room),
     };
   }
 
@@ -958,6 +1268,9 @@ export class RoomManager {
   public getScreenView(room: InternalRoom): ScreenRoomView {
     const q = room.questions[room.currentQuestionIndex] ?? null;
     const showCorrect = room.status === 'reveal' || room.status === 'finished';
+    const winningIndices = showCorrect
+      ? this.getWinningIndicesForQuestion(room, room.currentQuestionIndex)
+      : [];
     const currentAnswers = room.answers.filter(
       (a) => a.questionIndex === room.currentQuestionIndex,
     );
@@ -973,6 +1286,9 @@ export class RoomManager {
       title: room.title,
       roundNumber: room.roundNumber,
       status: room.status,
+      playMode: room.playMode,
+      teamAName: room.teamAName,
+      teamBName: room.teamBName,
       totalQuestions: room.questions.length,
       currentQuestionIndex: room.currentQuestionIndex,
       currentQuestion: q
@@ -981,7 +1297,8 @@ export class RoomManager {
             prompt: q.prompt,
             options: q.options,
             timeLimitSec: q.timeLimitSec,
-            ...(showCorrect ? { correctIndex: q.correctIndex } : {}),
+            scoring: q.scoring,
+            ...(showCorrect ? { correctIndex: q.correctIndex, winningIndices } : {}),
           }
         : null,
       questionStartedAt: room.questionStartedAt,
@@ -993,10 +1310,12 @@ export class RoomManager {
         name: p.name,
         score: p.score,
         connected: this.isPlayerConnected(room.code, p.id),
+        team: room.playMode === 'team' ? p.team : null,
       })),
       answeredCount: currentAnswers.length,
       answerDistribution: distribution,
       leaderboard: this.buildLeaderboard(room),
+      teamScores: this.buildTeamScores(room),
     };
   }
 

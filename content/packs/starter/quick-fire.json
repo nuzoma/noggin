@@ -1,0 +1,123 @@
+{
+  "slug": "quick-fire",
+  "category": "starter",
+  "title": "Quick Fire",
+  "description": "Short timers, fast instincts. Blink and you miss the bonus.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 2,
+  "sort_order": 4,
+  "questions": [
+    {
+      "prompt": "How many colors appear in a standard rainbow?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "Which number is neither positive nor negative?",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "10"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "What freezes at 0 degrees Celsius under standard pressure?",
+      "options": [
+        "Olive oil",
+        "Water",
+        "Ethanol",
+        "Mercury"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "How many zeroes are in one million?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "Which direction does the sun appear to rise from?",
+      "options": [
+        "North",
+        "South",
+        "East",
+        "West"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "What is 12 multiplied by 12?",
+      "options": [
+        "124",
+        "132",
+        "144",
+        "156"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "How many legs does a spider have?",
+      "options": [
+        "6",
+        "8",
+        "10",
+        "12"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "Which shape has three sides?",
+      "options": [
+        "Square",
+        "Triangle",
+        "Pentagon",
+        "Circle"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "What is the first letter of the Greek alphabet?",
+      "options": [
+        "Beta",
+        "Delta",
+        "Alpha",
+        "Omega"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 10
+    },
+    {
+      "prompt": "How many days are in two weeks?",
+      "options": [
+        "10",
+        "12",
+        "14",
+        "16"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 10
+    }
+  ]
+}

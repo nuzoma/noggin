@@ -242,10 +242,64 @@ export async function createRoom(): Promise<{ code: string; hostToken: string }>
   );
 }
 
+export interface RoomCheckResult {
+  code: string;
+  status: string;
+  playersCount: number;
+  playMode: 'individual' | 'team';
+  teamAName: string | null;
+  teamBName: string | null;
+}
+
+export async function checkRoom(
+  code: string,
+): Promise<{ ok: true; room: RoomCheckResult } | { ok: false; error?: string }> {
+  try {
+    const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/check`, {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'manual',
+    });
+    if (res.status === 404) {
+      return { ok: false, error: "That code didn't work. Double-check with the host — codes are 5–6 letters." };
+    }
+    const data = await parseApiJson<{
+      ok: boolean;
+      code?: string;
+      status?: string;
+      playersCount?: number;
+      playMode?: 'individual' | 'team';
+      teamAName?: string | null;
+      teamBName?: string | null;
+      error?: string;
+    }>(res);
+    if (res.ok && data.ok && data.code) {
+      return {
+        ok: true,
+        room: {
+          code: data.code,
+          status: data.status ?? 'lobby',
+          playersCount: data.playersCount ?? 0,
+          playMode: data.playMode === 'team' ? 'team' : 'individual',
+          teamAName: data.teamAName ?? null,
+          teamBName: data.teamBName ?? null,
+        },
+      };
+    }
+    return { ok: false, error: data.error };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : CONNECTION_MSG,
+    };
+  }
+}
+
 export async function joinRoom(
   code: string,
-  payload: { name: string; existingPlayerId?: string },
-): Promise<{ code: string; playerId: string; name: string }> {
+  payload: { name: string; existingPlayerId?: string; team?: 'A' | 'B' },
+): Promise<{ code: string; playerId: string; name: string; team: 'A' | 'B' | null }> {
   let lastError: ApiRequestError | null = null;
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -264,6 +318,7 @@ export async function joinRoom(
         code?: string;
         playerId?: string;
         name?: string;
+        team?: 'A' | 'B' | null;
         error?: string;
       }>(res);
 
@@ -277,7 +332,12 @@ export async function joinRoom(
         );
       }
 
-      return { code: data.code, playerId: data.playerId, name: data.name };
+      return {
+        code: data.code,
+        playerId: data.playerId,
+        name: data.name,
+        team: data.team === 'A' || data.team === 'B' ? data.team : null,
+      };
     } catch (err) {
       const apiErr =
         err instanceof ApiRequestError

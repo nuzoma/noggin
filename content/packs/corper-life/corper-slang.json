@@ -1,0 +1,233 @@
+{
+  "slug": "corper-slang",
+  "category": "corper-life",
+  "title": "Corper Slang",
+  "description": "From \"Otondo\" and \"Ghosting\" to \"Book of Life\" — fluent camp vocabulary.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 4,
+  "questions": [
+    {
+      "prompt": "What playful nickname do soldiers and senior corpers give brand-new, clueless corps members in camp?",
+      "options": [
+        "Otondo",
+        "Commandant",
+        "Alumni",
+        "General"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Allawee\" mean?",
+      "options": [
+        "Camp curfew",
+        "Monthly NYSC allowance",
+        "A platoon chant",
+        "Khaki belt"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"Ghosting\" in NYSC lingo?",
+      "options": [
+        "Wearing white at night",
+        "Skipping PPA/service presence while hoping not to get caught",
+        "Taking night photos",
+        "Running camp relays"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What big thick register in camp records every single corps member’s registration details?",
+      "options": [
+        "The Red Scroll",
+        "The Book of Life",
+        "The Golden Ledger",
+        "The Platoon Diary"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Double-up!\" mean when shouted by a soldier on the parade ground?",
+      "options": [
+        "Fold your bed twice",
+        "Run / jog faster!",
+        "Sit down quietly",
+        "Eat two plates"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"SAED\" stand for?",
+      "options": [
+        "State Allowance for Education",
+        "Skill Acquisition and Entrepreneurship Development",
+        "Service Attendance & Evaluation Desk",
+        "Senior Alumni Exchange Day"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"PCM\" mean?",
+      "options": [
+        "Platoon Camp Manager",
+        "Prospective Corps Member",
+        "Primary Clearance Month",
+        "Parade Command Master"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"OBS\" stand for in camp?",
+      "options": [
+        "Official Breakfast Squad",
+        "Orientation Broadcasting Service",
+        "Outdoor Bugle System",
+        "Officer Briefing Station"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who are the \"Parade\" or \"Quarter Guard\" corpers?",
+      "options": [
+        "Corps members who march in formal drills and ceremonies",
+        "Kitchen cooks",
+        "Camp doctors",
+        "Tailors at Mammy"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"7/7\" or \"Seven-seven\" refer to on camp uniform?",
+      "options": [
+        "Seven days without food",
+        "Complete NYSC kit worn smartly head-to-toe",
+        "Seven kilometers run",
+        "Room number 77"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"Mammy\" short for?",
+      "options": [
+        "The camp matron",
+        "Mammy Market",
+        "Morning assembly",
+        "Marching band"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"LGI\" stand for?",
+      "options": [
+        "Local Government Inspector",
+        "Lead Group Instructor",
+        "Lagos General Identity",
+        "Legal Guidance Index"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"CDS\"?",
+      "options": [
+        "Camp Dining Service",
+        "Community Development Service",
+        "Central Dispatch System",
+        "Corps Drill Schedule"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"POP\" mean?",
+      "options": [
+        "Post-Orientation Party",
+        "Passing Out Parade",
+        "Platoon Officer Post",
+        "Personal Orientation Plan"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "When someone says \"My PPA don reject me\", what happened?",
+      "options": [
+        "They got promoted",
+        "The organization declined their posting so they can be reposted",
+        "They finished service early",
+        "They lost their khaki"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What do corpers call the green crested vest worn with white shorts or jeans?",
+      "options": [
+        "NYSC crested vest",
+        "Camp tunic",
+        "Platoon jersey",
+        "Khaki shirt"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is a \"Platoon Leader\" in camp?",
+      "options": [
+        "The soldier in charge of the state",
+        "A corps member elected/chosen to coordinate their platoon",
+        "The Mammy market chair",
+        "The bus driver"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Clearance\" refer to every month?",
+      "options": [
+        "Sweeping the office",
+        "Getting signed off by PPA and thumbprinting at the NYSC office",
+        "Washing white sneakers",
+        "Packing out of camp"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"Redeployment\"?",
+      "options": [
+        "Buying a new khaki",
+        "Official transfer of your service posting to another state",
+        "Switching from OBS to Red Cross",
+        "Repeating camp"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What phrase sums up the moment you collect your Discharge Certificate on POP day?",
+      "options": [
+        "Otondo forever",
+        "Corper wee! Service complete!",
+        "Back to Book of Life",
+        "Wait for bugle"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

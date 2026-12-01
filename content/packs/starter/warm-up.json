@@ -1,0 +1,123 @@
+{
+  "slug": "warm-up",
+  "category": "starter",
+  "title": "Warm-Up",
+  "description": "Everyday facts and easy wins to get everyone warmed up.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "Which planet in our solar system rotates on its side at nearly 98 degrees?",
+      "options": [
+        "Mars",
+        "Uranus",
+        "Neptune",
+        "Venus"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the only mammal capable of true sustained flight?",
+      "options": [
+        "Flying squirrel",
+        "Sugar glider",
+        "Bat",
+        "Colugo"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many hearts does an octopus have?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which element has the chemical symbol Au?",
+      "options": [
+        "Silver",
+        "Argon",
+        "Gold",
+        "Aluminum"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In standard UNO, how many cards are dealt to each player at the start?",
+      "options": [
+        "5",
+        "7",
+        "9",
+        "10"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which ocean is the deepest on Earth?",
+      "options": [
+        "Atlantic Ocean",
+        "Indian Ocean",
+        "Pacific Ocean",
+        "Arctic Ocean"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the hardest naturally occurring mineral on Earth?",
+      "options": [
+        "Quartz",
+        "Topaz",
+        "Diamond",
+        "Corundum"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which blood type is known as the universal red-cell donor?",
+      "options": [
+        "AB+",
+        "O-",
+        "O+",
+        "A-"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "How many keys are on a standard full-size piano?",
+      "options": [
+        "76",
+        "84",
+        "88",
+        "92"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which country is home to the world’s longest coastline?",
+      "options": [
+        "Russia",
+        "Australia",
+        "Canada",
+        "Indonesia"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    }
+  ]
+}

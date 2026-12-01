@@ -1,0 +1,233 @@
+{
+  "slug": "graduate-life",
+  "category": "corper-life",
+  "title": "Graduate Life",
+  "description": "First CVs, job hunts, rent math, and surviving adulthood right after uni.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 6,
+  "questions": [
+    {
+      "prompt": "What one-to-two-page summary of your education and experience do recruiters ask for first?",
+      "options": [
+        "Transcript",
+        "CV / Resume",
+        "Birth Certificate",
+        "Utility Bill"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which social platform is primarily built for professional networking, job hunting, and \"I am thrilled to announce\" posts?",
+      "options": [
+        "TikTok",
+        "LinkedIn",
+        "Snapchat",
+        "Pinterest"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In job interviews, what is the classic \"Where do you see yourself in 5 years?\" testing?",
+      "options": [
+        "Your eyesight",
+        "Your career goals and alignment with the company",
+        "Your favorite holiday",
+        "Your home address"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Entry-level job: 5 years experience required\" make every fresh graduate feel?",
+      "options": [
+        "Excited",
+        "Baffled and mildly betrayed",
+        "Overpaid",
+        "Retired"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the difference between gross salary and net salary?",
+      "options": [
+        "Net salary is what actually lands in your bank account after tax and deductions",
+        "Gross is after deductions",
+        "They are always identical",
+        "Net only applies to bonuses"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Nigeria, what upfront housing payment surprises almost every fresh grad moving out for the first time?",
+      "options": [
+        "Monthly coins only",
+        "Annual rent plus agency, legal, and caution fees",
+        "Weekly hotel rates",
+        "Free utilities"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is a probation period at a new job?",
+      "options": [
+        "A paid vacation",
+        "An initial 3–6 month review window before full confirmation",
+        "A pension plan",
+        "A lunch break"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which 3-letter acronym describes working from home instead of commuting to an office?",
+      "options": [
+        "WFH",
+        "KPI",
+        "ETA",
+        "SOP"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"KPI\" stand for at work?",
+      "options": [
+        "Keep People Informed",
+        "Key Performance Indicator",
+        "Known Project Issue",
+        "Kickoff Plan Index"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happens to your first full salary faster than you expected if you don’t budget?",
+      "options": [
+        "It doubles automatically",
+        "Bills, transport, food, and \"small treats\" eat half of it by Week 2",
+        "The bank locks it for 5 years",
+        "It turns into crypto"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What polite email do you send after an interview to thank the panel?",
+      "options": [
+        "A resignation letter",
+        "A follow-up / thank-you note",
+        "An invoice",
+        "A spam blast"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Cc\" stand for in an office email?",
+      "options": [
+        "Create Copy",
+        "Carbon Copy",
+        "Chief Coordinator",
+        "Close Conversation"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which meal magically replaces fancy restaurant lunches during the week before payday?",
+      "options": [
+        "Steakhouse dinner",
+        "Indomie / garri / bread and egg",
+        "Five-course tasting menu",
+        "Room service"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"ASAP\" mean in a Slack or email message from your manager?",
+      "options": [
+        "Always Send A PDF",
+        "As Soon As Possible",
+        "After Six At Present",
+        "All Staff Attend Promptly"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"EOD\" mean when someone says \"Send the report by EOD\"?",
+      "options": [
+        "End of Decade",
+        "End of Day",
+        "Every Other Date",
+        "Early On Monday"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which document proves you completed your university degree before the physical certificate arrives?",
+      "options": [
+        "Library card",
+        "Statement of Result / Notification of Result",
+        "Hostel receipt",
+        "Matriculation badge"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the golden rule of group lunches when a senior colleague says \"Order whatever you want\"?",
+      "options": [
+        "Order the most expensive platter for home too",
+        "Keep it reasonable and polite",
+        "Order nothing at all",
+        "Ask for the receipt cash"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Upskilling\" mean for a new grad?",
+      "options": [
+        "Moving upstairs",
+        "Learning new practical skills to grow your career options",
+        "Working overtime unpaid",
+        "Skipping Monday meetings"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What phrase in a job rejection email secretly translates to \"not right now\"?",
+      "options": [
+        "\"You’re hired Monday\"",
+        "\"We’ll keep your CV on file for future openings\"",
+        "\"Please bring two guarantors\"",
+        "\"Welcome aboard\""
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the best feeling on a Friday at 5:00 PM as a young working adult?",
+      "options": [
+        "A surprise 3-hour meeting",
+        "Closing your laptop and having zero weekend deadlines",
+        "Forgetting your badge",
+        "Losing Wi-Fi mid-save"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

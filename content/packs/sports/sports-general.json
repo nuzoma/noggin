@@ -1,0 +1,12 @@
+{
+  "slug": "sports-general",
+  "category": "sports",
+  "title": "Sports General",
+  "description": "Basketball, tennis, athletics, and Olympic records.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": []
+}

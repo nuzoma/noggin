@@ -1,0 +1,233 @@
+{
+  "slug": "afrobeats",
+  "category": "music",
+  "title": "Afrobeats",
+  "description": "From Fela and D’banj to Wizkid, Burna, Davido, Rema, and Tems.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "Which Wizkid single featuring Tems became a global summer anthem from Made in Lagos?",
+      "options": [
+        "Joro",
+        "Essence",
+        "Ginger",
+        "Ojuelegba"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who won the Best Global Music Album Grammy in 2021 for Twice as Tall?",
+      "options": [
+        "Wizkid",
+        "Burna Boy",
+        "Davido",
+        "Femi Kuti"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian star is nicknamed \"Odogwu\" and \"African Giant\"?",
+      "options": [
+        "Davido",
+        "Burna Boy",
+        "Olamide",
+        "Flavour"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the name of Don Jazzy’s powerhouse Nigerian record label founded in 2012?",
+      "options": [
+        "Starboy",
+        "Mavin Records",
+        "YBNL",
+        "DMW"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Rema smash hit featuring Selena Gomez became the first African track to cross 1 billion Spotify streams?",
+      "options": [
+        "Dumebi",
+        "Calm Down",
+        "Soundgasm",
+        "Bounce"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who released the iconic 2012 anthem \"Oliver Twist\"?",
+      "options": [
+        "P-Square",
+        "D’banj",
+        "2Baba",
+        "Wande Coal"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Davido album features hits like \"Unavailable\" and \"Feel\"?",
+      "options": [
+        "A Good Time",
+        "Timeless",
+        "A Better Time",
+        "Omo Baba Olowo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who is hailed as the pioneer of Afrobeat music and founder of the Kalakuta Republic?",
+      "options": [
+        "King Sunny Adé",
+        "Fela Anikulapo Kuti",
+        "Ebenezer Obey",
+        "Lagbaja"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which artist broke onto the scene in 2022 with Mr. Money With The Vibe and songs like \"Terminator\"?",
+      "options": [
+        "Fireboy DML",
+        "Asake",
+        "Omah Lay",
+        "Kizz Daniel"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian singer’s debut hit \"African Queen\" became an enduring continental classic?",
+      "options": [
+        "9ice",
+        "2Baba (2Face Idibia)",
+        "D’banj",
+        "Timaya"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which female Afrobeats star released \"Rush\" and the 2024 album The Year I Turned 21?",
+      "options": [
+        "Tiwa Savage",
+        "Ayra Starr",
+        "Yemi Alade",
+        "Simi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Burna Boy hit samples Toni Braxton’s \"He Wasn’t Man Enough\"?",
+      "options": [
+        "Ye",
+        "Last Last",
+        "On the Low",
+        "Gbona"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian street-hop mogul leads YBNL Nation and mentored Fireboy DML and Asake?",
+      "options": [
+        "Phyno",
+        "Olamide",
+        "Naira Marley",
+        "CDQ"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which song by CKay became a viral global sensation with the hook \"I don’t know, I don’t know\"?",
+      "options": [
+        "Felony",
+        "Love Nwantiti",
+        "Emiliana",
+        "Nwayi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian singer-songwriter won a Grammy for her contribution to Future’s \"Wait for U\"?",
+      "options": [
+        "Tiwa Savage",
+        "Tems",
+        "Ayra Starr",
+        "Teni"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who sang the viral hit \"Buga (Lo Lo Lo)\" alongside Tekno in 2022?",
+      "options": [
+        "Kizz Daniel",
+        "Adekunle Gold",
+        "Joeboy",
+        "Ruger"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which twin duo released classics like \"Do Me\", \"Chop My Money\", and \"Personally\"?",
+      "options": [
+        "Bracket",
+        "P-Square",
+        "Styl-Plus",
+        "Kc Presh"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Fireboy DML hit received an official remix with Ed Sheeran?",
+      "options": [
+        "Jealous",
+        "Peru",
+        "Bandana",
+        "Champion"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian artist famously wears a mask in public performances and sang \"Konko Below\"?",
+      "options": [
+        "Weird MC",
+        "Lagbaja",
+        "Baba Fryo",
+        "Daddy Showkey"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Yemi Alade breakout single asks \"Where’s my lover?\"",
+      "options": [
+        "Ferrari",
+        "Johnny",
+        "Nagode",
+        "Bum Bum"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

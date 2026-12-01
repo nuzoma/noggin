@@ -1,0 +1,123 @@
+{
+  "slug": "icebreakers",
+  "category": "starter",
+  "title": "Icebreakers",
+  "description": "Light, playful trivia anyone in the room can jump straight into.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "How many days are there in a leap year?",
+      "options": [
+        "364",
+        "365",
+        "366",
+        "367"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which color sits right in the middle of a standard traffic light?",
+      "options": [
+        "Red",
+        "Amber / Yellow",
+        "Green",
+        "Blue"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many letters are in the English alphabet?",
+      "options": [
+        "24",
+        "25",
+        "26",
+        "27"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which month of the year can have 29 days?",
+      "options": [
+        "January",
+        "February",
+        "April",
+        "November"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many minutes are in two and a half hours?",
+      "options": [
+        "120",
+        "140",
+        "150",
+        "180"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which side of a standard coin usually shows a person’s head or portrait?",
+      "options": [
+        "Tails",
+        "Heads",
+        "Rim",
+        "Reverse"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the opposite of clockwise?",
+      "options": [
+        "Anti-clockwise",
+        "Double-time",
+        "Sidewise",
+        "Diagonal"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If you mix red and white paint, what color do you get?",
+      "options": [
+        "Orange",
+        "Purple",
+        "Pink",
+        "Grey"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many players are on the pitch for one football team at kickoff?",
+      "options": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which finger sits next to the thumb?",
+      "options": [
+        "Pinky",
+        "Ring finger",
+        "Middle finger",
+        "Index finger"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    }
+  ]
+}

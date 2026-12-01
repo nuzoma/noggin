@@ -1,0 +1,233 @@
+{
+  "slug": "nigerian-history",
+  "category": "naija-culture",
+  "title": "Nigerian History",
+  "description": "Milestones, leaders, sports glory, and key dates in Nigeria’s story.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "On what exact date did Nigeria gain independence from Britain?",
+      "options": [
+        "October 1, 1957",
+        "October 1, 1960",
+        "October 1, 1963",
+        "January 1, 1960"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In what year were the Northern and Southern Protectorates amalgamated to form Nigeria?",
+      "options": [
+        "1900",
+        "1914",
+        "1922",
+        "1945"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who became Nigeria’s first Prime Minister at independence in 1960?",
+      "options": [
+        "Nnamdi Azikiwe",
+        "Obafemi Awolowo",
+        "Abubakar Tafawa Balewa",
+        "Ahmadu Bello"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In what year did Abuja officially replace Lagos as Nigeria’s federal capital?",
+      "options": [
+        "1976",
+        "1983",
+        "1991",
+        "1999"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who was the first Nigerian and first African woman to win an Olympic gold medal individually (Atlanta 1996)?",
+      "options": [
+        "Mary Onyali",
+        "Chioma Ajunwa",
+        "Falilat Ogunkoya",
+        "Blessing Okagbare"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which currency did Nigeria replace the Nigerian pound with in January 1973?",
+      "options": [
+        "Kobo only",
+        "Naira and Kobo",
+        "Cedi",
+        "West African Franc"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What major Pan-African arts and culture festival did Nigeria host in 1977?",
+      "options": [
+        "AFRIMA ’77",
+        "FESTAC ’77",
+        "NEPAD ’77",
+        "ECOWAS Expo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who designed Nigeria’s green-white-green national flag in 1959?",
+      "options": [
+        "Taiwo Akinkunmi",
+        "Ben Enwonwu",
+        "Herbert Macaulay",
+        "Wole Soyinka"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In what year did Nigeria become a Republic, making Nnamdi Azikiwe its first President?",
+      "options": [
+        "1960",
+        "1963",
+        "1966",
+        "1979"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Nigerian writer became the first African to win the Nobel Prize in Literature in 1986?",
+      "options": [
+        "Chinua Achebe",
+        "Wole Soyinka",
+        "Cyprian Ekwensi",
+        "Flora Nwapa"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In which year was the National Youth Service Corps (NYSC) established?",
+      "options": [
+        "1967",
+        "1970",
+        "1973",
+        "1979"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What year did Nigeria’s Super Eagles win Olympic football gold in Atlanta?",
+      "options": [
+        "1994",
+        "1996",
+        "1998",
+        "2000"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian city is nicknamed the \"Centre of Excellence\"?",
+      "options": [
+        "Abuja",
+        "Lagos",
+        "Kano",
+        "Port Harcourt"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who served as Nigeria’s military Head of State when NYSC was created in 1973?",
+      "options": [
+        "Aguiyi-Ironsi",
+        "Yakubu Gowon",
+        "Murtala Muhammed",
+        "Olusegun Obasanjo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who was the female activist who led the famous Abeokuta Women’s Revolt in the late 1940s?",
+      "options": [
+        "Margaret Ekpo",
+        "Funmilayo Ransome-Kuti",
+        "Kudirat Abiola",
+        "Gambo Sawaba"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In what year did Nigeria return to continuous democratic fourth-republic rule?",
+      "options": [
+        "1993",
+        "1995",
+        "1999",
+        "2003"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does the white stripe on the Nigerian flag symbolize?",
+      "options": [
+        "Agriculture",
+        "Peace and unity",
+        "Minerals",
+        "Hospitality"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which ancient Nigerian civilization is famous for its terracotta sculptures dating back over 2,000 years?",
+      "options": [
+        "Benin Kingdom",
+        "Nok culture",
+        "Oyo Empire",
+        "Kanem-Bornu"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which river meets the Niger River at Lokoja?",
+      "options": [
+        "Cross River",
+        "Benue River",
+        "Sokoto River",
+        "Ogun River"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many states and federal capital territory currently make up Nigeria?",
+      "options": [
+        "30 states + FCT",
+        "36 states + FCT",
+        "37 states + FCT",
+        "38 states + FCT"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

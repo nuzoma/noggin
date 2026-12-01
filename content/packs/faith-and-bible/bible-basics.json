@@ -1,0 +1,233 @@
+{
+  "slug": "bible-basics",
+  "category": "faith-and-bible",
+  "title": "Bible Basics",
+  "description": "Core Scripture facts, books, and familiar figures.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "How many books are in a standard Protestant Bible?",
+      "options": [
+        "56",
+        "66",
+        "72",
+        "76"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the very first book of the Bible?",
+      "options": [
+        "Exodus",
+        "Genesis",
+        "Psalms",
+        "Matthew"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who built the ark before the great flood?",
+      "options": [
+        "Moses",
+        "Abraham",
+        "Noah",
+        "David"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In which town was Jesus born?",
+      "options": [
+        "Nazareth",
+        "Bethlehem",
+        "Jerusalem",
+        "Capernaum"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many disciples did Jesus choose as his twelve apostles?",
+      "options": [
+        "10",
+        "12",
+        "14",
+        "24"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which giant did the young shepherd David defeat with a sling and a stone?",
+      "options": [
+        "Og",
+        "Goliath",
+        "Samson",
+        "Nebuchadnezzar"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the shortest verse in the English Bible (\"Jesus wept.\")?",
+      "options": [
+        "John 3:16",
+        "John 11:35",
+        "Psalm 23:1",
+        "Luke 1:37"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who was swallowed by a great fish after fleeing from Nineveh?",
+      "options": [
+        "Elijah",
+        "Jonah",
+        "Daniel",
+        "Job"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which apostle denied knowing Jesus three times before the rooster crowed?",
+      "options": [
+        "John",
+        "Andrew",
+        "Peter",
+        "Thomas"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the final book of the New Testament?",
+      "options": [
+        "Jude",
+        "Acts",
+        "Romans",
+        "Revelation"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many books are in the Old Testament?",
+      "options": [
+        "27",
+        "39",
+        "46",
+        "52"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who led the Israelites out of slavery in Egypt?",
+      "options": [
+        "Joshua",
+        "Moses",
+        "Aaron",
+        "Joseph"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which gospel opens with \"In the beginning was the Word\"?",
+      "options": [
+        "Matthew",
+        "Mark",
+        "Luke",
+        "John"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who was the earthly mother of Jesus?",
+      "options": [
+        "Martha",
+        "Mary",
+        "Ruth",
+        "Hannah"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "On which day of creation did God rest?",
+      "options": [
+        "Fifth day",
+        "Sixth day",
+        "Seventh day",
+        "Eighth day"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What river was Jesus baptized in?",
+      "options": [
+        "Nile",
+        "Euphrates",
+        "Jordan",
+        "Tigris"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which man was known for his coat of many colors?",
+      "options": [
+        "Benjamin",
+        "Joseph",
+        "Jacob",
+        "Isaac"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who wrote the majority of the New Testament letters (epistles)?",
+      "options": [
+        "Peter",
+        "James",
+        "Paul",
+        "Luke"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Psalm 23, \"The Lord is my ____; I shall not want\"?",
+      "options": [
+        "King",
+        "Shepherd",
+        "Rock",
+        "Shield"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What was the name of the garden where Adam and Eve lived?",
+      "options": [
+        "Gethsemane",
+        "Eden",
+        "Babylon",
+        "Sinai"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

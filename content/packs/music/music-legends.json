@@ -1,0 +1,12 @@
+{
+  "slug": "music-legends",
+  "category": "music",
+  "title": "Music Legends",
+  "description": "Hall-of-fame voices, classic albums, and timeless guitar riffs.",
+  "difficulty": "hard",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": []
+}

@@ -1,0 +1,233 @@
+{
+  "slug": "camp-memories",
+  "category": "corper-life",
+  "title": "Camp Memories",
+  "description": "Three weeks you’ll never forget — or fully recover from.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "How long is NYSC orientation camp?",
+      "options": [
+        "3 weeks",
+        "2 weeks",
+        "4 weeks",
+        "1 month"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What dress code is famously known as \"white-on-white\" during orientation camp?",
+      "options": [
+        "White sneakers only",
+        "White T-shirt, white shorts, white socks, and white tennis shoes",
+        "All-white agbada",
+        "White lab coat"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the bustling food, tailoring, and hangout market inside every NYSC camp called?",
+      "options": [
+        "Kano Line",
+        "Mammy Market",
+        "Platoon Square",
+        "Otondo Plaza"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What sound usually wakes everyone up around 4:00–4:30 AM for morning drills?",
+      "options": [
+        "A church bell",
+        "The bugle / trumpet",
+        "A megaphone",
+        "Camp radio"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What are camp groups numbered 1 through 10 called?",
+      "options": [
+        "Brigades",
+        "Platoons",
+        "Squadrons",
+        "Battalions"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which rugged obstacle-course and leadership group puts corpers through rope climbs and drills in camp?",
+      "options": [
+        "Boy Scouts",
+        "Man O’ War",
+        "Red Cross",
+        "Road Safety"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What big ceremony at the end of Week 1 officially inducts PCMs into the NYSC?",
+      "options": [
+        "POP Parade",
+        "Swearing-in Ceremony",
+        "Carnival Night",
+        "SAED Exhibition"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which evening tradition in camp involves bonfires, dancing, and cultural displays before departure?",
+      "options": [
+        "Bonfire / Cultural Night",
+        "Clearance Eve",
+        "Silent Parade",
+        "Bootcamp Night"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What popular camp program teaches skills like tailoring, photography, baking, and tech during afternoons?",
+      "options": [
+        "CDS",
+        "SAED",
+        "PPA",
+        "LGI"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which camp meal is famous for showing up at 6:00 AM before morning parade?",
+      "options": [
+        "Bread and tea/pap",
+        "Pounded yam",
+        "Pepper soup",
+        "Fried rice"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What do corpers rush to Mammy Market to do on Day 2 because the issued khaki is three sizes too big?",
+      "options": [
+        "Dye it blue",
+        "Slim-fit / alter it with a camp tailor",
+        "Return it for cash",
+        "Iron it flat"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the white crest-and-green ceremonial NYSC outfit worn for swearing-in and POP?",
+      "options": [
+        "White-on-white",
+        "Full khaki uniform (Crest, jacket, trousers, belt, jungle boots)",
+        "Sunday wear",
+        "SAED apron"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What essential small item saves every corper from morning cold and lost valuables in the hostel?",
+      "options": [
+        "A waist pouch / bum bag",
+        "A briefcase",
+        "A backpack",
+        "A suitcase"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"PCM\" stand for before swearing-in?",
+      "options": [
+        "Primary Camp Member",
+        "Prospective Corps Member",
+        "Platoon Captain Major",
+        "Passing-out Cadet Member"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which camp pageant crowns Miss NYSC and Mr Macho in many orientation camps?",
+      "options": [
+        "Camp Carnival / Cultural Pageant",
+        "SAED Awards",
+        "Parade Finals",
+        "Platoon Quiz"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What heavy footwear is issued to corpers alongside white sneakers?",
+      "options": [
+        "Loafers",
+        "Jungle boots",
+        "Crocs",
+        "Sandals"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In camp, what is the quickest way to lose your bucket or bathing bowl if you leave it outside?",
+      "options": [
+        "Sun damage",
+        "It disappears into another hostel room (\"camp breeze\")",
+        "Soldiers collect it",
+        "It melts"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who usually inspects hostel cleanliness and marches platoons onto the parade ground?",
+      "options": [
+        "Soldiers and platoon officers",
+        "University lecturers",
+        "Local chiefs",
+        "Bank tellers"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What big sheet of paper or board draws a crowd on the final morning of camp?",
+      "options": [
+        "Menu list",
+        "PPA posting letters",
+        "Exam timetable",
+        "Bus ticket list"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does everyone shout at the camp gate right after collecting their posting letter?",
+      "options": [
+        "See you at PPA!",
+        "Camp don finish / Bye-bye to morning bugle!",
+        "Give us more parade!",
+        "Back to hostel!"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

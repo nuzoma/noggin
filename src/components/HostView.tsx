@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   Check,
   ChevronDown,
   ChevronUp,
@@ -12,6 +13,7 @@ import {
   Users,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { HostRoomView, QuestionInput, RoomStatus, WSServerMessage } from '../shared/types';
 import { createRoom, fetchHostRoom } from '../lib/api';
@@ -132,9 +134,10 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
     setSoundMuted(next);
   };
 
-  const joinUrl = room && shareInfo.effectiveOrigin
-    ? `${shareInfo.effectiveOrigin}/?code=${encodeURIComponent(room.code)}`
-    : '';
+  const joinUrl =
+    room && shareInfo.effectiveOrigin
+      ? `${shareInfo.effectiveOrigin}/?code=${encodeURIComponent(room.code)}`
+      : '';
 
   const copyCode = () => {
     if (!room) return;
@@ -222,12 +225,65 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const totalAnswersCurrent = room.answeredPlayerIds.length;
   const totalPlayers = room.players.length;
 
+  const teamAPlayers = room.players.filter((p) => p.team === 'A');
+  const teamBPlayers = room.players.filter((p) => p.team === 'B');
+  const unassignedPlayers = room.players.filter((p) => p.team === null);
+  const teamLabelA = room.teamAName || 'Team 1';
+  const teamLabelB = room.teamBName || 'Team 2';
+  const hasSoloTeam =
+    room.playMode === 'team' &&
+    totalPlayers > 0 &&
+    (teamAPlayers.length === 0 || teamBPlayers.length === 0);
+  const hasUnevenTeams =
+    room.playMode === 'team' &&
+    teamAPlayers.length > 0 &&
+    teamBPlayers.length > 0 &&
+    teamAPlayers.length !== teamBPlayers.length;
+
+  const cannotStartLobby =
+    totalQuestions < 10 ||
+    totalPlayers === 0 ||
+    (room.playMode === 'team' && (teamAPlayers.length === 0 || teamBPlayers.length === 0));
+
+  const lobbyStartLabel =
+    room.playMode === 'team' && (teamAPlayers.length === 0 || teamBPlayers.length === 0)
+      ? totalPlayers === 0
+        ? 'Needs 1+ player'
+        : 'Start round (needs both teams)'
+      : totalPlayers === 0
+        ? 'Needs 1+ player'
+        : 'Start round';
+
   const lobbyCountMessage =
     totalPlayers === 0
       ? 'Nobody yet. Share the code.'
       : totalPlayers <= 2
         ? 'A couple in. More coming?'
         : 'Good crowd. Start whenever.';
+
+  const winningIndices = currentQuestion
+    ? room.currentWinningIndices.length > 0
+      ? room.currentWinningIndices
+      : currentQuestion.scoring === 'majority'
+        ? []
+        : [currentQuestion.correctIndex]
+    : [];
+
+  const isMajority = currentQuestion?.scoring === 'majority';
+  const winningBannerText =
+    currentQuestion && winningIndices.length > 0
+      ? winningIndices
+          .map((idx) => `${OPTION_LETTERS[idx]}. ${currentQuestion.options[idx]}`)
+          .join(' / ')
+      : '';
+
+  const teamLeader = room.teamScores[0];
+  const teamTrailer = room.teamScores[1];
+  const isTeamTie =
+    room.playMode === 'team' &&
+    teamLeader !== undefined &&
+    teamTrailer !== undefined &&
+    teamLeader.average === teamTrailer.average;
 
   const topScore = room.leaderboard[0]?.score ?? 0;
   const topWinners =
@@ -306,10 +362,17 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
       {room.status === 'setup' && (
         <main className="flex-1">
           <QuestionEditor
+            roomCode={room.code}
             title={room.title}
+            playMode={room.playMode}
+            teamAName={room.teamAName}
+            teamBName={room.teamBName}
             questions={room.questions}
             onTitleChange={(nextTitle: string) =>
               send({ type: 'host:set_title', title: nextTitle })
+            }
+            onPlayModeChange={(playMode, teamAName, teamBName) =>
+              send({ type: 'host:set_play_mode', playMode, teamAName, teamBName })
             }
             onChange={(next: QuestionInput[]) =>
               send({ type: 'host:set_questions', questions: next })
@@ -350,7 +413,11 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     onClick={copyCode}
                     className="btn-secondary inline-flex items-center justify-center gap-1.5 px-4 h-10 text-xs cursor-pointer whitespace-nowrap"
                   >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedCode ? (
+                      <Check className="w-3.5 h-3.5 text-success" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
                     {copiedCode ? 'Copied code' : 'Copy code'}
                   </button>
                   <button
@@ -358,7 +425,11 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     onClick={copyJoinLink}
                     className="btn-secondary inline-flex items-center justify-center gap-1.5 px-4 h-10 text-xs cursor-pointer whitespace-nowrap"
                   >
-                    {copiedLink ? <Check className="w-3.5 h-3.5 text-success" /> : <Link2 className="w-3.5 h-3.5" />}
+                    {copiedLink ? (
+                      <Check className="w-3.5 h-3.5 text-success" />
+                    ) : (
+                      <Link2 className="w-3.5 h-3.5" />
+                    )}
                     {copiedLink ? 'Copied join link' : 'Copy join link'}
                   </button>
                 </div>
@@ -373,7 +444,8 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                   <p className="text-xs text-muted leading-relaxed">
                     {shareInfo.isDevPreview ? (
                       <>
-                        Using public join link instead of the private preview URL. For other phones to join live, open the{' '}
+                        Using public join link instead of the private preview URL. For other phones
+                        to join live, open the{' '}
                         <a
                           href={shareInfo.effectiveOrigin}
                           target="_blank"
@@ -385,7 +457,10 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                         to host, or{' '}
                       </>
                     ) : (
-                      <>Join links point to <span className="font-mono text-text">{shareInfo.effectiveHost}</span>. </>
+                      <>
+                        Join links point to{' '}
+                        <span className="font-mono text-text">{shareInfo.effectiveHost}</span>.{' '}
+                      </>
                     )}
                     <button
                       type="button"
@@ -450,25 +525,166 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
           </section>
 
           <div className="max-w-4xl w-full mx-auto px-6 py-6 sm:py-8 flex-1 flex flex-col gap-6 min-w-0">
-            <div className="space-y-3 min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display font-semibold text-base text-text flex items-center gap-2 tabular-nums">
-                  <Users className="w-4 h-4 text-muted shrink-0" />
-                  <span>Players · {totalPlayers}</span>
-                </h2>
-                <span className="text-sm text-muted">{lobbyCountMessage}</span>
-              </div>
+            {room.playMode === 'team' ? (
+              <div className="space-y-6">
+                {hasSoloTeam && (
+                  <div className="rounded-2xl border border-warning bg-surface px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-sm text-text">
+                      Only one team has players. Add someone to the other side, or switch to
+                      Individual.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        send({
+                          type: 'host:set_play_mode',
+                          playMode: 'individual',
+                          teamAName: null,
+                          teamBName: null,
+                        })
+                      }
+                      className="btn-secondary px-4 h-9 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Switch to Individual
+                    </button>
+                  </div>
+                )}
 
-              <LobbyCanvas
-                players={room.players}
-                canKick
-                onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
-                heightClassName={
-                  totalPlayers > 30 ? 'h-[260px] sm:h-[360px]' : 'h-[220px] sm:h-[290px]'
-                }
-                subtitle={`Pass around ${room.code} or tap Copy join link above.`}
-              />
-            </div>
+                {hasUnevenTeams && (
+                  <p className="text-sm text-muted">
+                    Teams aren&apos;t even — scores are averaged per player, so it stays fair.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {[
+                    {
+                      teamId: 'A' as const,
+                      label: teamLabelA,
+                      otherLabel: teamLabelB,
+                      members: teamAPlayers,
+                    },
+                    {
+                      teamId: 'B' as const,
+                      label: teamLabelB,
+                      otherLabel: teamLabelA,
+                      members: teamBPlayers,
+                    },
+                  ].map((group) => (
+                    <div key={group.teamId} className="space-y-2 min-w-0">
+                      <h2 className="font-display font-semibold text-base text-text tabular-nums">
+                        {group.label} · {group.members.length}
+                      </h2>
+                      <div className="divide-y divide-border border-t border-b border-border bg-surface rounded-2xl border-x overflow-hidden">
+                        {group.members.length === 0 ? (
+                          <p className="px-4 py-4 text-sm text-faint">Waiting for players…</p>
+                        ) : (
+                          group.members.map((p) => (
+                            <div
+                              key={p.id}
+                              className="px-4 py-3 flex items-center justify-between gap-3 min-w-0"
+                            >
+                              <div className="min-w-0 flex items-center gap-2">
+                                <span className="font-medium text-sm text-text truncate">
+                                  {p.name}
+                                </span>
+                                {!p.connected && (
+                                  <span className="text-xs text-warning shrink-0">
+                                    · Reconnecting
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  title={`Move to ${group.otherLabel}`}
+                                  aria-label={`Move to ${group.otherLabel}`}
+                                  onClick={() =>
+                                    send({ type: 'host:swap_player_team', playerId: p.id })
+                                  }
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-text cursor-pointer"
+                                >
+                                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Remove from lobby"
+                                  aria-label="Remove from lobby"
+                                  onClick={() =>
+                                    send({ type: 'host:kick_player', playerId: p.id })
+                                  }
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-faint hover:text-danger cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {unassignedPlayers.length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="field-label">Waiting to pick a team</h3>
+                    <div className="divide-y divide-border border border-border rounded-2xl bg-surface overflow-hidden">
+                      {unassignedPlayers.map((p) => (
+                        <div
+                          key={p.id}
+                          className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <span className="font-medium text-sm text-text">{p.name}</span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                send({ type: 'host:swap_player_team', playerId: p.id })
+                              }
+                              className="btn-secondary px-3 h-8 text-xs cursor-pointer"
+                            >
+                              Move to {teamLabelA}
+                            </button>
+                            <button
+                              type="button"
+                              title="Remove from lobby"
+                              aria-label="Remove from lobby"
+                              onClick={() =>
+                                send({ type: 'host:kick_player', playerId: p.id })
+                              }
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-faint hover:text-danger cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-display font-semibold text-base text-text flex items-center gap-2 tabular-nums">
+                    <Users className="w-4 h-4 text-muted shrink-0" />
+                    <span>Players · {totalPlayers}</span>
+                  </h2>
+                  <span className="text-sm text-muted">{lobbyCountMessage}</span>
+                </div>
+
+                <LobbyCanvas
+                  players={room.players}
+                  canKick
+                  onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
+                  heightClassName={
+                    totalPlayers > 30 ? 'h-[260px] sm:h-[360px]' : 'h-[220px] sm:h-[290px]'
+                  }
+                  subtitle={`Pass around ${room.code} or tap Copy join link above.`}
+                />
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-border">
               <div className="flex flex-wrap items-center gap-2">
@@ -501,7 +717,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               <div className="flex flex-col items-stretch sm:items-end gap-1.5">
                 <button
                   type="button"
-                  disabled={totalQuestions < 10 || totalPlayers === 0}
+                  disabled={cannotStartLobby}
                   onClick={() => {
                     playTap();
                     send({ type: 'host:start_game' });
@@ -509,15 +725,15 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                   className="btn-primary inline-flex items-center justify-center gap-2 px-7 h-[52px] text-base cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Play className="w-4 h-4 fill-current shrink-0" />
-                  {totalPlayers === 0 ? 'Needs 1+ player' : 'Start round'}
+                  {lobbyStartLabel}
                 </button>
-                {totalPlayers > 0 && totalQuestions >= 10 && (
+                {!cannotStartLobby && (
                   <span className="text-xs text-faint sm:text-right">Ready when you are.</span>
                 )}
               </div>
             </div>
 
-            {totalPlayers > 0 && (
+            {room.playMode === 'individual' && totalPlayers > 0 && (
               <div className="bg-surface rounded-2xl border border-border overflow-hidden">
                 <button
                   type="button"
@@ -586,7 +802,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
         </main>
       )}
 
-      {/* STATE 3: QUESTION */}
+      {/* STATE 3: QUESTION (identical to individual mode — no mid-round team scores) */}
       {room.status === 'question' && currentQuestion && (
         <main className="flex-1 flex flex-col min-w-0">
           <section className="border-b border-border bg-surface pt-6 pb-6 px-6">
@@ -679,7 +895,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
         </main>
       )}
 
-      {/* STATE 4: REVEAL (border + text semantic green only) */}
+      {/* STATE 4: REVEAL */}
       {room.status === 'reveal' && currentQuestion && (
         <main className="flex-1 flex flex-col min-w-0">
           <section className="border-b border-border bg-surface pt-6 pb-6 px-6">
@@ -694,98 +910,30 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               <div className="inline-flex max-w-full items-start sm:items-center gap-2 rounded-[14px] bg-surface border border-success px-4 py-2 text-sm font-medium text-success">
                 <Check className="w-4 h-4 stroke-[2] shrink-0 mt-0.5 sm:mt-0" />
                 <span className="min-w-0 break-words">
-                  The answer was: {OPTION_LETTERS[currentQuestion.correctIndex]}.{' '}
-                  {currentQuestion.options[currentQuestion.correctIndex]}
+                  {winningBannerText
+                    ? `${isMajority ? 'Most picked:' : 'The answer was:'} ${winningBannerText}`
+                    : 'No votes were cast.'}
                 </span>
               </div>
             </div>
           </section>
 
           <div className="max-w-4xl w-full mx-auto px-6 py-8 flex-1 flex flex-col justify-between gap-8 min-w-0">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Distribution & Correct Answer */}
-              <div className="lg:col-span-6 space-y-3 min-w-0">
-                <h2 className="field-label mb-1">Answer breakdown</h2>
-                {currentQuestion.options.map((opt, idx) => {
-                  const isCorrect = idx === currentQuestion.correctIndex;
-                  const count = room.answerDistribution[idx] ?? 0;
-                  const pct =
-                    totalAnswersCurrent > 0
-                      ? Math.round((count / totalAnswersCurrent) * 100)
-                      : 0;
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border p-4 bg-surface min-w-0 ${
-                        isCorrect ? 'border-success' : 'border-border'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3 min-w-0">
-                        <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <span
-                            className={`w-8 h-8 rounded-full border flex items-center justify-center font-display font-semibold text-xs shrink-0 ${
-                              isCorrect
-                                ? 'border-success text-success bg-surface'
-                                : 'border-border text-muted bg-surface-2'
-                            }`}
-                          >
-                            {isCorrect ? <Check className="w-4 h-4 stroke-[2]" /> : OPTION_LETTERS[idx]}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p
-                              className={`font-medium text-base break-words ${
-                                isCorrect ? 'text-success' : 'text-text'
-                              }`}
-                            >
-                              {opt}
-                            </p>
-                            {isCorrect && (
-                              <p className="text-xs font-medium text-success">Correct answer</p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="font-mono text-sm text-muted tabular-nums shrink-0">
-                          {count} ({pct}%)
-                        </span>
-                      </div>
-                      <div className="mt-2.5 h-1.5 rounded-full bg-surface-2 overflow-hidden">
-                        <div
-                          className={`h-full ${isCorrect ? 'bg-success' : 'bg-faint/40'}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Leaderboard */}
-              <div className="lg:col-span-6 bg-surface rounded-2xl border border-border overflow-hidden">
-                <div className="px-5 py-4 border-b border-border flex items-baseline justify-between gap-2">
-                  <h2 className="font-display font-semibold text-lg text-text">
-                    Leaderboard
-                  </h2>
-                  {room.leaderboard.length > 0 && (
-                    <span className="field-label tabular-nums">
-                      Top {Math.min(room.leaderboard.length, 6)}
-                    </span>
-                  )}
-                </div>
-                {room.leaderboard.length === 0 ? (
-                  <p className="p-5 text-sm text-muted">No players in this room yet.</p>
-                ) : (
-                  <div>
-                    {room.leaderboard.slice(0, 6).map((entry) => {
-                      const rowTone =
-                        entry.rank === 1
-                          ? 'lb-row--1st'
-                          : entry.rank === 2
-                            ? 'lb-row--2nd'
-                            : 'lb-row';
-                      return (
+            {room.playMode === 'team' ? (
+              <div className="space-y-6">
+                {/* Team Reveal: ONLY Individual Leaderboard (top 5) + text-only Team score */}
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-5 py-4 border-b border-border">
+                    <h2 className="font-display font-semibold text-lg text-text">Leaderboard</h2>
+                  </div>
+                  {room.leaderboard.length === 0 ? (
+                    <p className="p-5 text-sm text-muted">No players in this room yet.</p>
+                  ) : (
+                    <div>
+                      {room.leaderboard.slice(0, 5).map((entry) => (
                         <div
                           key={entry.id}
-                          className={`${rowTone} px-5 py-3.5 flex items-center justify-between gap-4`}
+                          className="lb-row px-5 py-3.5 flex items-center justify-between gap-4"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="font-mono text-xs text-faint tabular-nums w-6 shrink-0">
@@ -795,23 +943,159 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                               {entry.name}
                             </span>
                           </div>
-                          <div className="text-right shrink-0">
-                            <p className="font-mono font-semibold text-base text-text tabular-nums leading-none">
-                              {entry.score}
-                            </p>
-                            {entry.lastPoints > 0 && (
-                              <p className="font-mono text-xs font-medium text-success tabular-nums mt-1">
-                                +{entry.lastPoints}
-                              </p>
-                            )}
-                          </div>
+                          <span className="font-mono font-semibold text-base text-text tabular-nums shrink-0">
+                            {entry.score}
+                          </span>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {room.teamScores.length > 0 && (
+                  <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                    <div className="px-5 py-4 border-b border-border">
+                      <h2 className="font-display font-semibold text-lg text-text">Team score</h2>
+                    </div>
+                    <div className="divide-y divide-border">
+                      {room.teamScores.map((team) => (
+                        <div
+                          key={team.team}
+                          className="px-5 py-4 flex items-center justify-between gap-4"
+                        >
+                          <span className="font-medium text-base text-text truncate">
+                            {team.name}
+                          </span>
+                          <span className="text-base font-normal text-muted tabular-nums whitespace-nowrap shrink-0">
+                            {team.total.toLocaleString()} · ({team.average} avg)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {isTeamTie && (
+                      <p className="px-5 py-3 border-t border-border text-sm text-muted">
+                        Dead even on average. Nobody saw that coming.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
-            </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Distribution & Winning Option(s) */}
+                <div className="lg:col-span-6 space-y-3 min-w-0">
+                  <h2 className="field-label mb-1">Answer breakdown</h2>
+                  {currentQuestion.options.map((opt, idx) => {
+                    const isWinner = winningIndices.includes(idx);
+                    const count = room.answerDistribution[idx] ?? 0;
+                    const pct =
+                      totalAnswersCurrent > 0
+                        ? Math.round((count / totalAnswersCurrent) * 100)
+                        : 0;
+                    return (
+                      <div
+                        key={idx}
+                        className={`rounded-2xl border p-4 bg-surface min-w-0 ${
+                          isWinner ? 'border-success' : 'border-border'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3 min-w-0">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <span
+                              className={`w-8 h-8 rounded-full border flex items-center justify-center font-display font-semibold text-xs shrink-0 ${
+                                isWinner
+                                  ? 'border-success text-success bg-surface'
+                                  : 'border-border text-muted bg-surface-2'
+                              }`}
+                            >
+                              {isWinner ? (
+                                <Check className="w-4 h-4 stroke-[2]" />
+                              ) : (
+                                OPTION_LETTERS[idx]
+                              )}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className={`font-medium text-base break-words ${
+                                  isWinner ? 'text-success' : 'text-text'
+                                }`}
+                              >
+                                {opt}
+                              </p>
+                              {isWinner && (
+                                <p className="text-xs font-medium text-success">
+                                  {isMajority ? 'Majority choice' : 'Correct answer'}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <span className="font-mono text-sm text-muted tabular-nums shrink-0">
+                            {count} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="mt-2.5 h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                          <div
+                            className={`h-full ${isWinner ? 'bg-success' : 'bg-faint/40'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Leaderboard */}
+                <div className="lg:col-span-6 bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-5 py-4 border-b border-border flex items-baseline justify-between gap-2">
+                    <h2 className="font-display font-semibold text-lg text-text">Leaderboard</h2>
+                    {room.leaderboard.length > 0 && (
+                      <span className="field-label tabular-nums">
+                        Top {Math.min(room.leaderboard.length, 6)}
+                      </span>
+                    )}
+                  </div>
+                  {room.leaderboard.length === 0 ? (
+                    <p className="p-5 text-sm text-muted">No players in this room yet.</p>
+                  ) : (
+                    <div>
+                      {room.leaderboard.slice(0, 6).map((entry) => {
+                        const rowTone =
+                          entry.rank === 1
+                            ? 'lb-row--1st'
+                            : entry.rank === 2
+                              ? 'lb-row--2nd'
+                              : 'lb-row';
+                        return (
+                          <div
+                            key={entry.id}
+                            className={`${rowTone} px-5 py-3.5 flex items-center justify-between gap-4`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="font-mono text-xs text-faint tabular-nums w-6 shrink-0">
+                                {entry.rank}.
+                              </span>
+                              <span className="font-medium text-base text-text truncate">
+                                {entry.name}
+                              </span>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className="font-mono font-semibold text-base text-text tabular-nums leading-none">
+                                {entry.score}
+                              </p>
+                              {entry.lastPoints > 0 && (
+                                <p className="font-mono text-xs font-medium text-success tabular-nums mt-1">
+                                  +{entry.lastPoints}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-border">
               {!isLastQuestion ? (
@@ -850,50 +1134,85 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               <p className="field-label break-words">
                 {room.title} · Room {room.code}
               </p>
-              <h1 className="font-display font-semibold text-3xl sm:text-[44px] tracking-tight text-text leading-tight">
-                That&apos;s a wrap.
-              </h1>
-              <p className="text-base text-muted max-w-xl mx-auto break-words">
-                {finishedSubtitle}
-              </p>
+
+              {room.playMode === 'team' && teamLeader && teamTrailer ? (
+                isTeamTie ? (
+                  <>
+                    <h1 className="font-display font-semibold text-3xl sm:text-[44px] tracking-tight text-text leading-tight">
+                      Dead even. Both teams on {teamLeader.average} avg.
+                    </h1>
+                    <p className="text-base text-muted">Nobody saw that coming.</p>
+                  </>
+                ) : (
+                  <>
+                    <h1 className="font-display font-semibold text-3xl sm:text-[44px] tracking-tight text-text leading-tight">
+                      🏆 {teamLeader.name} take it.
+                    </h1>
+                    <p className="text-base text-muted tabular-nums">
+                      {teamLeader.average} avg · {teamTrailer.name} {teamTrailer.average} avg
+                    </p>
+                    <p className="text-sm text-muted">
+                      {teamTrailer.name}, there&apos;s always next round.
+                    </p>
+                  </>
+                )
+              ) : (
+                <>
+                  <h1 className="font-display font-semibold text-3xl sm:text-[44px] tracking-tight text-text leading-tight">
+                    That&apos;s a wrap.
+                  </h1>
+                  <p className="text-base text-muted max-w-xl mx-auto break-words">
+                    {finishedSubtitle}
+                  </p>
+                </>
+              )}
             </div>
           </section>
 
           <div className="max-w-3xl w-full mx-auto px-6 py-8 space-y-8 flex-1 min-w-0">
-            <PodiumDisplay entries={room.leaderboard} large />
+            {room.playMode === 'team' ? (
+              <div className="border-t border-border pt-6 space-y-4">
+                <h2 className="field-label">Individual top 3</h2>
+                <PodiumDisplay entries={room.leaderboard} large />
+              </div>
+            ) : (
+              <PodiumDisplay entries={room.leaderboard} large />
+            )}
 
             {room.leaderboard.length > 0 && (
-              <div className="bg-surface rounded-2xl border border-border overflow-hidden">
-                <div className="px-5 py-4 border-b border-border">
-                  <h2 className="field-label">Full scoreboard</h2>
-                </div>
-                <div>
-                  {room.leaderboard.map((entry) => {
-                    const rowTone =
-                      entry.rank === 1
-                        ? 'lb-row--1st'
-                        : entry.rank === 2
-                          ? 'lb-row--2nd'
-                          : 'lb-row';
-                    return (
-                      <div
-                        key={entry.id}
-                        className={`${rowTone} px-5 py-3.5 flex items-center justify-between gap-4`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs text-faint w-7 tabular-nums shrink-0">
-                            {entry.rank}.
-                          </span>
-                          <span className="font-medium text-base text-text truncate">
-                            {entry.name}
+              <div className="border-t border-border pt-6">
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-5 py-4 border-b border-border">
+                    <h2 className="field-label">Full scoreboard</h2>
+                  </div>
+                  <div>
+                    {room.leaderboard.map((entry) => {
+                      const rowTone =
+                        entry.rank === 1
+                          ? 'lb-row--1st'
+                          : entry.rank === 2
+                            ? 'lb-row--2nd'
+                            : 'lb-row';
+                      return (
+                        <div
+                          key={entry.id}
+                          className={`${rowTone} px-5 py-3.5 flex items-center justify-between gap-4`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="font-mono text-xs text-faint w-7 tabular-nums shrink-0">
+                              {entry.rank}.
+                            </span>
+                            <span className="font-medium text-base text-text truncate">
+                              {entry.name}
+                            </span>
+                          </div>
+                          <span className="font-mono font-medium text-base text-text tabular-nums shrink-0">
+                            {entry.score} pts
                           </span>
                         </div>
-                        <span className="font-mono font-medium text-base text-text tabular-nums shrink-0">
-                          {entry.score} pts
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}

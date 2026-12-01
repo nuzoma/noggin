@@ -1,0 +1,233 @@
+{
+  "slug": "tv-show-trivia",
+  "category": "pop-culture",
+  "title": "TV Show Trivia",
+  "description": "Series finales, iconic sitcoms, and shows everyone binged.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "In Friends, what is the name of the coffee shop where the gang hangs out?",
+      "options": [
+        "Java Joe’s",
+        "Central Perk",
+        "Monk’s Café",
+        "Luke’s Diner"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Breaking Bad, what is Walter White’s street alias?",
+      "options": [
+        "Cap’n Cook",
+        "Heisenberg",
+        "Gus",
+        "Saul"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Netflix series centers on players competing in deadly children’s games for 45.6 billion won?",
+      "options": [
+        "Alice in Borderland",
+        "Squid Game",
+        "All of Us Are Dead",
+        "Money Heist"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In The Office (US), what paper company do the characters work for?",
+      "options": [
+        "Sabre",
+        "Dunder Mifflin",
+        "Wernham Hogg",
+        "Vance Refrigeration"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Stranger Things, what is the name of the parallel dark dimension?",
+      "options": [
+        "The Shadow Realm",
+        "The Upside Down",
+        "The Underworld",
+        "The Void"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Money Heist (La Casa de Papel), what do the robbers use as their codenames?",
+      "options": [
+        "Greek gods",
+        "World cities",
+        "Gemstones",
+        "Months"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Game of Thrones, what is the motto of House Stark?",
+      "options": [
+        "Fire and Blood",
+        "Hear Me Roar",
+        "Winter Is Coming",
+        "Ours Is the Fury"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which animated series follows a boy named Aang who must master all four elements?",
+      "options": [
+        "Ben 10",
+        "Avatar: The Last Airbender",
+        "Teen Titans",
+        "Samurai Jack"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Fresh Prince of Bel-Air, which city was Will born and raised in?",
+      "options": [
+        "Chicago",
+        "West Philadelphia",
+        "Brooklyn",
+        "Detroit"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Brooklyn Nine-Nine, what is Captain Holt’s signature deadpan phrase when thrilled?",
+      "options": [
+        "Bazinga",
+        "Vindication!",
+        "Cool cool cool",
+        "Smort"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Nigerian TV soap opera created by Amaka Igwe ran on NTA in the 1990s?",
+      "options": [
+        "Checkmate",
+        "Tinsel",
+        "Super Story",
+        "Papa Ajasco"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In How I Met Your Mother, what musical instrument does Ted steal for Robin in the pilot?",
+      "options": [
+        "Yellow umbrella",
+        "Blue French horn",
+        "Red cowboy boots",
+        "Green trumpet"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which animated family lives in the fictional town of Springfield?",
+      "options": [
+        "Family Guy",
+        "The Simpsons",
+        "Bob’s Burgers",
+        "South Park"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Wednesday (Netflix), what boarding school does Wednesday Addams attend?",
+      "options": [
+        "Hogwarts",
+        "Nevermore Academy",
+        "Bayside High",
+        "Brakebills"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In Suits, who is the sharp-memory associate hired without a law degree?",
+      "options": [
+        "Harvey Specter",
+        "Louis Litt",
+        "Mike Ross",
+        "Robert Zane"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which hit medical drama centers on Meredith Grey at Seattle Grace Hospital?",
+      "options": [
+        "House",
+        "ER",
+        "Grey’s Anatomy",
+        "The Good Doctor"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Squid Game, what giant doll leads the first game?",
+      "options": [
+        "Red Light, Green Light doll (Young-hee)",
+        "Teddy Bear",
+        "Marbles Clown",
+        "Glass Mask"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which classic Nigerian comedy series featured Boy Alinco and Papa Ajasco?",
+      "options": [
+        "Papa Ajasco & Company",
+        "Basi and Company",
+        "Fuji House of Commotion",
+        "Flatmates"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In The Mandalorian, what nickname did fans quickly give Grogu before learning his name?",
+      "options": [
+        "Mini Jedi",
+        "Baby Yoda",
+        "Little Luke",
+        "Tiny Vader"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Succession, what is the name of the Roy family’s media conglomerate?",
+      "options": [
+        "Pierce Global",
+        "Waystar Royco",
+        "GoJo",
+        "Logan Media"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    }
+  ]
+}

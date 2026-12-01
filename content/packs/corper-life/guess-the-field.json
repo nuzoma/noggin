@@ -1,0 +1,233 @@
+{
+  "slug": "guess-the-field",
+  "category": "corper-life",
+  "title": "Guess the Field",
+  "description": "Match the clue to the degree, profession, or career path.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 5,
+  "questions": [
+    {
+      "prompt": "Which field turns flour, water, and blueprints into bridges, highways, and skyscrapers?",
+      "options": [
+        "Mass Communication",
+        "Civil Engineering",
+        "Sociology",
+        "Microbiology"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who spends years memorizing Latin terms, statutes, and wearing black-and-white wigs or gowns in court?",
+      "options": [
+        "Law",
+        "Pharmacy",
+        "Economics",
+        "Geology"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which profession reconciles balance sheets, audits ledgers, and dreads end-of-month tax deadlines?",
+      "options": [
+        "Accounting",
+        "Architecture",
+        "Biochemistry",
+        "Theatre Arts"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which degree studies bacteria, viruses, fungi, and microscopes in the lab?",
+      "options": [
+        "Political Science",
+        "Microbiology",
+        "Estate Management",
+        "History"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who designs building floor plans, elevations, and 3D models before construction starts?",
+      "options": [
+        "Surveyor",
+        "Architect",
+        "Urban Planner",
+        "Quantity Surveyor"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which profession dispenses medications, checks drug interactions, and knows generic vs brand names?",
+      "options": [
+        "Nursing",
+        "Pharmacy",
+        "Physiotherapy",
+        "Radiography"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who writes news copy, anchors broadcasts, and manages PR campaigns?",
+      "options": [
+        "Mass Communication",
+        "Philosophy",
+        "Agronomy",
+        "Metallurgy"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which field investigates supply, demand, inflation, and GDP?",
+      "options": [
+        "Economics",
+        "Botany",
+        "Linguistics",
+        "Anatomy"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who builds APIs, debugs production outages at 2 AM, and argues about tabs vs spaces?",
+      "options": [
+        "Software Engineering",
+        "Mechanical Engineering",
+        "Geophysics",
+        "Banking"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which specialist helps patients recover movement and strength after injury through targeted exercises?",
+      "options": [
+        "Optometry",
+        "Physiotherapy",
+        "Dentistry",
+        "Pathology"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who measures land boundaries, elevations, and coordinates before deeds are registered?",
+      "options": [
+        "Land Surveying",
+        "Interior Design",
+        "Marine Biology",
+        "Fine Arts"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which field studies rock layers, mineral deposits, and earthquakes?",
+      "options": [
+        "Geology",
+        "Astronomy",
+        "Meteorology",
+        "Zoology"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who treats cavities, root canals, and reminds you twice a year to floss?",
+      "options": [
+        "Dermatologist",
+        "Dentist",
+        "Ophthalmologist",
+        "Cardiologist"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which field optimizes factories, supply chains, and engines using thermodynamics and mechanics?",
+      "options": [
+        "Mechanical Engineering",
+        "Criminology",
+        "Library Science",
+        "Theology"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who estimates every bag of cement, steel rod, and naira needed to complete a building project?",
+      "options": [
+        "Quantity Surveying",
+        "Graphic Design",
+        "Journalism",
+        "Sociology"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which field studies human behavior, mental processes, and clinical counseling?",
+      "options": [
+        "Psychology",
+        "Chemistry",
+        "Statistics",
+        "Agric Economics"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who manages talent hiring, onboarding, payroll policies, and workplace culture?",
+      "options": [
+        "Human Resources",
+        "Petroleum Engineering",
+        "Cartography",
+        "Entomology"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which medical doctor specializes in eyes and vision surgery?",
+      "options": [
+        "ENT Specialist",
+        "Ophthalmologist",
+        "Neurologist",
+        "Pediatrician"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who studies crop yields, soil fertility, and sustainable farming systems?",
+      "options": [
+        "Agronomy / Agriculture",
+        "Astrophysics",
+        "Musicology",
+        "Actuarial Science"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which specialist calculates financial risk and insurance probabilities using heavy math?",
+      "options": [
+        "Actuary",
+        "Historian",
+        "Pharmacist",
+        "Chef"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

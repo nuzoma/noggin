@@ -1,0 +1,233 @@
+{
+  "slug": "money-and-marriage",
+  "category": "hot-takes",
+  "title": "Money & Marriage",
+  "description": "Real-life relationship & money debates. Crowd majority takes the points.",
+  "difficulty": "easy",
+  "scoring": "majority",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "In marriage, should couples merge into one joint bank account or keep separate + shared accounts?",
+      "options": [
+        "100% joint account",
+        "Separate accounts + one shared bills account",
+        "Keep everything separate",
+        "One person holds everything"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who should pay on a first date?",
+      "options": [
+        "Whoever invited",
+        "The guy always",
+        "Split 50/50",
+        "Rock-paper-scissors"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should a big wedding reception come before buying land/investing, or keep it small and invest?",
+      "options": [
+        "Big dream wedding",
+        "Small wedding + invest the rest",
+        "Courthouse only",
+        "Whatever parents fund"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should partners disclose their exact salary before getting married?",
+      "options": [
+        "Yes — full transparency",
+        "Give a rough range only",
+        "No need",
+        "Only after wedding"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What’s the maximum amount a spouse can spend without mentioning it first?",
+      "options": [
+        "Under ₦20k / small daily buys",
+        "Up to ₦100k",
+        "Anything from personal account",
+        "Ask for every single item"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should in-laws know how much your household earns?",
+      "options": [
+        "Never",
+        "Only if needed",
+        "Yes, always",
+        "Only parents"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who is usually better at sticking to a strict monthly budget?",
+      "options": [
+        "Women",
+        "Men",
+        "Whoever tracks the spreadsheet",
+        "Neither — impulse wins"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should couples live together with roommates to save rent in Year 1?",
+      "options": [
+        "No — privacy first",
+        "Yes if money is tight",
+        "Only for 3 months",
+        "Never"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If one partner earns 3x more than the other, how should shared bills be split?",
+      "options": [
+        "Proportional to income",
+        "Strict 50/50",
+        "Higher earner covers all bills",
+        "Alternate months"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Is lending money to extended family something both partners must agree on first?",
+      "options": [
+        "Yes — always discuss first",
+        "No, handle privately from personal pocket",
+        "Only for large sums",
+        "Never lend — only gift what you can lose"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Would you rather marry someone debt-free with modest income or high earner with heavy lifestyle debt?",
+      "options": [
+        "Debt-free modest income",
+        "High earner with debt",
+        "Depends on the plan",
+        "Neither"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should prenups be normalized or do they kill romance?",
+      "options": [
+        "Smart protection — normalize",
+        "Kills trust/romance",
+        "Only for ultra-wealthy",
+        "Never needed"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What causes more couple friction: money habits or house chores?",
+      "options": [
+        "Money habits",
+        "House chores",
+        "Screen time",
+        "All equally"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should both spouses know every investment, PIN, and emergency account location?",
+      "options": [
+        "Yes — essential for emergencies",
+        "Only PINs after 10 years",
+        "Keep some secrets",
+        "Write in a sealed envelope only"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Is paying rent in a fancy area worth it if it leaves zero savings?",
+      "options": [
+        "No — live below your means",
+        "Yes — environment brings connections",
+        "Only for 1 year",
+        "Depends on commute"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If a partner gets a surprise ₦5 million bonus, what’s the smartest first move?",
+      "options": [
+        "Save/invest 70%+, enjoy a bit",
+        "Buy a new car immediately",
+        "Upgrade apartments",
+        "Quietly tell nobody"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Should couples take a yearly getaway even on a tight budget, or skip trips until rich?",
+      "options": [
+        "Small affordable getaway",
+        "Skip until debt/goals are met",
+        "Staycation at home",
+        "Travel every quarter"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If one spouse wants to quit their job to start a business, how long should savings cover first?",
+      "options": [
+        "6–12 months runway",
+        "1–2 months",
+        "Just take the leap today",
+        "Never quit without backup income"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What’s the smarter wedding gift from guests?",
+      "options": [
+        "Cash / bank transfer",
+        "Home appliances",
+        "Surprise gifts",
+        "Gift cards"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which financial habit is the biggest green flag in a partner?",
+      "options": [
+        "Consistent saving & living within means",
+        "Generous tipping",
+        "Never checking prices",
+        "Owning 4 credit cards"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

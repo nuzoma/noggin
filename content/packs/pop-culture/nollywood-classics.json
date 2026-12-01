@@ -1,0 +1,233 @@
+{
+  "slug": "nollywood-classics",
+  "category": "pop-culture",
+  "title": "Nollywood Classics",
+  "description": "Iconic Nigerian movies, unforgettable characters, and classic lines.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "Which 1992 Igbo-language thriller is widely credited with launching Nigeria’s modern home-video era?",
+      "options": [
+        "Living in Bondage",
+        "Nneka the Pretty Serpent",
+        "Rattlesnake",
+        "Glamour Girls"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who played the iconic comic role of Osuofia in Osuofia in London?",
+      "options": [
+        "John Okafor (Mr Ibu)",
+        "Nkem Owoh",
+        "Victor Osuagwu",
+        "Sam Loco Efe"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which actress starred as Eniola Salami in King of Boys?",
+      "options": [
+        "Genevieve Nnaji",
+        "Sola Sobowale",
+        "Omotola Jalade-Ekeinde",
+        "Bimbo Akintola"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who directed the 2018 hit film Lionheart, Netflix’s first original Nigerian acquisition?",
+      "options": [
+        "Kemi Adetiba",
+        "Kunle Afolayan",
+        "Genevieve Nnaji",
+        "Tunde Kelani"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In Jenifa’s Diary, which actress plays the lead character Suliat / Jenifa?",
+      "options": [
+        "Toyin Abraham",
+        "Funke Akindele",
+        "Eniola Badmus",
+        "Iyabo Ojo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nollywood film starred Banky W and Adesua Etomi as bride and groom Dunni and Dozie?",
+      "options": [
+        "The Wedding Party",
+        "Isoken",
+        "Chief Daddy",
+        "Sugar Rush"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Veteran actor Pete Edochie is famous for playing Okonkwo in the 1987 TV adaptation of which novel?",
+      "options": [
+        "Arrow of God",
+        "Things Fall Apart",
+        "The Concubine",
+        "Jagua Nana"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which director helmed The Figurine (Araromire) and October 1?",
+      "options": [
+        "Kunle Afolayan",
+        "Jade Osiberu",
+        "Mo Abudu",
+        "Izu Ojukwu"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which classic 1994 film featured Ndidi Obi as a possessed woman named Nneka?",
+      "options": [
+        "Blood Sisters",
+        "Nneka the Pretty Serpent",
+        "Diamond Ring",
+        "Sakobi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which twin comic duo became household names together in Aki na Ukwa?",
+      "options": [
+        "Chinedu Ikedieze & Osita Iheme",
+        "P-Square",
+        "Aki & Pawpaw Snr",
+        "Bovi & Basketmouth"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who directed King of Boys and The Wedding Party?",
+      "options": [
+        "Kemi Adetiba",
+        "Niyi Akinmolayan",
+        "Ramsey Nouah",
+        "Mildred Okwo"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which actor played the titular character in the 2019 remake Living in Bondage: Breaking Free?",
+      "options": [
+        "Swanky JKA",
+        "Ramsey Nouah",
+        "Richard Mofe-Damijo",
+        "OC Ukeje"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which iconic 1998 supernatural film starred Richard Mofe-Damijo and a cursed ring?",
+      "options": [
+        "Out of Bounds",
+        "Diamond Ring",
+        "Karishika",
+        "Igodo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the name of the media studio founded by Mo Abudu behind Fifty and Chief Daddy?",
+      "options": [
+        "EbonyLife Films",
+        "FilmOne",
+        "Anthill Studios",
+        "Inkblot Productions"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which actress played Chief Olusegun’s daughter Adaeze in Lionheart?",
+      "options": [
+        "Ini Edo",
+        "Genevieve Nnaji",
+        "Rita Dominic",
+        "Dakore Egbuson"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In the 1990s horror classic Karishika, what kind of supernatural figure was the title character?",
+      "options": [
+        "A river goddess",
+        "A demon queen",
+        "A village herbalist",
+        "A ghost detective"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which 2022 epic historical film by Kunle Afolayan starred Bimbo Ademoye and Kunle Remi?",
+      "options": [
+        "Aníkúlápó",
+        "Jagun Jagun",
+        "Elesin Oba",
+        "Brotherhood"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who directed the acclaimed 2023 crime thriller Gangs of Lagos?",
+      "options": [
+        "Jade Osiberu",
+        "Editi Effiong",
+        "Tope Oshin",
+        "Kemi Adetiba"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which comedic Nollywood actor was popularly nicknamed \"Mr Ibu\"?",
+      "options": [
+        "Sam Loco Efe",
+        "Nkem Owoh",
+        "John Okafor",
+        "Charles Inojie"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which 2020 comedy-drama by Funke Akindele became a record-breaking box-office hit before A Tribe Called Judah?",
+      "options": [
+        "Omo Ghetto: The Saga",
+        "Battle on Buka Street",
+        "Your Excellency",
+        "My Village People"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

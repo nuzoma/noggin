@@ -98,6 +98,44 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
     );
   }
 
+  const winningIndices = (() => {
+    if (!view.currentQuestion) return [];
+    if (
+      Array.isArray(view.currentQuestion.winningIndices) &&
+      view.currentQuestion.winningIndices.length > 0
+    ) {
+      return view.currentQuestion.winningIndices;
+    }
+    if (
+      view.currentQuestion.scoring !== 'majority' &&
+      view.currentQuestion.correctIndex !== undefined
+    ) {
+      return [view.currentQuestion.correctIndex];
+    }
+    return [];
+  })();
+
+  const isMajority = view.currentQuestion?.scoring === 'majority';
+  const winningBannerText =
+    view.currentQuestion && winningIndices.length > 0
+      ? winningIndices
+          .map((idx) => `${OPTION_LETTERS[idx]}. ${view.currentQuestion?.options[idx] ?? ''}`)
+          .join(' / ')
+      : '';
+
+  const teamAPlayers = view.players.filter((p) => p.team === 'A');
+  const teamBPlayers = view.players.filter((p) => p.team === 'B');
+  const teamLabelA = view.teamAName || 'Team 1';
+  const teamLabelB = view.teamBName || 'Team 2';
+
+  const teamLeader = view.teamScores[0];
+  const teamTrailer = view.teamScores[1];
+  const isTeamTie =
+    view.playMode === 'team' &&
+    teamLeader !== undefined &&
+    teamTrailer !== undefined &&
+    teamLeader.average === teamTrailer.average;
+
   const topScore = view.leaderboard[0]?.score ?? 0;
   const topWinners =
     view.leaderboard.length > 0
@@ -145,7 +183,9 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
             <div className="max-w-5xl mx-auto text-center space-y-5">
               <p className="text-base text-muted break-words">
                 Share this with everyone · Join on your phone at{' '}
-                <span className="font-mono text-text break-all">{getShareUrlInfo().effectiveHost}</span>
+                <span className="font-mono text-text break-all">
+                  {getShareUrlInfo().effectiveHost}
+                </span>
               </p>
               <div className="inline-block">
                 <span className="room-code inline-block text-6xl sm:text-8xl px-12 py-6 leading-none tabular-nums">
@@ -170,8 +210,35 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                   Nobody yet. Share the code.
                 </h1>
                 <p className="text-base text-muted">
-                  Enter code <span className="font-mono font-semibold text-text">{view.code}</span> on your phone to hop in.
+                  Enter code <span className="font-mono font-semibold text-text">{view.code}</span>{' '}
+                  on your phone to hop in.
                 </p>
+              </div>
+            ) : view.playMode === 'team' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {[
+                  { label: teamLabelA, members: teamAPlayers },
+                  { label: teamLabelB, members: teamBPlayers },
+                ].map((group) => (
+                  <div key={group.label} className="space-y-3">
+                    <h2 className="font-display font-semibold text-xl text-text tabular-nums">
+                      {group.label} · {group.members.length}
+                    </h2>
+                    <div className="divide-y divide-border border border-border rounded-2xl bg-surface overflow-hidden">
+                      {group.members.length === 0 ? (
+                        <p className="px-5 py-4 text-base text-faint">Waiting for players…</p>
+                      ) : (
+                        group.members.map((p) => (
+                          <div key={p.id} className="px-5 py-3.5">
+                            <p className="font-display font-medium text-lg text-text truncate">
+                              {p.name}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="space-y-4">
@@ -278,94 +345,151 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
               <h1 className="font-display font-semibold text-3xl sm:text-4xl text-text leading-tight text-balance">
                 {view.currentQuestion.prompt}
               </h1>
-              {view.currentQuestion.correctIndex !== undefined && (
-                <div className="inline-flex items-center gap-2 rounded-[14px] bg-surface border border-success px-4 py-2 text-base sm:text-lg font-medium text-success">
-                  <Check className="w-5 h-5 stroke-[2] shrink-0" />
-                  <span>
-                    The answer was: {OPTION_LETTERS[view.currentQuestion.correctIndex]}.{' '}
-                    {view.currentQuestion.options[view.currentQuestion.correctIndex]}
-                  </span>
-                </div>
-              )}
+              <div className="inline-flex items-center gap-2 rounded-[14px] bg-surface border border-success px-4 py-2 text-base sm:text-lg font-medium text-success">
+                <Check className="w-5 h-5 stroke-[2] shrink-0" />
+                <span>
+                  {winningBannerText
+                    ? `${isMajority ? 'Most picked:' : 'The answer was:'} ${winningBannerText}`
+                    : 'No votes were cast.'}
+                </span>
+              </div>
             </div>
           </section>
 
-          <div className="max-w-5xl w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
-            <div className="lg:col-span-7 space-y-3">
-              {view.currentQuestion.options.map((opt, idx) => {
-                const isCorrect = idx === view.currentQuestion?.correctIndex;
-                const count = view.answerDistribution[idx] ?? 0;
-                const pct =
-                  view.answeredCount > 0 ? Math.round((count / view.answeredCount) * 100) : 0;
-                return (
-                  <div
-                    key={idx}
-                    className={`rounded-2xl border bg-surface p-5 ${
-                      isCorrect ? 'border-success' : 'border-border'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-9 h-9 rounded-full border flex items-center justify-center font-display font-semibold text-sm shrink-0 ${
-                            isCorrect
-                              ? 'border-success text-success bg-surface'
-                              : 'border-border text-muted bg-surface-2'
-                          }`}
-                        >
-                          {isCorrect ? <Check className="w-4 h-4 stroke-[2]" /> : OPTION_LETTERS[idx]}
-                        </span>
-                        <span
-                          className={`font-display font-medium text-xl truncate ${
-                            isCorrect ? 'text-success' : 'text-text'
-                          }`}
-                        >
-                          {opt}
-                        </span>
-                      </div>
-                      <span className="font-mono text-base text-muted tabular-nums shrink-0">
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="lg:col-span-5 bg-surface rounded-2xl border border-border overflow-hidden">
-              <div className="px-6 py-4 border-b border-border">
-                <h2 className="field-label">Leaderboard</h2>
-              </div>
-              <div>
-                {view.leaderboard.slice(0, 5).map((entry) => {
-                  const rowTone =
-                    entry.rank === 1
-                      ? 'lb-row--1st'
-                      : entry.rank === 2
-                        ? 'lb-row--2nd'
-                        : 'lb-row';
-                  return (
+          {view.playMode === 'team' ? (
+            <div className="max-w-5xl w-full mx-auto px-6 py-8 space-y-6 flex-1">
+              <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                <div className="px-6 py-4 border-b border-border">
+                  <h2 className="field-label">Leaderboard</h2>
+                </div>
+                <div>
+                  {view.leaderboard.slice(0, 5).map((entry) => (
                     <div
                       key={entry.id}
-                      className={`${rowTone} px-6 py-3.5 flex items-center justify-between gap-3`}
+                      className="lb-row px-6 py-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="font-mono text-xs text-faint w-6 tabular-nums shrink-0">
                           {entry.rank}.
                         </span>
-                        <span className="font-medium text-lg text-text truncate">
-                          {entry.name}
-                        </span>
+                        <span className="font-medium text-lg text-text truncate">{entry.name}</span>
                       </div>
                       <span className="font-mono font-semibold text-lg text-text tabular-nums shrink-0">
                         {entry.score}
                       </span>
                     </div>
+                  ))}
+                </div>
+              </div>
+
+              {view.teamScores.length > 0 && (
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-6 py-4 border-b border-border">
+                    <h2 className="field-label">Team score</h2>
+                  </div>
+                  <div className="divide-y divide-border">
+                    {view.teamScores.map((team) => (
+                      <div
+                        key={team.team}
+                        className="px-6 py-4 flex items-center justify-between gap-4"
+                      >
+                        <span className="font-medium text-xl text-text truncate">{team.name}</span>
+                        <span className="text-lg font-normal text-muted tabular-nums whitespace-nowrap shrink-0">
+                          {team.total.toLocaleString()} · ({team.average} avg)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {isTeamTie && (
+                    <p className="px-6 py-3.5 border-t border-border text-sm text-muted">
+                      Dead even on average. Nobody saw that coming.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="max-w-5xl w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
+              <div className="lg:col-span-7 space-y-3">
+                {view.currentQuestion.options.map((opt, idx) => {
+                  const isWinner = winningIndices.includes(idx);
+                  const count = view.answerDistribution[idx] ?? 0;
+                  const pct =
+                    view.answeredCount > 0 ? Math.round((count / view.answeredCount) * 100) : 0;
+                  return (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl border bg-surface p-5 ${
+                        isWinner ? 'border-success' : 'border-border'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-9 h-9 rounded-full border flex items-center justify-center font-display font-semibold text-sm shrink-0 ${
+                              isWinner
+                                ? 'border-success text-success bg-surface'
+                                : 'border-border text-muted bg-surface-2'
+                            }`}
+                          >
+                            {isWinner ? (
+                              <Check className="w-4 h-4 stroke-[2]" />
+                            ) : (
+                              OPTION_LETTERS[idx]
+                            )}
+                          </span>
+                          <span
+                            className={`font-display font-medium text-xl truncate ${
+                              isWinner ? 'text-success' : 'text-text'
+                            }`}
+                          >
+                            {opt}
+                          </span>
+                        </div>
+                        <span className="font-mono text-base text-muted tabular-nums shrink-0">
+                          {count} ({pct}%)
+                        </span>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
+
+              <div className="lg:col-span-5 bg-surface rounded-2xl border border-border overflow-hidden">
+                <div className="px-6 py-4 border-b border-border">
+                  <h2 className="field-label">Leaderboard</h2>
+                </div>
+                <div>
+                  {view.leaderboard.slice(0, 5).map((entry) => {
+                    const rowTone =
+                      entry.rank === 1
+                        ? 'lb-row--1st'
+                        : entry.rank === 2
+                          ? 'lb-row--2nd'
+                          : 'lb-row';
+                    return (
+                      <div
+                        key={entry.id}
+                        className={`${rowTone} px-6 py-3.5 flex items-center justify-between gap-3`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-xs text-faint w-6 tabular-nums shrink-0">
+                            {entry.rank}.
+                          </span>
+                          <span className="font-medium text-lg text-text truncate">
+                            {entry.name}
+                          </span>
+                        </div>
+                        <span className="font-mono font-semibold text-lg text-text tabular-nums shrink-0">
+                          {entry.score}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </main>
       )}
 
@@ -377,16 +501,80 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
             <p className="field-label">
               {view.title} · Room {view.code}
             </p>
-            <h1 className="font-display font-semibold text-4xl sm:text-6xl tracking-tight text-text mt-1">
-              That&apos;s a wrap.
-            </h1>
-            <p className="text-base sm:text-lg text-muted mt-2 max-w-2xl mx-auto">
-              {finishedSubtitle}
-            </p>
+            {view.playMode === 'team' && teamLeader && teamTrailer ? (
+              isTeamTie ? (
+                <>
+                  <h1 className="font-display font-semibold text-4xl sm:text-6xl tracking-tight text-text mt-1">
+                    Dead even. Both teams on {teamLeader.average} avg.
+                  </h1>
+                  <p className="text-base sm:text-lg text-muted mt-2 max-w-2xl mx-auto">
+                    Nobody saw that coming.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 className="font-display font-semibold text-4xl sm:text-6xl tracking-tight text-text mt-1">
+                    🏆 {teamLeader.name} take it.
+                  </h1>
+                  <p className="text-base sm:text-lg text-muted mt-2 tabular-nums">
+                    {teamLeader.average} avg · {teamTrailer.name} {teamTrailer.average} avg
+                  </p>
+                  <p className="text-base text-muted mt-1">
+                    {teamTrailer.name}, there&apos;s always next round.
+                  </p>
+                </>
+              )
+            ) : (
+              <>
+                <h1 className="font-display font-semibold text-4xl sm:text-6xl tracking-tight text-text mt-1">
+                  That&apos;s a wrap.
+                </h1>
+                <p className="text-base sm:text-lg text-muted mt-2 max-w-2xl mx-auto">
+                  {finishedSubtitle}
+                </p>
+              </>
+            )}
           </section>
 
-          <div className="max-w-4xl w-full mx-auto px-6 py-10 flex-1">
-            <PodiumDisplay entries={view.leaderboard} large />
+          <div className="max-w-4xl w-full mx-auto px-6 py-10 flex-1 space-y-8">
+            {view.playMode === 'team' ? (
+              <div className="border-t border-border pt-6 space-y-4">
+                <h2 className="field-label">Individual top 3</h2>
+                <PodiumDisplay entries={view.leaderboard} large />
+              </div>
+            ) : (
+              <PodiumDisplay entries={view.leaderboard} large />
+            )}
+
+            {view.playMode === 'team' && view.leaderboard.length > 0 && (
+              <div className="border-t border-border pt-6">
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-6 py-4 border-b border-border">
+                    <h2 className="field-label">Full scoreboard</h2>
+                  </div>
+                  <div>
+                    {view.leaderboard.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="lb-row px-6 py-3.5 flex items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-xs text-faint w-7 tabular-nums shrink-0">
+                            {entry.rank}.
+                          </span>
+                          <span className="font-medium text-lg text-text truncate">
+                            {entry.name}
+                          </span>
+                        </div>
+                        <span className="font-mono font-medium text-lg text-text tabular-nums shrink-0">
+                          {entry.score} pts
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </main>
       )}

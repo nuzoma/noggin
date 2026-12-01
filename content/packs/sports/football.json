@@ -1,0 +1,12 @@
+{
+  "slug": "football",
+  "category": "sports",
+  "title": "Football",
+  "description": "World Cups, Champions League nights, AFCON, and Premier League.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": []
+}

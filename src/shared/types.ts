@@ -1,11 +1,18 @@
 export type RoomStatus = 'setup' | 'lobby' | 'question' | 'reveal' | 'finished';
 
+export type QuestionScoring = 'correct' | 'majority';
+
+export type PlayMode = 'individual' | 'team';
+
+export type TeamId = 'A' | 'B';
+
 export interface Question {
   id: string;
   prompt: string;
   options: string[];
   correctIndex: number;
   timeLimitSec: number;
+  scoring: QuestionScoring;
 }
 
 export interface QuestionInput {
@@ -13,6 +20,7 @@ export interface QuestionInput {
   options: string[];
   correctIndex: number;
   timeLimitSec?: number;
+  scoring?: QuestionScoring;
 }
 
 export interface PlayerPublic {
@@ -22,6 +30,7 @@ export interface PlayerPublic {
   connected: boolean;
   lastPoints: number;
   lastCorrect: boolean | null;
+  team: TeamId | null;
 }
 
 export interface LeaderboardEntry {
@@ -31,6 +40,15 @@ export interface LeaderboardEntry {
   rank: number;
   lastPoints: number;
   lastCorrect: boolean | null;
+  team: TeamId | null;
+}
+
+export interface TeamScoreEntry {
+  team: TeamId;
+  name: string;
+  playerCount: number;
+  total: number;
+  average: number;
 }
 
 export interface HostRoomView {
@@ -39,6 +57,9 @@ export interface HostRoomView {
   title: string;
   roundNumber: number;
   status: RoomStatus;
+  playMode: PlayMode;
+  teamAName: string | null;
+  teamBName: string | null;
   questions: Question[];
   currentQuestionIndex: number;
   questionStartedAt: number | null;
@@ -48,7 +69,9 @@ export interface HostRoomView {
   players: PlayerPublic[];
   answeredPlayerIds: string[];
   answerDistribution: number[];
+  currentWinningIndices: number[];
   leaderboard: LeaderboardEntry[];
+  teamScores: TeamScoreEntry[];
   createdAt: number;
   expiresAt: number;
 }
@@ -58,6 +81,9 @@ export interface ScreenRoomView {
   title: string;
   roundNumber: number;
   status: RoomStatus;
+  playMode: PlayMode;
+  teamAName: string | null;
+  teamBName: string | null;
   totalQuestions: number;
   currentQuestionIndex: number;
   currentQuestion: {
@@ -65,16 +91,19 @@ export interface ScreenRoomView {
     prompt: string;
     options: string[];
     timeLimitSec: number;
+    scoring: QuestionScoring;
     correctIndex?: number;
+    winningIndices?: number[];
   } | null;
   questionStartedAt: number | null;
   serverNow: number;
   isPaused: boolean;
   pausedRemainingMs: number | null;
-  players: { id: string; name: string; score: number; connected: boolean }[];
+  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
   answeredCount: number;
   answerDistribution: number[];
   leaderboard: LeaderboardEntry[];
+  teamScores: TeamScoreEntry[];
 }
 
 export interface PlayerQuestionPublic {
@@ -82,7 +111,9 @@ export interface PlayerQuestionPublic {
   prompt: string;
   options: string[];
   timeLimitSec: number;
+  scoring: QuestionScoring;
   correctIndex?: number;
+  winningIndices?: number[];
 }
 
 export interface PlayerAnswerPublic {
@@ -98,6 +129,9 @@ export interface PlayerRoomView {
   title: string;
   roundNumber: number;
   status: RoomStatus;
+  playMode: PlayMode;
+  teamAName: string | null;
+  teamBName: string | null;
   me: PlayerPublic & { rank: number };
   currentQuestionIndex: number;
   currentQuestion: PlayerQuestionPublic | null;
@@ -108,9 +142,10 @@ export interface PlayerRoomView {
   myAnswer: PlayerAnswerPublic | null;
   playersCount: number;
   answeredCount: number;
-  players: { id: string; name: string; score: number; connected: boolean }[];
+  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
   topLeaderboard: LeaderboardEntry[];
   fullLeaderboard: LeaderboardEntry[];
+  teamScores: TeamScoreEntry[];
 }
 
 export type WSServerMessage =
@@ -129,6 +164,12 @@ export type WSClientMessage =
   | { type: 'auth:screen'; code: string }
   | { type: 'auth:player'; code: string; playerId: string }
   | { type: 'host:set_title'; title: string }
+  | {
+      type: 'host:set_play_mode';
+      playMode: PlayMode;
+      teamAName?: string | null;
+      teamBName?: string | null;
+    }
   | { type: 'host:set_questions'; questions: QuestionInput[] }
   | { type: 'host:open_lobby' }
   | { type: 'host:edit_questions' }
@@ -139,6 +180,8 @@ export type WSClientMessage =
   | { type: 'host:end_game' }
   | { type: 'host:play_again' }
   | { type: 'host:kick_player'; playerId: string }
+  | { type: 'host:swap_player_team'; playerId: string }
   | { type: 'host:cancel_room' }
+  | { type: 'player:set_team'; team: TeamId }
   | { type: 'player:submit_answer'; questionIndex: number; choiceIndex: number }
   | { type: 'ping' };

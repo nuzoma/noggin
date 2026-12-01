@@ -1,0 +1,12 @@
+{
+  "slug": "guess-the-decade",
+  "category": "music",
+  "title": "Guess the Decade",
+  "description": "Match iconic tracks and moments to the decade they dropped.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 3,
+  "sort_order": 4,
+  "questions": []
+}

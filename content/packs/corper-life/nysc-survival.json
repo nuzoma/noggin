@@ -1,0 +1,233 @@
+{
+  "slug": "nysc-survival",
+  "category": "corper-life",
+  "title": "NYSC Survival",
+  "description": "Everything from call-up letters and biometric clearance to allawee day.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "What do Nigerian corps members affectionately call their monthly NYSC allowance?",
+      "options": [
+        "Stipend",
+        "Allawee",
+        "Bonus",
+        "Upkeep"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What document grants you entry into the orientation camp on registration day?",
+      "options": [
+        "Call-up Letter",
+        "Degree Certificate only",
+        "Driver’s License",
+        "Birth Certificate"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happens every month at the NYSC local government office for you to get paid?",
+      "options": [
+        "Written exam",
+        "Monthly biometric clearance (thumbprint)",
+        "Parade inspection",
+        "Hostel check"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the NYSC \"Green Card\" printed before camp?",
+      "options": [
+        "Bank ATM card",
+        "Online registration slip / biodata printout",
+        "Medical certificate",
+        "Bus pass"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How long is the full NYSC service year including orientation camp?",
+      "options": [
+        "6 months",
+        "9 months",
+        "12 months",
+        "18 months"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"POP\" stand for at the end of the service year?",
+      "options": [
+        "Point of Posting",
+        "Passing Out Parade",
+        "Proof of Payment",
+        "Period of Practice"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is a \"relocation\" or \"redeployment\" in NYSC?",
+      "options": [
+        "Changing hostels in camp",
+        "Moving your service state from one state to another",
+        "Extending service by 6 months",
+        "Switching platoons"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What do corpers call the lodge or shared house provided for corps members in a community?",
+      "options": [
+        "Corpers’ Lodge",
+        "Platoon House",
+        "Camp Annex",
+        "Clearance Villa"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which weekly activity gathers corpers together for community projects like road safety, health, or teaching?",
+      "options": [
+        "SAED",
+        "CDS (Community Development Service)",
+        "Orientation drill",
+        "Clearance"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What bank alert makes every NYSC WhatsApp group suddenly go from silent to 200 unread messages?",
+      "options": [
+        "Bank maintenance SMS",
+        "Monthly allawee alert",
+        "Promo alert",
+        "Utility bill"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What signed slip from your employer must you submit every month before biometric clearance?",
+      "options": [
+        "Admission letter",
+        "Monthly clearance letter",
+        "Tax receipt",
+        "Guarantor form"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happens if a corper misses monthly biometric clearance without approved leave?",
+      "options": [
+        "Extra allawee",
+        "Allawee is withheld for that month",
+        "Automatic relocation",
+        "Free khaki"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What official certificate is handed to corps members on POP day?",
+      "options": [
+        "Certificate of National Service",
+        "WAEC Certificate",
+        "Call-up Slip",
+        "Matriculation Letter"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What must a corper present if seeking medical relocation out of a camp?",
+      "options": [
+        "A handwritten note",
+        "A verified medical report from a recognized government/military hospital",
+        "A school ID",
+        "A passport photo only"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What color are the NYSC khaki trousers and jacket?",
+      "options": [
+        "Navy blue",
+        "Olive / military green",
+        "Khaki tan",
+        "Charcoal black"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In camp, what is the safest rule with your original university Statement of Result and ID?",
+      "options": [
+        "Leave them on your bed",
+        "Keep them in a waterproof folder inside your waist pouch/locked box",
+        "Give them to Mammy tailors",
+        "Mail them home immediately"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who oversees corps members at the local government level?",
+      "options": [
+        "State Coordinator",
+        "LGI (Local Government Inspector)",
+        "Platoon Marshal",
+        "Camp Commandant"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What happens if you lose your NYSC ID card during your service year?",
+      "options": [
+        "Service ends immediately",
+        "You obtain a police report and affidavit to apply for replacement",
+        "Nothing happens",
+        "You get a second allowance"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the NYSC anthem’s opening line?",
+      "options": [
+        "Arise, O Compatriots",
+        "Youths obey the clarion call",
+        "Nigeria we hail thee",
+        "Forward ever, backward never"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which batch system does NYSC use to mobilize graduates in waves throughout the year?",
+      "options": [
+        "Batch A, B, and C (often in Streams 1 & 2)",
+        "Batch 1 to 10 only",
+        "Quarter 1–4 only",
+        "Semester Alpha & Beta"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    }
+  ]
+}

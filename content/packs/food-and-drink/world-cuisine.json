@@ -1,0 +1,233 @@
+{
+  "slug": "world-cuisine",
+  "category": "food-and-drink",
+  "title": "World Cuisine",
+  "description": "Signature dishes, street foods, and staple ingredients around the globe.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "Which Italian city is the birthplace of classic Neapolitan pizza?",
+      "options": [
+        "Rome",
+        "Milan",
+        "Naples",
+        "Florence"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Guacamole is primarily made from which mashed fruit?",
+      "options": [
+        "Mango",
+        "Avocado",
+        "Tomatillo",
+        "Kiwi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which spice, harvested from crocus flowers, is the most expensive by weight?",
+      "options": [
+        "Cardamom",
+        "Vanilla",
+        "Saffron",
+        "Star anise"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What Japanese dish consists of vinegared rice paired with raw fish or vegetables?",
+      "options": [
+        "Ramen",
+        "Sushi",
+        "Tempura",
+        "Udon"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which fermented cabbage dish is a staple on almost every Korean dining table?",
+      "options": [
+        "Miso",
+        "Kimchi",
+        "Sauerkraut",
+        "Tofu"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Paella, traditionally cooked in a wide shallow pan, originates from which country?",
+      "options": [
+        "Portugal",
+        "Spain",
+        "Greece",
+        "Mexico"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What legume is blended with tahini, lemon, and garlic to make classic hummus?",
+      "options": [
+        "Lentils",
+        "Chickpeas",
+        "Black beans",
+        "Kidney beans"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which French pastry is famous for its flaky, crescent-shaped butter layers?",
+      "options": [
+        "Brioche",
+        "Croissant",
+        "Éclair",
+        "Macaron"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Pho, an aromatic broth soup with rice noodles and herbs, is a national dish of which country?",
+      "options": [
+        "Thailand",
+        "Vietnam",
+        "Malaysia",
+        "Indonesia"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What Indian clay oven gives tandoori chicken its smoky char?",
+      "options": [
+        "Wok",
+        "Tandoor",
+        "Tagine",
+        "Brazier"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which bright green Japanese paste often served with sushi actually comes from a root related to horseradish?",
+      "options": [
+        "Matcha",
+        "Wasabi",
+        "Pesto",
+        "Edamame"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Tiramisu literally translates from Italian as what?",
+      "options": [
+        "Sweet dream",
+        "Pick me up",
+        "Coffee cake",
+        "Layered cream"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which West African country shares Nigeria’s friendly Jollof rice rivalry most famously?",
+      "options": [
+        "Senegal",
+        "Ghana",
+        "Cameroon",
+        "Mali"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Ethiopian cuisine, what spongy sourdough flatbread made from teff flour serves as both plate and utensil?",
+      "options": [
+        "Lavash",
+        "Injera",
+        "Naan",
+        "Chapati"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Mexican street dish features fillings folded inside a small corn or flour tortilla?",
+      "options": [
+        "Taco",
+        "Gnocchi",
+        "Pierogi",
+        "Empanada"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Peking duck is a celebrated specialty from which world capital?",
+      "options": [
+        "Tokyo",
+        "Seoul",
+        "Beijing",
+        "Bangkok"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What salty Greek cheese is traditionally made from sheep’s milk (often with goat’s milk) and crumbled over salads?",
+      "options": [
+        "Brie",
+        "Feta",
+        "Gouda",
+        "Ricotta"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which country is the world’s largest producer of cocoa beans?",
+      "options": [
+        "Brazil",
+        "Côte d’Ivoire",
+        "Colombia",
+        "Belgium"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Pad Thai is a stir-fried rice noodle dish from which country?",
+      "options": [
+        "Japan",
+        "Thailand",
+        "China",
+        "Laos"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What conical earthenware pot gives Moroccan slow-cooked stews their name?",
+      "options": [
+        "Tagine",
+        "Paellera",
+        "Samovar",
+        "Casserole"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

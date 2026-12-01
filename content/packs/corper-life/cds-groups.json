@@ -1,0 +1,12 @@
+{
+  "slug": "cds-groups",
+  "category": "corper-life",
+  "title": "CDS Groups",
+  "description": "Road Safety, Editorial, Charity, and weekly meeting stories.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 6,
+  "sort_order": 9,
+  "questions": []
+}

@@ -1,0 +1,233 @@
+{
+  "slug": "new-testament-stories",
+  "category": "faith-and-bible",
+  "title": "New Testament Stories",
+  "description": "The Gospels, the early church in Acts, and Paul’s journeys.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "What was Jesus’s very first recorded miracle in the Gospel of John?",
+      "options": [
+        "Healing a blind man",
+        "Turning water into wine at Cana",
+        "Walking on water",
+        "Feeding 5,000 people"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many loaves and fish did Jesus use to feed the crowd of 5,000?",
+      "options": [
+        "3 loaves and 2 fish",
+        "5 loaves and 2 fish",
+        "7 loaves and 3 fish",
+        "12 loaves and 5 fish"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which gospel writer was a physician and also authored the Book of Acts?",
+      "options": [
+        "Matthew",
+        "Mark",
+        "Luke",
+        "John"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "On the road to which city did Saul of Tarsus encounter a blinding light and convert?",
+      "options": [
+        "Antioch",
+        "Damascus",
+        "Corinth",
+        "Ephesus"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who climbed a sycamore-fig tree in Jericho just to see Jesus pass by?",
+      "options": [
+        "Nicodemus",
+        "Zacchaeus",
+        "Bartimaeus",
+        "Lazarus"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which friend did Jesus raise from the dead after four days in the tomb?",
+      "options": [
+        "Jairus",
+        "Lazarus",
+        "Stephen",
+        "Barnabas"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What Jewish festival were the disciples celebrating when the Holy Spirit came at Pentecost?",
+      "options": [
+        "Passover",
+        "Pentecost (Shavuot)",
+        "Purim",
+        "Hanukkah"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who was the first recorded Christian martyr, stoned in Acts 7?",
+      "options": [
+        "James",
+        "Stephen",
+        "Philip",
+        "Silas"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which Roman governor washed his hands before handing Jesus over to be crucified?",
+      "options": [
+        "Herod Antipas",
+        "Pontius Pilate",
+        "Felix",
+        "Agrippa"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "On which island was the Apostle John exiled when he received the Revelation?",
+      "options": [
+        "Cyprus",
+        "Crete",
+        "Patmos",
+        "Malta"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which disciple walked briefly on water toward Jesus before beginning to sink?",
+      "options": [
+        "Andrew",
+        "John",
+        "Peter",
+        "James"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What was Matthew’s profession before following Jesus?",
+      "options": [
+        "Fisherman",
+        "Tax collector",
+        "Carpenter",
+        "Tentmaker"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Pharisee visited Jesus at night and heard \"You must be born again\"?",
+      "options": [
+        "Gamaliel",
+        "Nicodemus",
+        "Caiaphas",
+        "Joseph of Arimathea"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who helped carry Jesus’s cross to Golgotha?",
+      "options": [
+        "Simon of Cyrene",
+        "Nicodemus",
+        "Barabbas",
+        "Joseph"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which two prisoners sang hymns at midnight in Philippi right before an earthquake opened the prison doors?",
+      "options": [
+        "Peter and John",
+        "Paul and Silas",
+        "Paul and Barnabas",
+        "James and Jude"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In the parable of the Prodigal Son, what does the father put on the returning son’s finger?",
+      "options": [
+        "A silver key",
+        "A ring",
+        "A thread of scarlet",
+        "An olive leaf"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who doubted Jesus’s resurrection until he could see and touch his wounds?",
+      "options": [
+        "Philip",
+        "Bartholomew",
+        "Thomas",
+        "Thaddaeus"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which tentmaking couple worked alongside Paul in Corinth and taught Apollos?",
+      "options": [
+        "Ananias and Sapphira",
+        "Aquila and Priscilla",
+        "Zechariah and Elizabeth",
+        "Andronicus and Junia"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Where were believers in Jesus first called \"Christians\"?",
+      "options": [
+        "Jerusalem",
+        "Antioch",
+        "Rome",
+        "Athens"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What animal’s skin or hair did John the Baptist wear as clothing in the wilderness?",
+      "options": [
+        "Goatskin",
+        "Camel’s hair",
+        "Sheepskin",
+        "Linen"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    }
+  ]
+}

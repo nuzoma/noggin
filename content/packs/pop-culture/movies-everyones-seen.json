@@ -1,0 +1,233 @@
+{
+  "slug": "movies-everyones-seen",
+  "category": "pop-culture",
+  "title": "Movies Everyone’s Seen",
+  "description": "The blockbusters and modern classics you’ve watched at least twice.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "Which South Korean film made history by winning Best Picture at the 2020 Oscars?",
+      "options": [
+        "Minari",
+        "Parasite",
+        "Oldboy",
+        "Train to Busan"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who directed Inception, Interstellar, and Oppenheimer?",
+      "options": [
+        "Denis Villeneuve",
+        "James Cameron",
+        "Christopher Nolan",
+        "Ridley Scott"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In The Lion King (1994), what is the name of Simba’s treacherous uncle?",
+      "options": [
+        "Mufasa",
+        "Zazu",
+        "Scar",
+        "Rafiki"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What fictional African nation is the home of Black Panther?",
+      "options": [
+        "Genosha",
+        "Sokovia",
+        "Wakanda",
+        "Zamunda"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In The Matrix (1999), which color pill does Neo swallow to learn the truth?",
+      "options": [
+        "Blue",
+        "Red",
+        "Green",
+        "White"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who voices Woody in the Toy Story film series?",
+      "options": [
+        "Tim Allen",
+        "Tom Hanks",
+        "Billy Crystal",
+        "Robin Williams"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which 1997 film ends with Rose dropping the Heart of the Ocean necklace into the sea?",
+      "options": [
+        "Romeo + Juliet",
+        "Titanic",
+        "The Notebook",
+        "Pearl Harbor"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Finding Nemo, what kind of fish is Nemo?",
+      "options": [
+        "Blue tang",
+        "Clownfish",
+        "Pufferfish",
+        "Angelfish"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which actor played Jack Sparrow in Pirates of the Caribbean?",
+      "options": [
+        "Orlando Bloom",
+        "Johnny Depp",
+        "Hugh Jackman",
+        "Jude Law"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the name of the fictional park filled with cloned dinosaurs in the 1993 film?",
+      "options": [
+        "Dino World",
+        "Jurassic Park",
+        "Cretaceous Island",
+        "Prehistoric Land"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Avengers: Endgame, what metal is Captain America’s shield made from?",
+      "options": [
+        "Adamantium",
+        "Vibranium",
+        "Titanium",
+        "Uru"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who directed Get Out and Us?",
+      "options": [
+        "Jordan Peele",
+        "Spike Lee",
+        "Ryan Coogler",
+        "Barry Jenkins"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In Frozen, what is the name of the friendly talking snowman?",
+      "options": [
+        "Sven",
+        "Kristoff",
+        "Olaf",
+        "Hans"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which 2018 animated Spider-Man film introduced Miles Morales on the big screen?",
+      "options": [
+        "Spider-Man: Homecoming",
+        "Spider-Man: Into the Spider-Verse",
+        "Spider-Man: Far From Home",
+        "Spider-Man: No Way Home"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who starred as Katniss Everdeen in The Hunger Games?",
+      "options": [
+        "Shailene Woodley",
+        "Jennifer Lawrence",
+        "Emma Stone",
+        "Margot Robbie"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Shrek, what kind of creature is Donkey’s wife?",
+      "options": [
+        "Ogre",
+        "Dragon",
+        "Pegasus",
+        "Giant"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which 1994 Pixar short or feature was the first entirely computer-animated feature film?",
+      "options": [
+        "A Bug’s Life",
+        "Toy Story",
+        "Monsters, Inc.",
+        "Shrek"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In Coming to America, what fictional kingdom is Prince Akeem from?",
+      "options": [
+        "Wakanda",
+        "Zamunda",
+        "Genovia",
+        "Elbonia"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who played the Joker in The Dark Knight (2008)?",
+      "options": [
+        "Joaquin Phoenix",
+        "Jared Leto",
+        "Heath Ledger",
+        "Jack Nicholson"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which movie features the famous line \"May the Force be with you\"?",
+      "options": [
+        "Star Trek",
+        "Star Wars",
+        "Dune",
+        "Guardians of the Galaxy"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

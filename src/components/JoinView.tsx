@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { joinRoom } from '../lib/api';
+import { checkRoom, joinRoom, type RoomCheckResult } from '../lib/api';
 import { getPlayerSession, savePlayerSession } from '../lib/storage';
+import type { TeamId } from '../shared/types';
 
 interface JoinViewProps {
   initialCode?: string;
@@ -16,8 +17,43 @@ export function JoinView({
 }: JoinViewProps) {
   const [roomCode, setRoomCode] = useState(initialCode.toUpperCase());
   const [displayName, setDisplayName] = useState('');
+  const [roomInfo, setRoomInfo] = useState<RoomCheckResult | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<TeamId | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+
+  useEffect(() => {
+    const cleanCode = roomCode.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (cleanCode.length < 5 || cleanCode.length > 6) {
+      setRoomInfo(null);
+      setSelectedTeam(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      checkRoom(cleanCode).then((res) => {
+        if (cancelled) return;
+        if (res.ok) {
+          setRoomInfo(res.room);
+          if (res.room.playMode !== 'team') {
+            setSelectedTeam(null);
+          }
+        } else {
+          setRoomInfo(null);
+          setSelectedTeam(null);
+        }
+      });
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [roomCode]);
+
+  const isTeamMode = roomInfo?.playMode === 'team';
+  const teamMissing = Boolean(isTeamMode && !selectedTeam);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +73,27 @@ export function JoinView({
     setJoining(true);
     setErrorMsg(null);
     try {
+      let currentInfo = roomInfo;
+      if (!currentInfo || currentInfo.code !== cleanCode) {
+        const checked = await checkRoom(cleanCode);
+        if (!checked.ok) {
+          setErrorMsg(
+            checked.error ||
+              "That code didn't work. Double-check with the host — codes are 5–6 letters.",
+          );
+          setJoining(false);
+          return;
+        }
+        currentInfo = checked.room;
+        setRoomInfo(currentInfo);
+      }
+
+      if (currentInfo.playMode === 'team' && !selectedTeam) {
+        setErrorMsg('Pick a team first.');
+        setJoining(false);
+        return;
+      }
+
       const existing = getPlayerSession(cleanCode);
       const data = await joinRoom(cleanCode, {
         name: cleanName.slice(0, 16),
@@ -44,6 +101,7 @@ export function JoinView({
           existing && existing.name.toLowerCase() === cleanName.toLowerCase()
             ? existing.playerId
             : undefined,
+        team: currentInfo.playMode === 'team' ? (selectedTeam ?? undefined) : undefined,
       });
       savePlayerSession({ code: data.code, playerId: data.playerId, name: data.name });
       onNavigatePlay(data.code);
@@ -74,7 +132,7 @@ export function JoinView({
         <div className="card p-5 sm:p-6 space-y-6">
           <div className="space-y-1.5">
             <h1 className="font-display font-semibold text-[28px] tracking-tight text-text leading-tight">
-              Join a round
+              Got a room code?
             </h1>
             <p className="text-sm text-muted">
               Enter the room code from the host&apos;s screen.
@@ -93,7 +151,10 @@ export function JoinView({
                 autoFocus
                 autoComplete="off"
                 value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setRoomCode(e.target.value.toUpperCase());
+                  setErrorMsg(null);
+                }}
                 placeholder="ABC12"
                 className="w-full h-12 rounded-[14px] border border-border focus:border-text focus:outline-none bg-surface px-4 font-mono font-bold text-lg tracking-[0.1em] uppercase text-text placeholder:text-faint tabular-nums"
               />
@@ -114,6 +175,45 @@ export function JoinView({
               />
             </div>
 
+            {isTeamMode && roomInfo && (
+              <div className="space-y-2 pt-1">
+                <span className="field-label block">Which team?</span>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTeam('A');
+                      setErrorMsg(null);
+                    }}
+                    className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                      selectedTeam === 'A'
+                        ? 'bg-accent border-accent text-on-accent'
+                        : 'bg-surface border-border text-text hover:border-text-faint'
+                    }`}
+                  >
+                    {roomInfo.teamAName || 'Team 1'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTeam('B');
+                      setErrorMsg(null);
+                    }}
+                    className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                      selectedTeam === 'B'
+                        ? 'bg-accent border-accent text-on-accent'
+                        : 'bg-surface border-border text-text hover:border-text-faint'
+                    }`}
+                  >
+                    {roomInfo.teamBName || 'Team 2'}
+                  </button>
+                </div>
+                {teamMissing && (
+                  <p className="text-xs text-faint">pick a team first</p>
+                )}
+              </div>
+            )}
+
             {errorMsg && (
               <p className="text-sm font-medium text-danger" role="alert">
                 {errorMsg}
@@ -122,7 +222,7 @@ export function JoinView({
 
             <button
               type="submit"
-              disabled={joining}
+              disabled={joining || teamMissing}
               className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer mt-8"
             >
               {joining ? 'Setting things up…' : 'Let me in'}

@@ -1,0 +1,810 @@
+📦 Noggin — Build Spec: Library + Team Mode
+
+Two features, fully specified, paste-ready. No PRD, no meta prompt — just the details you need to build.
+
+---
+
+PART 1 — THE LIBRARY
+
+1.1 Overview
+
+Two-level browse: Category → Pack → Questions. Hosts browse categories, pick a pack, preview it, and add all questions or select individual ones. Packs can be live or coming soon. Built-in packs ship as JSON files at build time — no database writes needed for content.
+
+1.2 Structure
+
+```
+Category (e.g. 🎬 Pop Culture)
+  └── Pack (e.g. Movies Everyone's Seen)
+        └── Questions (10–20 per pack)
+```
+
+· Category = the shelf
+· Pack = the box on the shelf
+· Question = what's inside
+
+1.3 Categories & Packs (full launch list)
+
+🎯 Starter — Live
+
+Pack Q Time Diff Status
+Icebreakers 10 ~3 min Easy Live
+Warm-Up 10 ~3 min Easy Live
+General Knowledge 101 20 ~6 min Medium Live
+Quick Fire 10 ~2 min Easy Live
+
+🎬 Pop Culture — Live
+
+Pack Q Time Diff Status
+Nollywood Classics 20 ~6 min Easy Live
+Movies Everyone's Seen 20 ~6 min Medium Live
+TV Show Trivia 20 ~6 min Medium Live
+2000s Nostalgia 20 ~6 min Easy Coming soon
+
+✝️ Faith & Bible — Live
+
+Pack Q Time Diff Status
+Bible Basics 20 ~6 min Easy Live
+Old Testament Stories 20 ~6 min Medium Live
+New Testament Stories 20 ~6 min Medium Live
+Parables & Teachings 20 ~6 min Hard Coming soon
+
+🇳🇬 Naija Culture — Live
+
+Pack Q Time Diff Status
+Naija Food 20 ~6 min Easy Live
+Naija Slang & Pidgin 20 ~6 min Medium Live
+Nigerian History 20 ~6 min Medium Live
+Nigerian Geography 10 ~3 min Easy Coming soon
+
+🎓 Corper Life — Live
+
+Pack Q Time Diff Status
+Camp Memories 20 ~6 min Easy Live
+NYSC Survival 20 ~6 min Easy Live
+PPA Stories 20 ~6 min Easy Live
+Corper Slang 20 ~6 min Easy Live
+Guess the Field 20 ~6 min Easy Live
+Graduate Life 20 ~6 min Easy Live
+The Mix 20 ~6 min Medium Live
+Church Corper 20 ~6 min Easy Coming soon
+CDS Groups 20 ~6 min Medium Coming soon
+Camp Platoon Life 20 ~6 min Easy Coming soon
+Professions & Fields 20 ~6 min Medium Coming soon
+
+🍕 Food & Drink — Live
+
+Pack Q Time Diff Status
+Junk Food 10 ~3 min Easy Live
+World Cuisine 20 ~6 min Medium Live
+Drinks & Cocktails 10 ~3 min Medium Live
+Cooking Basics 20 ~6 min Medium Coming soon
+
+🎵 Music — Live
+
+Pack Q Time Diff Status
+Global Hits 20 ~6 min Medium Live
+Afrobeats 20 ~6 min Medium Live
+Music Legends 20 ~6 min Hard Coming soon
+Guess the Decade 10 ~3 min Medium Coming soon
+
+🌶️ Hot Takes — Live
+
+Pack Q Time Diff Status
+Men vs Women 20 ~6 min Easy Live (majority)
+Money & Marriage 20 ~6 min Easy Live (majority)
+Would You Rather 20 ~6 min Easy Live (majority)
+Unpopular Opinions 20 ~6 min Easy Coming soon (majority)
+Church Debates 20 ~6 min Medium Coming soon (majority)
+
+📱 Internet & Tech — Coming soon
+
+Pack Q Time Diff Status
+Meme History 20 ~6 min Easy Coming soon
+Viral Moments 20 ~6 min Medium Coming soon
+Apps & Platforms 10 ~3 min Easy Coming soon
+
+⚽ Sports — Coming soon
+
+Pack Q Time Diff Status
+Football 20 ~6 min Medium Coming soon
+Sports General 20 ~6 min Medium Coming soon
+Sports Legends 20 ~6 min Hard Coming soon
+
+🔤 Words & Language — Coming soon
+
+Pack Q Time Diff Status
+Wordplay 20 ~6 min Medium Coming soon
+Slang Through the Ages 20 ~6 min Medium Coming soon
+Etymology 10 ~3 min Hard Coming soon
+
+🎶 Gospel & Worship — Coming soon
+
+Pack Q Time Diff Status
+Gospel Music 20 ~6 min Medium Coming soon
+Hymns & Classics 20 ~6 min Medium Coming soon
+Worship Songs 10 ~3 min Easy Coming soon
+
+Totals: 52 packs · 28 live at launch · 24 coming soon.
+
+1.4 Data model
+
+```txt
+categories
+- id (uuid)
+- slug (text, unique)              -- "pop-culture", "corper-life"
+- name (text)
+- description (text)
+- emoji (text)
+- status (text)                    -- "live" | "coming_soon"
+- sort_order (int)
+
+packs
+- id (uuid)
+- slug (text, unique)              -- "camp-memories"
+- category_id (uuid, FK)
+- title (text)
+- description (text)
+- difficulty (text)                -- "easy" | "medium" | "hard"
+- question_count (int)
+- estimated_minutes (int)
+- scoring (text)                   -- "correct" | "majority"
+- status (text)                    -- "live" | "coming_soon"
+- questions (jsonb)
+- is_builtin (bool)
+- sort_order (int)
+```
+
+MVP: seed from /content/packs/ JSON at build time. No DB writes for built-in content. Flipping status from coming_soon to live requires no code change.
+
+1.5 Content file structure
+
+```
+content/
+  categories.json
+  packs/
+    starter/
+      icebreakers.json
+      warm-up.json
+      general-knowledge-101.json
+      quick-fire.json
+    pop-culture/
+      nollywood-classics.json
+      movies-everyones-seen.json
+      tv-show-trivia.json
+      2000s-nostalgia.json            -- status: coming_soon
+    corper-life/
+      camp-memories.json
+      nysc-survival.json
+      ppa-stories.json
+      corper-slang.json
+      guess-the-field.json
+      graduate-life.json
+      the-mix.json
+      church-corper.json              -- status: coming_soon
+      cds-groups.json                 -- status: coming_soon
+      camp-platoon-life.json          -- status: coming_soon
+      professions-and-fields.json     -- status: coming_soon
+    hot-takes/
+      men-vs-women.json               -- scoring: majority
+      money-and-marriage.json         -- scoring: majority
+      would-you-rather.json           -- scoring: majority
+      unpopular-opinions.json         -- scoring: majority, coming_soon
+      church-debates.json             -- scoring: majority, coming_soon
+    ...
+```
+
+Pack JSON schema:
+
+```json
+{
+  "slug": "camp-memories",
+  "title": "Camp Memories",
+  "description": "Three weeks you'll never forget — or fully recover from.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "questions": [
+    {
+      "prompt": "How long is NYSC orientation camp?",
+      "options": ["3 weeks", "2 weeks", "4 weeks", "1 month"],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}
+```
+
+Majority packs use scoring: "majority". correctIndex is present but ignored — kept so all pack files share one shape.
+
+1.6 UI flows
+
+Flow 1 — Category grid
+
+Host setup has a 📚 Browse the library button. Tapping opens the category grid.
+
+```
+┌───────────────────────────────────┐
+│  ← back          The library      │
+│                                   │
+│  Find a pack for any group.       │
+│  28 packs live. More on the way.  │
+│                                   │
+│  ┌─────────────┐ ┌─────────────┐ │
+│  │ 🎯          │ │ 🎬          │ │
+│  │ Starter     │ │ Pop Culture │ │
+│  │ 4 packs     │ │ 4 packs     │ │
+│  └─────────────┘ └─────────────┘ │
+│  ┌─────────────┐ ┌─────────────┐ │
+│  │ ✝️          │ │ 🇳🇬          │ │
+│  │ Faith &     │ │ Naija       │ │
+│  │ Bible       │ │ Culture     │ │
+│  │ 4 packs     │ │ 4 packs     │ │
+│  └─────────────┘ └─────────────┘ │
+│  ... (2-col grid continues)       │
+│                                   │
+│  ┌─────────────┐ ┌─────────────┐ │
+│  │ 📱          │ │ ⚽          │ │
+│  │ Internet    │ │ Sports      │ │
+│  │ & Tech      │ │ SOON        │ │
+│  │ SOON        │ │             │ │
+│  └─────────────┘ └─────────────┘ │
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· 2-column grid, 12px gap, 20px card padding, 16px radius, 1px hairline border
+· Emoji alone at top, 24px — no circle, no background
+· Title at body size (600), meta at small size in --text-faint
+· Live category: full opacity, tappable
+· Coming soon category: 60% opacity, SOON label at --text-label in corner, tap shows modal
+· No colored tiles, no gradients, no shadows
+
+Flow 2 — Pack list
+
+```
+┌───────────────────────────────────┐
+│  ← library         Pop Culture    │
+│                                   │
+│  ─────────────────────────────── │
+│  Nollywood Classics               │
+│  20 questions · ~6 min · Easy     │
+│  ─────────────────────────────── │
+│  Movies Everyone's Seen           │
+│  20 questions · ~6 min · Medium   │
+│  ─────────────────────────────── │
+│  TV Show Trivia                   │
+│  20 questions · ~6 min · Medium   │
+│  ─────────────────────────────── │
+│  2000s Nostalgia          SOON    │
+│  20 questions · ~6 min · Easy     │
+│  ─────────────────────────────── │
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Divider list, not card stack — hairline dividers between rows
+· Title at body (500), meta at small in --text-faint
+· Row height 72px, full row tappable
+· Live pack: full opacity, tap opens preview
+· Coming soon pack: 40% opacity on title, SOON right-aligned in --text-label, not tappable, tap shows modal
+
+Flow 3 — Pack preview
+
+```
+┌───────────────────────────────────┐
+│  ← pop culture                    │
+│                                   │
+│  Movies Everyone's Seen           │
+│  The ones you've all pretended    │
+│  to watch.                        │
+│  20 questions · ~6 min · Medium   │
+│                                   │
+│  PREVIEW                          │
+│  ─────────────────────────────── │
+│  1  Which movie won Best Picture  │
+│     in 2020?                      │
+│  ─────────────────────────────── │
+│  2  Who directed Inception?       │
+│  ─────────────────────────────── │
+│  ... (scrollable)                 │
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │      Add all 20  →            ││
+│  └───────────────────────────────┘│
+│  ┌───────────────────────────────┐│
+│  │      Pick questions           ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Preview list shows prompts only — no options, no correct answers
+· Add all is primary (black button)
+· Pick questions is secondary (outlined)
+· Both disabled if pack is coming soon
+
+Flow 4 — Pick questions
+
+```
+┌───────────────────────────────────┐
+│  ← preview                        │
+│                                   │
+│  Pick questions                   │
+│  0 selected                       │
+│                                   │
+│  ─────────────────────────────── │
+│  ○  1  Which movie won Best      │
+│        Picture in 2020?           │
+│  ─────────────────────────────── │
+│  ●  2  Who directed Inception?    │
+│  ─────────────────────────────── │
+│  ●  3  ...                        │
+│  ─────────────────────────────── │
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │   Add 2 selected  →           ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Checkbox rows, 72px, full row tappable
+· Counter updates live at top
+· Primary button label updates: Add N selected →
+· Disabled when 0 selected
+
+1.7 Coming soon treatment
+
+Category modal
+
+Internet & Tech
+🛠 Still in the works.
+We're putting the finishing touches on this one. Check back soon — or browse what's already live.
+
+[ Browse live categories ]
+
+Pack modal
+
+2000s Nostalgia
+🛠 Almost ready.
+This pack is still being written. Check back soon.
+
+[ Back to Pop Culture ]
+
+Empty category
+
+Nothing live here yet. Try another category.
+
+1.8 Merge & cap logic
+
+Adding all questions
+
+· Draft empty → add all, toast: 20 questions added. 20 total.
+· Draft has questions → prompt:
+
+You've got 15 questions.
+Adding 20 more makes 35. Add them?
+[ Add 20 ] [ Cancel ]
+
+Adding picked questions
+
+Same logic, with N in place of the pack count.
+
+Cap enforcement (50 max)
+
+If adding would exceed 50:
+
+That'd take you to 55 — the max is 50.
+Pick fewer, or clear your draft first.
+[ OK ]
+
+The Add button is disabled in this state — cap check runs before merge.
+
+Draft save
+
+Every merge writes to localStorage immediately. No "save" button.
+
+1.9 Copy inventory
+
+Location Copy
+Setup entry 📚 Browse the library · 28 packs live. More on the way.
+Library title The library
+Library subhead Find a pack for any group. Mix and match, or start from scratch.
+Category card meta 4 packs
+Coming soon category SOON
+Coming soon pack SOON
+Pack card meta 20 questions · ~6 min · Medium
+Pack preview CTA Add all 20 →
+Pack preview alt Pick questions
+Pick screen title Pick questions
+Pick screen counter 0 selected
+Pick screen CTA Add N selected →
+Merge prompt title You've got 15 questions.
+Merge prompt body Adding 20 more makes 35. Add them?
+Merge confirm Add 20
+Merge cancel Cancel
+Cap error That'd take you to 55 — the max is 50. Pick fewer, or clear your draft first.
+Added toast 20 questions added. 35 total.
+Coming soon category modal Still in the works. We're putting the finishing touches on this one. Check back soon — or browse what's already live.
+Coming soon pack modal Almost ready. This pack is still being written. Check back soon.
+Empty category Nothing live here yet. Try another category.
+Difficulty labels Easy · Medium · Hard
+
+1.10 Edge cases
+
+Situation Behavior
+Pack has fewer than 10 questions Pack JSON invalid — fail build or log warning
+Adding would exceed 50 Block, show cap error
+Adding exactly 50 Allow — 50 is the max, not a warning trigger
+No questions picked Pick button disabled
+Draft already has 50 Browse still works, but Add buttons disabled with cap message
+Coming soon category tapped Show modal, no navigation
+Coming soon pack tapped Show modal, no navigation
+Back from preview Returns to pack list
+Back from pack list Returns to category grid
+Back from category grid Returns to host setup
+
+---
+
+PART 2 — TEAM MODE
+
+2.1 Overview
+
+Two play modes: Individual (default) and Team. Team mode is orthogonal to scoring mode — any pack (correct or majority) can be played in Team.
+
+Teams are always named by the host at setup — no defaults, no gendered presets. Winner is decided by average points per player, which keeps uneven teams fair.
+
+The reveal shows only: the correct answer, the individual leaderboard, and the running team score. No per-team correct-answer counts. No "X of Y" figures.
+
+2.2 Data model
+
+```txt
+rooms
+- id (uuid)
+- ...
+- play_mode (text)          -- "individual" | "team"
+- team_a_name (text, null)  -- required in team mode
+- team_b_name (text, null)  -- required in team mode
+
+players
+- id (uuid)
+- ...
+- team (text, null)         -- "A" | "B" | null
+```
+
+team is null for all players in individual mode. team_a_name and team_b_name are null in individual mode.
+
+2.3 Setup flow
+
+Host setup gets a new section above the question list:
+
+```
+┌─────────────────────────────────────┐
+│  How are we playing?                │
+│  ┌───────────────┐ ┌──────────────┐│
+│  │  Individual   │ │     Team     ││
+│  └───────────────┘ └──────────────┘│
+│                                     │
+│  (if Team selected)                 │
+│  Team names                         │
+│  ┌───────────────────────────────┐ │
+│  │  Team 1                       │ │
+│  └───────────────────────────────┘ │
+│  ┌───────────────────────────────┐ │
+│  │  Team 2                       │ │
+│  └───────────────────────────────┘ │
+└─────────────────────────────────────┘
+```
+
+Rules:
+
+· Team naming is required — Start is disabled until both fields are non-empty
+· Placeholders: Team 1 / Team 2
+· No defaults, no gendered presets
+· Names 1–16 chars
+· Names must differ — if identical, show inline hint: Give the teams different names.
+
+Copy:
+
+Element Copy
+Section label How are we playing?
+Individual button Individual
+Team button Team
+Team names label Team names
+Team 1 placeholder Team 1
+Team 2 placeholder Team 2
+Same-name hint Give the teams different names.
+Start disabled (names empty) Start round (name both teams first)
+
+2.4 Join flow
+
+In Team mode, the join screen gets a team picker between name and submit. The picker shows the named teams the host set — never "Guys / Ladies":
+
+```
+┌───────────────────────────────────┐
+│  Got a room code?                 │
+│                                   │
+│  Room code                        │
+│  ┌───────────────────────────────┐│
+│  │  ABC123                       ││
+│  └───────────────────────────────┘│
+│                                   │
+│  Your name                        │
+│  ┌───────────────────────────────┐│
+│  │  e.g. Sam                     ││
+│  └───────────────────────────────┘│
+│                                   │
+│  Which team?                      │
+│  ┌───────────────┐ ┌─────────────┐│
+│  │   Lions       │ │   Sharks    ││
+│  └───────────────┘ └─────────────┘│
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │       Let me in  →            ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Team picker is required — submit disabled until a team is selected
+· Both options styled identically — no color coding, one accent only
+· Selected state: filled black background, white text
+· Team labels come from team_a_name / team_b_name
+
+Copy:
+
+Element Copy
+Picker label Which team?
+Submit disabled hint pick a team first
+
+2.5 Lobby flow
+
+Player list grouped by team header. Each header uses the host-assigned name, not a default:
+
+```
+┌───────────────────────────────────┐
+│  Room code                        │
+│                                   │
+│      A B C 1 2 3                  │
+│                                   │
+│  🔗 Copy join link                │
+│                                   │
+│  Lions · 4                        │
+│  ─────────────────────────────── │
+│  Sam                              │
+│  Kofi                             │
+│  Tunde                            │
+│  Emeka                            │
+│  ─────────────────────────────── │
+│                                   │
+│  Sharks · 4                       │
+│  ─────────────────────────────── │
+│  Ada                              │
+│  Nia                              │
+│  Bisi                             │
+│  Chidi                            │
+│  ─────────────────────────────── │
+│                                   │
+│  Ready when you are.              │
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │     Start round  →            ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Two team headers, each with player count
+· Players listed under their team
+· Each player row has a ✕ kick icon and a swap icon (host-only) to move to the other team
+· If teams uneven, show note: Teams aren't even — scores are averaged per player, so it stays fair.
+
+Copy:
+
+Element Copy
+Team header [Team name] · [count]
+Uneven note Teams aren't even — scores are averaged per player, so it stays fair.
+Solo team warning Only one team has players. Add someone to the other side, or switch to Individual.
+Start disabled (solo team) Start round (needs both teams)
+Swap tooltip Move to [other team]
+Kick tooltip Remove from lobby
+
+2.6 Question screen
+
+Identical to individual mode. No team score shown mid-round — this keeps tension high. No changes.
+
+2.7 Reveal screen (team mode)
+
+No "Who got it right" bars. No per-team counts. No "X of Y" figures.
+
+The reveal shows only three things: the correct answer, the individual leaderboard (top 5), and the running team score.
+
+```
+┌───────────────────────────────────┐
+│  Question 7 of 20                 │
+│                                   │
+│  ✅ The answer was: Ada           │
+│                                   │
+│  Leaderboard                      │
+│  1   Ada      720                 │
+│  2   Sam      655                 │
+│  3   Kofi     510                 │
+│  ...                              │
+│                                   │
+│  Team score                       │
+│  Lions     2,040  (510 avg)       │
+│  Sharks    1,780  (445 avg)       │
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │   Next question  →            ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Correct-answer banner at top (unchanged from individual mode)
+· Individual leaderboard (top 5) next
+· Team score section below — text-only rows
+· Team name left-aligned (--text, weight 500); total + average right-aligned (--text-muted, weight 400)
+· All numbers use tabular-nums
+· No bars, no per-team correct counts
+· "Next question" button unchanged
+
+Copy:
+
+Element Copy
+Team score header Team score
+Team score row [Team name] · [total] · ([avg] avg)
+Tie at team level Dead even on average. Nobody saw that coming.
+
+2.8 Podium screen (team mode)
+
+Team winner announced first using the named team. Individual leaderboard follows.
+
+```
+┌───────────────────────────────────┐
+│                                   │
+│  🏆  Lions take it.               │
+│                                   │
+│  510 avg  ·  Sharks 445 avg       │
+│                                   │
+│  Sharks, there's always next      │
+│  round.                           │
+│                                   │
+│  ─────────────────────────────── │
+│                                   │
+│  Individual top 3                 │
+│  1   Ada      720                 │
+│  2   Sam      655                 │
+│  3   Kofi     510                 │
+│                                   │
+│  ─────────────────────────────── │
+│                                   │
+│  Full scoreboard                  │
+│  ... (all players)                │
+│                                   │
+│  ┌───────────────────────────────┐│
+│  │   Play again  →               ││
+│  └───────────────────────────────┘│
+│  ┌───────────────────────────────┐│
+│  │   New round                   ││
+│  └───────────────────────────────┘│
+└───────────────────────────────────┘
+```
+
+Rules:
+
+· Team winner headline (h1 size, 600 weight)
+· Team averages immediately below
+· Losing team consolation line
+· Divider → individual top 3
+· Divider → full scoreboard
+· Play again / New round buttons unchanged
+
+Copy:
+
+Element Copy
+Winning team headline 🏆 [Team name] take it.
+Winning team scores [winner avg] avg · [loser name] [loser avg] avg
+Losing team consolation [Losing team], there's always next round.
+Tie Dead even. Both teams on [avg] avg. Nobody saw that coming.
+Individual section header Individual top 3
+Full scoreboard header Full scoreboard
+
+2.9 Scoring logic
+
+Individual scoring
+
+Per question, per player:
+
+· Correct answer: 100 points
+· Speed bonus: up to 50 extra points, scaled linearly by remaining time
+· Wrong or no answer: 0 points
+
+For majority-scored packs:
+
+· "Correct" = guessed the majority choice
+· 100 points + speed bonus as above
+· Wrong = 0 points
+
+Team aggregation
+
+· Team score = sum of all players on that team
+· Team average = sum / team size
+· Winner by team average, never total
+
+```
+Example:
+Lions:  4 players · 1,360 total · 340 avg
+Sharks: 8 players · 2,400 total · 300 avg
+        → Lions win (340 avg > 300 avg)
+```
+
+Tie handling
+
+· Equal averages → Dead even announcement on podium
+· No tiebreaker — this is a game, not a tournament
+
+Mid-round joins
+
+Allowed. Team player count increases immediately. Their score contributes from their first answer. Team average recalculates from current team size. A mid-round joiner who doesn't score well lowers their team's average — this is a known quirk of the rule, documented, not fixed.
+
+2.10 Copy inventory
+
+Location Copy
+Setup — mode label How are we playing?
+Setup — individual button Individual
+Setup — team button Team
+Setup — team names label Team names
+Setup — team 1 placeholder Team 1
+Setup — team 2 placeholder Team 2
+Setup — same-name hint Give the teams different names.
+Setup — start disabled Start round (name both teams first)
+Join — picker label Which team?
+Join — submit disabled hint pick a team first
+Lobby — team header [Team name] · [count]
+Lobby — uneven note Teams aren't even — scores are averaged per player, so it stays fair.
+Lobby — solo team warning Only one team has players. Add someone to the other side, or switch to Individual.
+Lobby — swap tooltip Move to [other team]
+Reveal — team score header Team score
+Reveal — team score row [Team name] · 2,040 · (510 avg)
+Reveal — tie Dead even on average. Nobody saw that coming.
+Podium — winner 🏆 [Team name] take it.
+Podium — scores [winner avg] avg · [loser name] [loser avg] avg
+Podium — consolation [Losing team], there's always next round.
+Podium — tie Dead even. Both teams on [avg] avg. Nobody saw that coming.
+Podium — individual header Individual top 3
+Podium — full scoreboard Full scoreboard
+
+2.11 Edge cases
+
+Situation Behavior
+Teams uneven (8 vs 4) Allowed. Note shown in lobby. Winner by average.
+Only one team has players Start disabled. Warning shown. Host can add players or switch to Individual.
+Player joins mid-round Allowed. Team count increases. Average recalculates from current size.
+Player leaves mid-round Removed from team count. Average recalculates.
+Team names empty at setup Start disabled until both are filled.
+Team names identical Start disabled. Inline hint: Give the teams different names.
+Team name >16 chars Input capped at 16.
+Team average tie Announced as Dead even. No tiebreaker.
+Host switches Individual → Team mid-setup Team fields become required. Players reassigned team: null until join.
+Host switches Team → Individual mid-setup All players' team cleared. team_a_name / team_b_name cleared.
+Individual mode with team populated team ignored by scoring and display.
+Kick player in Team mode Removed from team. Average recalculates.
+Swap player between teams Allowed in lobby. Score transfers with them. Both averages recalculate.
+
+---
+
+🔜 What I can generate next
+
+1. Every pack's questions in plain-text format, ready to paste — 28 live packs at launch
+2. Component tree for the library — category grid, pack list, preview, pick
+3. Component tree for team mode — setup, join picker, grouped lobby, team reveal, team podium

@@ -1,0 +1,233 @@
+{
+  "slug": "naija-slang-and-pidgin",
+  "category": "naija-culture",
+  "title": "Naija Slang & Pidgin",
+  "description": "From \"Sapa\" to \"No gree for anybody\" — decode everyday Naija talk.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "What does \"Sapa\" refer to in Nigerian slang?",
+      "options": [
+        "Extreme hunger only",
+        "Being severely broke / out of money",
+        "A brand of slippers",
+        "Heavy traffic"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If someone says \"No gree for anybody\", what are they encouraging?",
+      "options": [
+        "Don’t let anyone cheat or intimidate you",
+        "Never share your snacks",
+        "Leave the room quietly",
+        "Refuse all invitations"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does it mean to \"Japa\"?",
+      "options": [
+        "Buy a new car",
+        "Emigrate / leave the country for better opportunities",
+        "Dance at a party",
+        "Cook fast"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If a Nigerian tells you \"Shine your eye\", what are they saying?",
+      "options": [
+        "Put on sunglasses",
+        "Be alert and don’t get tricked",
+        "Smile for a photo",
+        "Go to sleep early"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Wahala\" mean?",
+      "options": [
+        "Celebration",
+        "Trouble / problem",
+        "Discount",
+        "Silence"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "When someone says \"Chop knuckle\", what do they want you to do?",
+      "options": [
+        "Eat faster",
+        "Give them a fist bump",
+        "Carry heavy luggage",
+        "Sit down"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Gbas gbos\" describe?",
+      "options": [
+        "Quiet agreement",
+        "Back-and-forth drama or trading blows/insults",
+        "A gentle breeze",
+        "Slow Wi-Fi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If your friend says \"I dey come\" and starts putting on slippers, what usually happens next?",
+      "options": [
+        "They arrive in 10 seconds",
+        "They could take anywhere from 10 minutes to 2 hours",
+        "They are already outside",
+        "They cancelled"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Amebo\" mean?",
+      "options": [
+        "A quiet thinker",
+        "A gossip / busybody",
+        "A brave leader",
+        "A chef"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If someone tells you \"Dey play\", what is the playful meaning?",
+      "options": [
+        "Keep joking / you’re not serious while things are happening",
+        "Turn on the radio",
+        "Start football practice",
+        "Go home"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Beta pikin\" mean?",
+      "options": [
+        "A stubborn child",
+        "A well-behaved or sensible person",
+        "The youngest sibling",
+        "A fast runner"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If someone says \"E choke!\", what reaction are they expressing?",
+      "options": [
+        "Boredom",
+        "Shock / amazement at something huge or impressive",
+        "Mild hunger",
+        "Sleepiness"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Pidgin, what does \"How far?\" usually mean as a greeting?",
+      "options": [
+        "How many miles away is it?",
+        "How are you / what’s up?",
+        "What time is the bus?",
+        "Where did you buy that?"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Omo\" express at the start of a sentence like \"Omo, this food sweet\"?",
+      "options": [
+        "A sharp insult",
+        "An exclamation like \"Man!\" or \"Whoa!\"",
+        "A formal title",
+        "A countdown"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Cast\" mean when someone says \"My secret don cast\"?",
+      "options": [
+        "Got promoted",
+        "Got exposed / blown",
+        "Got forgotten",
+        "Got locked"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If someone is called an \"Idan\", what vibe are they giving?",
+      "options": [
+        "Clumsy rookie",
+        "Boss / someone effortlessly impressive",
+        "Timid bystander",
+        "Early sleeper"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"Carry last\" mean?",
+      "options": [
+        "Win the trophy",
+        "Come in dead last / lose out",
+        "Carry heavy groceries",
+        "Arrive first"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "When someone says \"Abeg\", what word is it equivalent to?",
+      "options": [
+        "Goodbye",
+        "Please / I beg you",
+        "Congratulations",
+        "Hurry up"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"Kolo\" in \"He don kolo\"?",
+      "options": [
+        "Calmed down",
+        "Lost his mind / acting wild",
+        "Bought a piggy bank",
+        "Fallen asleep"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"Steeze\" refer to in modern Naija slang?",
+      "options": [
+        "Loud shouting",
+        "Effortless style, composure, and drip",
+        "Traffic jam",
+        "Late-night rain"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "starter",
+    "name": "Starter",
+    "description": "Easy warm-ups and crowd-pleasing trivia for any room.",
+    "emoji": "🎯",
+    "status": "live",
+    "sort_order": 1
+  },
+  {
+    "slug": "pop-culture",
+    "name": "Pop Culture",
+    "description": "Nollywood classics, big-screen hits, and TV favorites.",
+    "emoji": "🎬",
+    "status": "live",
+    "sort_order": 2
+  },
+  {
+    "slug": "faith-and-bible",
+    "name": "Faith & Bible",
+    "description": "Scripture stories, people, and classic teachings.",
+    "emoji": "✝️",
+    "status": "live",
+    "sort_order": 3
+  },
+  {
+    "slug": "naija-culture",
+    "name": "Naija Culture",
+    "description": "Food, pidgin, history, and homegrown pride.",
+    "emoji": "🇳🇬",
+    "status": "live",
+    "sort_order": 4
+  },
+  {
+    "slug": "corper-life",
+    "name": "Corper Life",
+    "description": "Orientation camp, PPA tales, and post-grad survival.",
+    "emoji": "🎓",
+    "status": "live",
+    "sort_order": 5
+  },
+  {
+    "slug": "food-and-drink",
+    "name": "Food & Drink",
+    "description": "Snacks, global dishes, and what's in your glass.",
+    "emoji": "🍕",
+    "status": "live",
+    "sort_order": 6
+  },
+  {
+    "slug": "music",
+    "name": "Music",
+    "description": "Afrobeats anthems and worldwide chart-toppers.",
+    "emoji": "🎵",
+    "status": "live",
+    "sort_order": 7
+  },
+  {
+    "slug": "hot-takes",
+    "name": "Hot Takes",
+    "description": "No right answer — guess what the room picks most.",
+    "emoji": "🌶️",
+    "status": "live",
+    "sort_order": 8
+  },
+  {
+    "slug": "internet-and-tech",
+    "name": "Internet & Tech",
+    "description": "Memes, viral moments, and the apps we live in.",
+    "emoji": "📱",
+    "status": "coming_soon",
+    "sort_order": 9
+  },
+  {
+    "slug": "sports",
+    "name": "Sports",
+    "description": "Football, courts, tracks, and sporting legends.",
+    "emoji": "⚽",
+    "status": "coming_soon",
+    "sort_order": 10
+  },
+  {
+    "slug": "words-and-language",
+    "name": "Words & Language",
+    "description": "Wordplay, slang origins, and clever phrases.",
+    "emoji": "🔤",
+    "status": "coming_soon",
+    "sort_order": 11
+  },
+  {
+    "slug": "gospel-and-worship",
+    "name": "Gospel & Worship",
+    "description": "Gospel classics, hymns, and worship anthems.",
+    "emoji": "🎶",
+    "status": "coming_soon",
+    "sort_order": 12
+  }
+]

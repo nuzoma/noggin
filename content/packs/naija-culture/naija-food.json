@@ -1,0 +1,233 @@
+{
+  "slug": "naija-food",
+  "category": "naija-culture",
+  "title": "Naija Food",
+  "description": "Jollof debates, swallows, street snacks, and soups across Nigeria.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "Which smoky grilled spiced beef skewer is Nigeria’s most beloved evening street snack?",
+      "options": [
+        "Kilishi",
+        "Suya",
+        "Asun",
+        "Nkwobi"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What main ingredient gives Egusi soup its nutty, speckled texture?",
+      "options": [
+        "Groundnuts",
+        "Melon seeds",
+        "Ogbono seeds",
+        "Palm kernels"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which deep-fried bean cake is traditionally paired with pap (ogi) or bread for breakfast?",
+      "options": [
+        "Puff-puff",
+        "Akara",
+        "Buns",
+        "Chin-chin"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Amala is traditionally made from which dried flour?",
+      "options": [
+        "Cassava flour",
+        "Yam flour (elubo)",
+        "Cornmeal",
+        "Millet flour"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which vibrant purple-red Nigerian drink is brewed from dried hibiscus petals?",
+      "options": [
+        "Kunu",
+        "Zobo",
+        "Fura",
+        "Palm wine"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What leaf is pounded or blended to make the classic dark-green Yoruba soup Ewedu?",
+      "options": [
+        "Bitter leaf",
+        "Jute leaf",
+        "Pumpkin leaf (ugwu)",
+        "Scent leaf"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which spicy dried beef jerky originated in northern Nigeria?",
+      "options": [
+        "Nkwobi",
+        "Kilishi",
+        "Isi ewu",
+        "Peppered gizzard"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What sweet, pillowy deep-fried dough balls are a staple at Nigerian parties and small chops platters?",
+      "options": [
+        "Gala",
+        "Puff-puff",
+        "Samosa",
+        "Plantain chips"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which steamed bean pudding is commonly wrapped in uma leaves or foil with egg or fish?",
+      "options": [
+        "Akara",
+        "Moi-moi",
+        "Okpa",
+        "Ekuru"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Banga soup gets its rich orange base primarily from what ingredient?",
+      "options": [
+        "Tomatoes",
+        "Palm fruit extract",
+        "Groundnuts",
+        "Coconut milk"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What roasted street-food combo pairs grilled plantain with roasted fish and spicy palm-oil sauce in Port Harcourt?",
+      "options": [
+        "Bole & Fish",
+        "Ewa Agoyin",
+        "Abacha",
+        "Tuwo Shinkafa"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Enugu delicacy is made from Bambara nut flour steamed in leaves?",
+      "options": [
+        "Okpa",
+        "Agidi",
+        "Masa",
+        "Fura"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What crispy mashed-bean sauce with dark caramelized pepper sauce is famously sold with soft Agege bread?",
+      "options": [
+        "Gbegiri",
+        "Ewa Agoyin",
+        "Ofada stew",
+        "Buka stew"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which northern Nigerian fermented millet-milk drink is often served with spiced dough balls?",
+      "options": [
+        "Zobo",
+        "Fura da nono",
+        "Chapman",
+        "Palm wine"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What smoky-flavored rice, cooked over firewood at Nigerian celebrations, is famously called \"Party Jollof\"?",
+      "options": [
+        "Basmati rice",
+        "Firewood Jollof rice",
+        "Ofada rice",
+        "Coconut rice"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which popular Nigerian non-alcoholic cocktail mixes Fanta, Sprite, bitters, grenadine, and cucumber?",
+      "options": [
+        "Zobo",
+        "Chapman",
+        "Shandy",
+        "Kunu Aya"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Abacha, also known as African Salad, is prepared from shredded, boiled, and fermented what?",
+      "options": [
+        "Yam",
+        "Cassava",
+        "Plantain",
+        "Cocoyam"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which indigenous unpolished short-grain rice from Ogun State is famous for its distinct aroma and green-pepper Ayamase sauce?",
+      "options": [
+        "Basmati",
+        "Ofada rice",
+        "Jasmine rice",
+        "Tuwo rice"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Nkwobi is a spicy Igbo delicacy traditionally made with which cut of meat?",
+      "options": [
+        "Goat head",
+        "Cow foot",
+        "Chicken gizzard",
+        "Beef liver"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What spiced roasted goat-meat dish popular in southwestern Nigeria is tossed in habanero and onions?",
+      "options": [
+        "Asun",
+        "Kilishi",
+        "Balangu",
+        "Tsire"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    }
+  ]
+}

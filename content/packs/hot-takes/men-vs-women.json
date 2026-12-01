@@ -1,0 +1,233 @@
+{
+  "slug": "men-vs-women",
+  "category": "hot-takes",
+  "title": "Men vs Women",
+  "description": "No right answer — match what the majority of the room picks.",
+  "difficulty": "easy",
+  "scoring": "majority",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "Who usually takes longer to get ready when going out?",
+      "options": [
+        "Men",
+        "Women",
+        "Depends on the outfit",
+        "Exactly the same"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who apologizes first after a silly argument?",
+      "options": [
+        "Men",
+        "Women",
+        "Whoever gets hungry first",
+        "Nobody — just send a meme"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who sends more voice notes instead of typing?",
+      "options": [
+        "Men",
+        "Women",
+        "Both equally",
+        "Only when driving"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who remembers random anniversaries and exact dates better?",
+      "options": [
+        "Men",
+        "Women",
+        "Calendar app does",
+        "Both equally"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who is more likely to say \"I’m fine\" when they are definitely not fine?",
+      "options": [
+        "Men",
+        "Women",
+        "Both equally",
+        "Only on Mondays"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who refuses to ask for directions even when clearly lost?",
+      "options": [
+        "Men",
+        "Women",
+        "Nobody — everyone uses Maps",
+        "Both equally"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who takes 40 photos just to post 1?",
+      "options": [
+        "Men",
+        "Women",
+        "Content creators only",
+        "Both equally"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who eats off the other person’s plate after saying \"I’m not hungry\"?",
+      "options": [
+        "Men",
+        "Women",
+        "Younger siblings",
+        "Both equally"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who keeps the room freezing cold with the AC on 16°C?",
+      "options": [
+        "Men",
+        "Women",
+        "Whoever holds the remote",
+        "Neither"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who falls asleep first during a movie night?",
+      "options": [
+        "Men",
+        "Women",
+        "Whoever picked the movie",
+        "Both at the intro"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who leaves more unread messages in WhatsApp?",
+      "options": [
+        "Men",
+        "Women",
+        "Group chats only",
+        "Both equally"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who packs way too much for a 2-day trip?",
+      "options": [
+        "Men",
+        "Women",
+        "Both equally",
+        "Travel influencers"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who checks the menu online before even arriving at the restaurant?",
+      "options": [
+        "Men",
+        "Women",
+        "Foodies only",
+        "Both equally"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who is more competitive over a friendly board or trivia game?",
+      "options": [
+        "Men",
+        "Women",
+        "Everyone in this room",
+        "Only the host"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who is more likely to forget where they kept their phone while holding it?",
+      "options": [
+        "Men",
+        "Women",
+        "Both equally",
+        "Never happens"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who laughs louder when someone trips harmlessly?",
+      "options": [
+        "Men",
+        "Women",
+        "Best friends only",
+        "Everyone"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who takes the biggest slice when splitting pizza or cake?",
+      "options": [
+        "Men",
+        "Women",
+        "Whoever cut it",
+        "Nobody admits it"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who plans hangouts three weeks in advance vs \"Are you free in 20 minutes?\"",
+      "options": [
+        "Women plan ahead / Men text last minute",
+        "Men plan ahead / Women text last minute",
+        "Nobody plans — it just happens",
+        "Both plan ahead"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who spends longer picking what to watch on Netflix?",
+      "options": [
+        "Men",
+        "Women",
+        "Both spend 45 minutes scrolling",
+        "The algorithm decides"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who brings up a tiny detail from 2019 in a 2026 conversation?",
+      "options": [
+        "Men",
+        "Women",
+        "Best friends",
+        "Both equally"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    }
+  ]
+}

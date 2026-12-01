@@ -1,0 +1,233 @@
+{
+  "slug": "old-testament-stories",
+  "category": "faith-and-bible",
+  "title": "Old Testament Stories",
+  "description": "Patriarchs, prophets, kings, and miracles from Genesis to Malachi.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "What sign did God place in the sky as a covenant with Noah after the flood?",
+      "options": [
+        "A pillar of fire",
+        "A rainbow",
+        "A bright star",
+        "A dove"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which prophet survived a night in a den of lions?",
+      "options": [
+        "Jeremiah",
+        "Daniel",
+        "Ezekiel",
+        "Isaiah"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Where did Moses receive the Ten Commandments?",
+      "options": [
+        "Mount Carmel",
+        "Mount Sinai",
+        "Mount Olive",
+        "Mount Moriah"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who became queen of Persia and saved her people from Haman’s plot?",
+      "options": [
+        "Ruth",
+        "Esther",
+        "Deborah",
+        "Miriam"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What was the source of Samson’s extraordinary physical strength?",
+      "options": [
+        "His bronze staff",
+        "His uncut hair (Nazirite vow)",
+        "His royal ring",
+        "His iron sandals"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which city’s walls fell after the Israelites marched around them for seven days?",
+      "options": [
+        "Ai",
+        "Jericho",
+        "Hebron",
+        "Nineveh"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which king of Israel was renowned above all others for his wisdom?",
+      "options": [
+        "Saul",
+        "David",
+        "Solomon",
+        "Hezekiah"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Whose wife turned into a pillar of salt when looking back at Sodom?",
+      "options": [
+        "Abraham’s",
+        "Lot’s",
+        "Isaac’s",
+        "Jacob’s"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who stayed loyal to her mother-in-law Naomi, saying \"Your people will be my people\"?",
+      "options": [
+        "Orpah",
+        "Ruth",
+        "Rahab",
+        "Hannah"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happened to Elijah at the end of his earthly ministry?",
+      "options": [
+        "He crossed the Red Sea",
+        "He was taken up in a whirlwind with chariots of fire",
+        "He sailed to Tarshish",
+        "He settled in Damascus"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "How many plagues did God bring upon Egypt before Pharaoh let Israel go?",
+      "options": [
+        "7",
+        "10",
+        "12",
+        "14"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which prophet confronted the prophets of Baal on Mount Carmel?",
+      "options": [
+        "Elisha",
+        "Elijah",
+        "Samuel",
+        "Nathan"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who was the mother of the prophet Samuel?",
+      "options": [
+        "Sarah",
+        "Rebekah",
+        "Hannah",
+        "Elizabeth"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What food fell from heaven to feed the Israelites in the wilderness?",
+      "options": [
+        "Figs",
+        "Manna",
+        "Olives",
+        "Barley loaves"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which three friends were thrown into King Nebuchadnezzar’s fiery furnace?",
+      "options": [
+        "Shadrach, Meshach, and Abednego",
+        "Peter, James, and John",
+        "Shem, Ham, and Japheth",
+        "Cain, Abel, and Seth"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who led Israel across the Jordan River into the Promised Land after Moses?",
+      "options": [
+        "Caleb",
+        "Joshua",
+        "Gideon",
+        "Aaron"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which judge defeated a massive Midianite army with just 300 men carrying trumpets and torches?",
+      "options": [
+        "Samson",
+        "Gideon",
+        "Jephthah",
+        "Barak"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What did Jacob dream about at Bethel?",
+      "options": [
+        "A burning bush",
+        "A ladder reaching to heaven with angels",
+        "Seven fat cows",
+        "A valley of dry bones"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who rebuilt the walls of Jerusalem in 52 days despite opposition?",
+      "options": [
+        "Ezra",
+        "Nehemiah",
+        "Zerubbabel",
+        "Haggai"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which book of the Old Testament tells of a righteous man tested through great suffering who remains faithful?",
+      "options": [
+        "Ecclesiastes",
+        "Job",
+        "Lamentations",
+        "Amos"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

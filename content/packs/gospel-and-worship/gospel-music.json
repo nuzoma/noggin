@@ -1,0 +1,12 @@
+{
+  "slug": "gospel-music",
+  "category": "gospel-and-worship",
+  "title": "Gospel Music",
+  "description": "Contemporary gospel anthems, choirs, and worship leaders.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "coming_soon",
+  "estimated_minutes": 6,
+  "sort_order": 1,
+  "questions": []
+}

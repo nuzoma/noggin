@@ -1,0 +1,233 @@
+{
+  "slug": "the-mix",
+  "category": "corper-life",
+  "title": "The Mix",
+  "description": "Campus memories, Naija life, and general smarts rolled into one.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 7,
+  "questions": [
+    {
+      "prompt": "Which Nigerian university is the oldest, founded in 1948?",
+      "options": [
+        "UNN",
+        "University of Ibadan",
+        "Obafemi Awolowo University",
+        "Ahmadu Bello University"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"JAMB\" stand for in Nigerian university admissions?",
+      "options": [
+        "Joint Academic Management Bureau",
+        "Joint Admissions and Matriculation Board",
+        "Junior Assessment and Marking Body",
+        "Joint Alliance for Modern Books"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What campus slang describes reading intensely overnight before an exam?",
+      "options": [
+        "Cruising",
+        "TDB (Till Day Break)",
+        "Pressing",
+        "Chilling"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In university hostels, what happens instantly when NEPA/PHCN restores power at midnight?",
+      "options": [
+        "Silence",
+        "The entire block erupts with \"UP NEPA!\"",
+        "Everyone goes to sleep",
+        "Fire drills start"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which iconic Nigerian snack is packaged in a yellow-and-blue wrapper and sold in traffic everywhere?",
+      "options": [
+        "Cabin biscuit",
+        "Gala sausage roll",
+        "Digestive",
+        "Shortbread"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Carryover\" mean on a Nigerian university campus?",
+      "options": [
+        "Extra credit",
+        "Failing a course and having to retake it later",
+        "Winning class rep",
+        "Graduating early"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which city is home to Obafemi Awolowo University (OAU)?",
+      "options": [
+        "Ibadan",
+        "Ile-Ife",
+        "Akure",
+        "Abeokuta"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"CGPA\" stand for?",
+      "options": [
+        "Combined Grade Point Average",
+        "Cumulative Grade Point Average",
+        "Current Graduate Point Assessment",
+        "Campus General Pass Average"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which yellow commercial minibus is the unmistakable icon of Lagos transit?",
+      "options": [
+        "Keke",
+        "Danfo",
+        "Okada",
+        "Molue"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"Awoof\" mean in Nigerian campus and everyday slang?",
+      "options": [
+        "Expensive luxury",
+        "Something free / bonus without paying",
+        "Strict deadline",
+        "Small room"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian exam body conducts WASSCE for final-year secondary students?",
+      "options": [
+        "NECO only",
+        "WAEC",
+        "JAMB",
+        "NUC"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What popular student meal combines soaked garri, cold water, sugar, and groundnuts?",
+      "options": [
+        "Eba",
+        "Garri soaking / Garri & groundnut",
+        "Amala",
+        "Tuwo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In Nigerian universities, what is the \"Final Year Project\"?",
+      "options": [
+        "A sports day",
+        "An independent research thesis required to graduate",
+        "Camp registration",
+        "Hostel painting"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian state is nicknamed the \"Coal City State\"?",
+      "options": [
+        "Anambra",
+        "Enugu",
+        "Kogi",
+        "Edo"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"NYSC\" stand for?",
+      "options": [
+        "National Youth Study Council",
+        "National Youth Service Corps",
+        "Nigerian Young Scholars Club",
+        "National Youth Sports Committee"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which Nigerian city hosts the famous Third Mainland Bridge?",
+      "options": [
+        "Port Harcourt",
+        "Abuja",
+        "Lagos",
+        "Calabar"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is \"Sign-out day\" for graduating students?",
+      "options": [
+        "Deleting WhatsApp",
+        "Friends signing messages on white shirts after the very last exam paper",
+        "Entering orientation camp",
+        "Paying hostel dues"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which northern Nigerian university in Zaria is named after the Sardauna of Sokoto?",
+      "options": [
+        "Bayero University",
+        "Ahmadu Bello University",
+        "Usmanu Danfodiyo University",
+        "UNIMAID"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"ASUU\" stand for in Nigerian higher education?",
+      "options": [
+        "Academic Staff Union of Universities",
+        "Association of Senior University Undergrads",
+        "All Students Union United",
+        "Academic Senate of Universities Unit"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What makes \"Convocation Day\" unforgettable?",
+      "options": [
+        "Morning camp drills",
+        "Wearing the academic gown, tossing the cap, and celebrating with family",
+        "Monthly biometric clearance",
+        "Writing GST exams"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

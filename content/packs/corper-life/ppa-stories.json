@@ -1,0 +1,233 @@
+{
+  "slug": "ppa-stories",
+  "category": "corper-life",
+  "title": "PPA Stories",
+  "description": "Rejection letters, accommodating bosses, and everyday PPA adventures.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "What does \"PPA\" stand for in NYSC?",
+      "options": [
+        "Primary Place of Activity",
+        "Place of Primary Assignment",
+        "Personal Posting Address",
+        "Public Placement Agency"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What do corpers call the official paper an organization issues when they cannot take you on?",
+      "options": [
+        "Transfer slip",
+        "Rejection letter",
+        "Clearance card",
+        "Release pass"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Why do some corpers secretly celebrate receiving a polite rejection letter from a distant school?",
+      "options": [
+        "They hate schools",
+        "It lets them repost to a preferred or closer organization",
+        "It doubles allawee",
+        "It skips POP"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the first document a PPA gives you when they decide to keep you?",
+      "options": [
+        "Acceptance letter",
+        "POP certificate",
+        "Discharge slip",
+        "ID card"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which type of workplace is the single most common PPA across Nigeria?",
+      "options": [
+        "Oil rigs",
+        "Schools (primary and secondary)",
+        "Embassies",
+        "Airports"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What small monthly perk do generous PPAs pay on top of federal allawee?",
+      "options": [
+        "PPA stipend / local allowance",
+        "Camp bonus",
+        "Exam fee",
+        "Tuition"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "In many offices, what unofficial title does the newest corper accidentally inherit?",
+      "options": [
+        "CEO",
+        "All-round assistant (\"Corper, help us check this\")",
+        "Board Chair",
+        "External Auditor"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happens when you show up to your PPA on CDS day wearing your khaki/crested vest?",
+      "options": [
+        "You’re dressed for CDS after or before signing in",
+        "You get suspended",
+        "You owe a fine",
+        "You go back to camp"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What must your PPA boss sign at the end of each month so your LGI clears you?",
+      "options": [
+        "Monthly clearance / attendance attestation",
+        "Birth certificate",
+        "Rent agreement",
+        "Bank statement"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If a corper wants to travel outside their state of service for a valid reason, what must they apply for?",
+      "options": [
+        "Pass / travel permission through NYSC portal & LGI",
+        "A new degree",
+        "Camp registration",
+        "Bank loan"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What do students in secondary school PPAs almost always call every male or female corps member?",
+      "options": [
+        "Boss",
+        "Corper (or Uncle/Aunty Corper)",
+        "Prefect",
+        "Dean"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is the biggest blessing of a PPA with steady Wi-Fi and air conditioning?",
+      "options": [
+        "No uniform needed",
+        "Easy remote upskilling, lunch breaks, and peaceful afternoons",
+        "Free flights",
+        "Instant promotion"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What is an \"SAED\" or personal CDS project some corpers execute near their PPA?",
+      "options": [
+        "Donating boreholes, books, medical outreaches, or digital skills workshops",
+        "Organizing a camp bonfire",
+        "Reprinting green cards",
+        "Changing state anthems"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "When a PPA offers free accommodation at a Corpers’ Lodge, what bill do corpers split most often?",
+      "options": [
+        "Flight tickets",
+        "Fuel/generator, power, and water",
+        "Tuition fees",
+        "Passport renewals"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What happens during the final month before POP regarding your PPA?",
+      "options": [
+        "Final clearance and handover notes",
+        "Three more weeks of camp",
+        "Second swearing-in",
+        "New posting letter"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What makes a PPA principal or manager a certified hero in corper lore?",
+      "options": [
+        "Giving Friday afternoons off and never delaying monthly clearance letters",
+        "Requiring 7 AM Saturday drills",
+        "Hiding the attendance register",
+        "Canceling holidays"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "If a corper is posted to a bank, tech firm, or hospital instead of a school, how do friends usually react?",
+      "options": [
+        "With disbelief and \"God when?\"",
+        "With sympathy",
+        "By asking for a rejection letter",
+        "By calling Man O’ War"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What does \"winding up\" in the final weeks of PPA mean?",
+      "options": [
+        "Wrapping up duties and getting final sign-offs before POP",
+        "Starting orientation again",
+        "Moving hostels in camp",
+        "Registering for JAMB"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which item should never go missing from your NYSC file folder at your PPA?",
+      "options": [
+        "Acceptance letter and monthly clearance copies",
+        "Old bus tickets",
+        "Canteen receipts",
+        "Exam scratch cards"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What feeling hits when your final PPA clearance letter is signed and stamped?",
+      "options": [
+        "Pure relief — countdown to POP begins",
+        "Panic about camp bugle",
+        "Need for white sneakers",
+        "Longing for 5 AM drills"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    }
+  ]
+}

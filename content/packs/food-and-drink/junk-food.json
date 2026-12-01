@@ -1,0 +1,123 @@
+{
+  "slug": "junk-food",
+  "category": "food-and-drink",
+  "title": "Junk Food",
+  "description": "Fast food classics, snacks, and guilty-pleasure trivia.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "Which fast-food chain is famous for the Whopper burger?",
+      "options": [
+        "McDonald’s",
+        "Wendy’s",
+        "Burger King",
+        "KFC"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What two colors make up the classic McDonald’s Golden Arches logo backdrop?",
+      "options": [
+        "Blue and white",
+        "Red and yellow",
+        "Green and yellow",
+        "Orange and black"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What potato snack comes stacked in a tall cylindrical tube?",
+      "options": [
+        "Lay’s",
+        "Doritos",
+        "Pringles",
+        "Cheetos"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which spice blend of \"11 herbs and spices\" is famously kept secret by KFC?",
+      "options": [
+        "Peri-peri",
+        "Original Recipe chicken seasoning",
+        "Cajun rub",
+        "Lemon pepper"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What shape are classic Doritos tortilla chips?",
+      "options": [
+        "Circles",
+        "Triangles",
+        "Squares",
+        "Rings"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which chocolate bar is advertised with the slogan \"Have a break, have a...\"?",
+      "options": [
+        "Snickers",
+        "KitKat",
+        "Twix",
+        "Mars"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What cheese-flavored puffed snack has a cartoon cheetah mascot named Chester?",
+      "options": [
+        "Cheese Balls",
+        "Cheetos",
+        "Goldfish",
+        "Wotsits"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which glazed doughnut chain is known for its glowing \"Hot Now\" sign?",
+      "options": [
+        "Dunkin’",
+        "Krispy Kreme",
+        "Tim Hortons",
+        "Greggs"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What classic chocolate-and-peanut bar shares its name with a quick laugh?",
+      "options": [
+        "Bounty",
+        "Snickers",
+        "Twix",
+        "Milky Way"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which fast-food pizza chain uses a red-and-blue domino tile as its logo?",
+      "options": [
+        "Pizza Hut",
+        "Domino’s",
+        "Papa John’s",
+        "Little Caesars"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    }
+  ]
+}

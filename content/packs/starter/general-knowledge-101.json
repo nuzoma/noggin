@@ -1,0 +1,233 @@
+{
+  "slug": "general-knowledge-101",
+  "category": "starter",
+  "title": "General Knowledge 101",
+  "description": "Twenty classic questions spanning science, places, and history.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 6,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "What is the capital city of Australia?",
+      "options": [
+        "Sydney",
+        "Melbourne",
+        "Canberra",
+        "Perth"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which planet is the hottest in our solar system?",
+      "options": [
+        "Mercury",
+        "Venus",
+        "Mars",
+        "Jupiter"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Who painted the Mona Lisa?",
+      "options": [
+        "Michelangelo",
+        "Raphael",
+        "Leonardo da Vinci",
+        "Donatello"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What gas do plants primarily absorb from the air for photosynthesis?",
+      "options": [
+        "Nitrogen",
+        "Oxygen",
+        "Carbon dioxide",
+        "Hydrogen"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which continent has the most countries?",
+      "options": [
+        "Asia",
+        "Europe",
+        "Africa",
+        "South America"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "In what year did humans first walk on the Moon?",
+      "options": [
+        "1965",
+        "1969",
+        "1972",
+        "1975"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the largest internal organ in the human body?",
+      "options": [
+        "Heart",
+        "Kidney",
+        "Liver",
+        "Stomach"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which language has the most native speakers worldwide?",
+      "options": [
+        "English",
+        "Spanish",
+        "Mandarin Chinese",
+        "Hindi"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the chemical formula for table salt?",
+      "options": [
+        "NaCl",
+        "H2O",
+        "CO2",
+        "KCl"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which mountain is the tallest above sea level?",
+      "options": [
+        "K2",
+        "Kilimanjaro",
+        "Mount Everest",
+        "Denali"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many bones are in an adult human body?",
+      "options": [
+        "186",
+        "206",
+        "216",
+        "226"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which river flows through Cairo, Egypt?",
+      "options": [
+        "Amazon",
+        "Tigris",
+        "Nile",
+        "Danube"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What currency is used in Japan?",
+      "options": [
+        "Won",
+        "Yuan",
+        "Yen",
+        "Baht"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who wrote the play Romeo and Juliet?",
+      "options": [
+        "Charles Dickens",
+        "William Shakespeare",
+        "Jane Austen",
+        "Mark Twain"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which metal is liquid at standard room temperature?",
+      "options": [
+        "Lead",
+        "Mercury",
+        "Zinc",
+        "Tin"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "How many sides does a hexagon have?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which instrument is Yo-Yo Ma famous for playing?",
+      "options": [
+        "Violin",
+        "Cello",
+        "Piano",
+        "Flute"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What is the smallest country in the world by land area?",
+      "options": [
+        "Monaco",
+        "San Marino",
+        "Vatican City",
+        "Malta"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which vitamin is primarily produced when human skin is exposed to sunlight?",
+      "options": [
+        "Vitamin A",
+        "Vitamin C",
+        "Vitamin D",
+        "Vitamin K"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does HTTP stand for on the web?",
+      "options": [
+        "HyperText Transfer Protocol",
+        "High Tech Transmission Path",
+        "Hyperlink Text Tool Process",
+        "Host Transfer Tracking Port"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

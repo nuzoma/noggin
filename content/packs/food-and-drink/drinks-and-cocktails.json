@@ -1,0 +1,123 @@
+{
+  "slug": "drinks-and-cocktails",
+  "category": "food-and-drink",
+  "title": "Drinks & Cocktails",
+  "description": "From espresso and matcha to classic mocktails and sodas.",
+  "difficulty": "medium",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "Which bright green powdered tea is whisked with hot water in Japanese tea ceremonies?",
+      "options": [
+        "Oolong",
+        "Matcha",
+        "Chai",
+        "Earl Grey"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "A traditional Virgin Mojito combines lime juice, soda water, sugar, and which fresh herb?",
+      "options": [
+        "Basil",
+        "Mint",
+        "Rosemary",
+        "Thyme"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What makes a \"flat white\" different from an Americano?",
+      "options": [
+        "It adds tonic water",
+        "It uses steamed microfoam milk instead of hot water",
+        "It is always served iced",
+        "It uses decaf"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which citrus-flavored tea gets its distinct aroma from bergamot oil?",
+      "options": [
+        "Chamomile",
+        "Earl Grey",
+        "Peppermint",
+        "Darjeeling"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What tropical fruit forms the base of a classic Piña Colada alongside coconut cream?",
+      "options": [
+        "Mango",
+        "Pineapple",
+        "Papaya",
+        "Guava"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Which soda was originally invented in 1886 by pharmacist John Pemberton in Atlanta?",
+      "options": [
+        "Pepsi",
+        "Coca-Cola",
+        "Sprite",
+        "Dr Pepper"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What do you call espresso poured over a scoop of vanilla gelato or ice cream?",
+      "options": [
+        "Macchiato",
+        "Affogato",
+        "Cortado",
+        "Ristretto"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Bubble tea (boba) originated in the 1980s in which island territory?",
+      "options": [
+        "Japan",
+        "Taiwan",
+        "Singapore",
+        "Philippines"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which fermented milk drink popular across India is often blended with mango?",
+      "options": [
+        "Lassi",
+        "Horchata",
+        "Kefir",
+        "Ayran"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Which mocktail mixes ginger ale or Sprite with a splash of red grenadine and a maraschino cherry?",
+      "options": [
+        "Arnold Palmer",
+        "Shirley Temple",
+        "Roy Rogers",
+        "Virgin Mary"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    }
+  ]
+}

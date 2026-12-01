@@ -57,17 +57,32 @@ async function startServer() {
       res.status(404).json({ ok: false, error: 'Room not found or expired.' });
       return;
     }
-    res.json({ ok: true, code: room.code, status: room.status, playersCount: room.players.size });
+    res.json({
+      ok: true,
+      code: room.code,
+      status: room.status,
+      playersCount: room.players.size,
+      playMode: room.playMode,
+      teamAName: room.teamAName,
+      teamBName: room.teamBName,
+    });
   });
 
   app.post('/api/rooms/:code/join', (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name : '';
     const existingPlayerId =
       typeof req.body?.existingPlayerId === 'string' ? req.body.existingPlayerId : undefined;
+    const team =
+      req.body?.team === 'A' || req.body?.team === 'B' ? req.body.team : undefined;
 
-    const result = roomManager.joinPlayer(req.params.code, name, existingPlayerId);
+    const result = roomManager.joinPlayer(req.params.code, name, existingPlayerId, team);
     if (!result.ok) {
-      res.status(404).json({ ok: false, error: 'error' in result ? result.error : 'Unable to join room.' });
+      const status = 'needsTeam' in result && result.needsTeam ? 400 : 404;
+      res.status(status).json({
+        ok: false,
+        error: 'error' in result ? result.error : 'Unable to join room.',
+        needsTeam: 'needsTeam' in result ? Boolean(result.needsTeam) : false,
+      });
       return;
     }
     res.json({
@@ -75,6 +90,7 @@ async function startServer() {
       code: result.code,
       playerId: result.playerId,
       name: result.name,
+      team: result.team,
     });
   });
 
@@ -175,6 +191,14 @@ async function startServer() {
           case 'host:set_title':
             result = roomManager.setTitle(meta.hostToken, msg.title);
             break;
+          case 'host:set_play_mode':
+            result = roomManager.setPlayMode(
+              meta.hostToken,
+              msg.playMode,
+              msg.teamAName,
+              msg.teamBName,
+            );
+            break;
           case 'host:set_questions':
             result = roomManager.setQuestions(meta.hostToken, msg.questions);
             break;
@@ -205,6 +229,9 @@ async function startServer() {
           case 'host:kick_player':
             result = roomManager.kickPlayer(meta.hostToken, msg.playerId);
             break;
+          case 'host:swap_player_team':
+            result = roomManager.swapPlayerTeam(meta.hostToken, msg.playerId);
+            break;
           case 'host:cancel_room':
             result = roomManager.cancelRoom(meta.hostToken);
             break;
@@ -216,6 +243,13 @@ async function startServer() {
       }
 
       if (meta.role === 'player' && meta.playerId) {
+        if (msg.type === 'player:set_team') {
+          const result = roomManager.setPlayerTeam(meta.code, meta.playerId, msg.team);
+          if (!result.ok && result.error) {
+            ws.send(JSON.stringify({ type: 'error', message: result.error }));
+          }
+          return;
+        }
         if (msg.type === 'player:submit_answer') {
           const result = roomManager.submitAnswer(
             meta.code,
