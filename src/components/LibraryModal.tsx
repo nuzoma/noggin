@@ -137,9 +137,9 @@ export function LibraryModal({
       aria-modal="true"
       aria-label="The library"
     >
-      <div className="bg-surface rounded-2xl border border-border w-full max-w-2xl max-h-[90vh] flex flex-col p-6 gap-5 min-w-0">
+      <div className="bg-surface rounded-2xl border border-border w-full max-w-2xl h-[min(90vh,760px)] max-h-[92vh] flex flex-col p-5 sm:p-6 gap-4 min-w-0">
         {/* Top bar */}
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0 space-y-1">
             <button
               type="button"
@@ -152,7 +152,7 @@ export function LibraryModal({
 
             {view === 'categories' && (
               <>
-                <h2 className="font-display font-semibold text-[28px] leading-tight text-text">
+                <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
                   The library
                 </h2>
                 <p className="text-sm text-muted">
@@ -165,17 +165,16 @@ export function LibraryModal({
             )}
 
             {view === 'packs' && selectedCategory && (
-              <h2 className="font-display font-semibold text-[28px] leading-tight text-text">
+              <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
                 {selectedCategory.name}
               </h2>
             )}
 
             {view === 'preview' && selectedPack && (
               <>
-                <h2 className="font-display font-semibold text-[28px] leading-tight text-text">
+                <h2 className="font-display font-semibold text-[24px] sm:text-[28px] leading-tight text-text truncate">
                   {selectedPack.title}
                 </h2>
-                <p className="text-sm text-muted">{selectedPack.description}</p>
                 <p className="text-sm text-faint tabular-nums">
                   {selectedPack.questionCount} questions · ~{selectedPack.estimated_minutes} min ·{' '}
                   {getDifficultyLabel(selectedPack.difficulty)}
@@ -186,7 +185,7 @@ export function LibraryModal({
 
             {view === 'pick' && selectedPack && (
               <>
-                <h2 className="font-display font-semibold text-[28px] leading-tight text-text">
+                <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
                   Pick questions
                 </h2>
                 <p className="text-sm text-muted tabular-nums">
@@ -289,75 +288,74 @@ export function LibraryModal({
         {/* FLOW 3: PACK PREVIEW */}
         {view === 'preview' && selectedPack && (
           <>
-            {/* Timer for preset bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-surface-2 border border-border px-4 py-3">
-              <div className="min-w-0">
-                <p className="field-label">Timer for pack</p>
-                <p className="text-xs text-muted mt-0.5">
-                  {presetTimeSec === 'default'
-                    ? 'Uses each question’s built-in pace'
-                    : `Sets added questions to ${presetTimeSec}s`}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-surface border border-border self-start sm:self-center shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setPresetTimeSec('default')}
-                  className={`px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    presetTimeSec === 'default'
-                      ? 'bg-accent text-on-accent'
-                      : 'text-muted hover:text-text'
-                  }`}
-                >
-                  Pack pace
-                </button>
-                {[5, 10, 15, 20, 30].map((sec) => (
+            <div className="overflow-y-auto flex-1 min-h-0 space-y-4 pr-1">
+              {selectedPack.description && (
+                <p className="text-sm text-muted leading-relaxed">{selectedPack.description}</p>
+              )}
+
+              {/* Compact Timer for pack bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-2 border border-border px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <p className="field-label">Timer</p>
+                  <p className="text-xs text-muted">
+                    {presetTimeSec === 'default'
+                      ? 'Built-in pace'
+                      : `All set to ${presetTimeSec}s`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-surface border border-border shrink-0">
                   <button
-                    key={sec}
                     type="button"
-                    onClick={() => setPresetTimeSec(sec)}
-                    className={`px-2 py-1 rounded-[8px] text-xs font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
-                      presetTimeSec === sec
+                    onClick={() => setPresetTimeSec('default')}
+                    className={`px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      presetTimeSec === 'default'
                         ? 'bg-accent text-on-accent'
                         : 'text-muted hover:text-text'
                     }`}
                   >
-                    {sec}s
+                    Pack pace
                   </button>
-                ))}
+                  {[5, 10, 15, 20, 30].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => setPresetTimeSec(sec)}
+                      className={`px-2 py-1 rounded-[8px] text-xs font-mono font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                        presetTimeSec === sec
+                          ? 'bg-accent text-on-accent'
+                          : 'text-muted hover:text-text'
+                      }`}
+                    >
+                      {sec}s
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="field-label">PREVIEW</span>
+                  {isAtMax && (
+                    <span className="text-xs text-danger tabular-nums">
+                      Draft full ({currentQuestionCount} / {maxQuestions})
+                    </span>
+                  )}
+                </div>
+
+                <div className="divide-y divide-border border-t border-b border-border">
+                  {selectedPack.questions.map((q, idx) => (
+                    <div key={idx} className="py-3 flex items-baseline gap-3 text-sm">
+                      <span className="font-mono text-xs text-faint tabular-nums w-6 shrink-0">
+                        {idx + 1}
+                      </span>
+                      <p className="text-text leading-snug">{q.prompt}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <span className="field-label">PREVIEW</span>
-              {isAtMax && (
-                <span className="text-xs text-danger tabular-nums">
-                  Draft full ({currentQuestionCount} / {maxQuestions})
-                </span>
-              )}
-            </div>
-
-            <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-border border-t border-b border-border">
-              {selectedPack.questions.map((q, idx) => (
-                <div key={idx} className="py-3.5 flex items-baseline gap-3 text-sm">
-                  <span className="font-mono text-xs text-faint tabular-nums w-6 shrink-0">
-                    {idx + 1}
-                  </span>
-                  <p className="text-text leading-snug">{q.prompt}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col gap-2.5 pt-1">
-              <button
-                type="button"
-                disabled={selectedPack.status === 'coming_soon' || isAtMax}
-                onClick={() => requestMerge(selectedPack.questions, selectedPack.title)}
-                className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Add all {selectedPack.questionCount}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <div className="shrink-0 flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t border-border">
               <button
                 type="button"
                 disabled={selectedPack.status === 'coming_soon' || isAtMax}
@@ -365,9 +363,18 @@ export function LibraryModal({
                   setSelectedIndices(new Set());
                   setView('pick');
                 }}
-                className="btn-secondary w-full h-[52px] text-base cursor-pointer"
+                className="btn-secondary sm:flex-1 h-[52px] text-base cursor-pointer"
               >
                 Pick questions
+              </button>
+              <button
+                type="button"
+                disabled={selectedPack.status === 'coming_soon' || isAtMax}
+                onClick={() => requestMerge(selectedPack.questions, selectedPack.title)}
+                className="btn-primary sm:flex-1 h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Add all {selectedPack.questionCount}</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </>
@@ -384,7 +391,7 @@ export function LibraryModal({
                     key={idx}
                     type="button"
                     onClick={() => togglePickIndex(idx)}
-                    className="w-full min-h-[72px] py-3.5 px-1 flex items-center gap-3.5 text-left cursor-pointer hover:bg-surface-2/40 transition-colors"
+                    className="w-full min-h-[64px] py-3 px-1 flex items-center gap-3.5 text-left cursor-pointer hover:bg-surface-2/40 transition-colors"
                   >
                     <span
                       className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
@@ -407,7 +414,7 @@ export function LibraryModal({
               })}
             </div>
 
-            <div className="pt-1">
+            <div className="shrink-0 pt-2 border-t border-border">
               <button
                 type="button"
                 disabled={selectedIndices.size === 0 || isAtMax}
