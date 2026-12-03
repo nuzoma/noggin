@@ -73,6 +73,14 @@ interface ThemeColors {
   accent: string;
   accentSoft: string;
   onAccent: string;
+  optA: string;
+  optASoft: string;
+  optB: string;
+  optBSoft: string;
+  optC: string;
+  optCSoft: string;
+  optD: string;
+  optDSoft: string;
 }
 
 function hashString(str: string): number {
@@ -88,16 +96,24 @@ function readThemeColors(el: HTMLElement): ThemeColors {
   const styles = getComputedStyle(el);
   const get = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return {
-    bg: get('--bg', 'rgb(251 249 246)'),
-    surface: get('--surface', 'rgb(255 255 255)'),
-    surface2: get('--surface-2', 'rgb(244 241 236)'),
-    border: get('--border', 'rgb(234 229 222)'),
-    text: get('--text', 'rgb(26 23 19)'),
-    textMuted: get('--text-muted', 'rgb(107 98 89)'),
-    textFaint: get('--text-faint', 'rgb(163 154 144)'),
-    accent: get('--accent', 'rgb(26 23 19)'),
-    accentSoft: get('--accent-soft', 'rgb(244 241 236)'),
-    onAccent: get('--btn-primary-text', 'rgb(251 249 246)'),
+    bg: get('--bg', '#F6F7FA'),
+    surface: get('--surface', '#FFFFFF'),
+    surface2: get('--surface-2', '#EDF0F6'),
+    border: get('--border', '#E4E8F0'),
+    text: get('--text', '#121826'),
+    textMuted: get('--text-muted', '#525E72'),
+    textFaint: get('--text-faint', '#8B95A5'),
+    accent: get('--accent', '#3653E6'),
+    accentSoft: get('--accent-soft', '#EEF2FF'),
+    onAccent: get('--btn-primary-text', '#FFFFFF'),
+    optA: get('--opt-a', '#3653E6'),
+    optASoft: get('--opt-a-soft', '#EEF2FF'),
+    optB: get('--opt-b', '#0D9488'),
+    optBSoft: get('--opt-b-soft', '#ECFDFB'),
+    optC: get('--opt-c', '#D97706'),
+    optCSoft: get('--opt-c-soft', '#FEF7E6'),
+    optD: get('--opt-d', '#7C3AED'),
+    optDSoft: get('--opt-d-soft', '#F4F0FF'),
   };
 }
 
@@ -153,11 +169,10 @@ function drawCharacterToken(
   timeSec: number,
 ) {
   const paletteSlots = [
-    { fill: colors.surface2, stroke: colors.text, sweater: colors.text },
-    { fill: colors.bg, stroke: colors.textMuted, sweater: colors.textMuted },
-    { fill: colors.surface2, stroke: colors.textMuted, sweater: colors.text },
-    { fill: colors.bg, stroke: colors.text, sweater: colors.textMuted },
-    { fill: colors.surface2, stroke: colors.textFaint, sweater: colors.textMuted },
+    { fill: colors.optASoft, stroke: colors.optA, sweater: colors.optA },
+    { fill: colors.optBSoft, stroke: colors.optB, sweater: colors.optB },
+    { fill: colors.optCSoft, stroke: colors.optC, sweater: colors.optC },
+    { fill: colors.optDSoft, stroke: colors.optD, sweater: colors.optD },
   ];
   const slot = isMe ? paletteSlots[0] : paletteSlots[node.seed % paletteSlots.length];
   const topper = (node.seed >> 3) % 6;
@@ -1065,19 +1080,19 @@ export function LobbyCanvas({
 
         {players.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <div className="bg-surface rounded-2xl border border-border px-6 py-5 max-w-sm space-y-1.5">
-              <h2 className="font-display font-extrabold text-xl sm:text-2xl text-text">
+            <div className="max-w-sm space-y-1.5">
+              <p className="font-display font-semibold text-lg text-text">
                 Waiting for players
-              </h2>
+              </p>
               <p className="text-sm text-muted">
-                {subtitle ?? 'Avatars pop in and settle here as everyone hops in.'}
+                {subtitle ?? 'Avatars pop in as everyone joins.'}
               </p>
             </div>
           </div>
         )}
 
-        {/* Pan & Zoom Controls */}
-        {showZoomHud && (
+        {/* Pan & Zoom Controls (only when crowded) */}
+        {players.length > 12 && (
           <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-xl bg-surface border border-border p-1">
             <button
               type="button"
@@ -1104,18 +1119,6 @@ export function LobbyCanvas({
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
-          </div>
-        )}
-
-        {players.length > 0 && !selectedPlayer && (
-          <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] font-medium text-faint">
-            <span className="truncate">
-              {players.length > 12
-                ? 'Drag to pan · Scroll or pinch to zoom · Tap any avatar'
-                : canKick
-                  ? 'Tap any avatar to bounce — or select to remove'
-                  : 'Tap any avatar to give them a bounce'}
-            </span>
           </div>
         )}
 

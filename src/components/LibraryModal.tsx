@@ -440,7 +440,7 @@ export function LibraryModal({
           <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
             <p className="field-label">{comingSoonCategory.name}</p>
             <h3 className="font-display font-semibold text-xl text-text">
-              🛠 Still in the works.
+              Still in the works.
             </h3>
             <p className="text-sm text-muted leading-relaxed">
               We&apos;re putting the finishing touches on this one. Check back soon — or browse
@@ -468,7 +468,7 @@ export function LibraryModal({
           <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
             <p className="field-label">{comingSoonPack.title}</p>
             <h3 className="font-display font-semibold text-xl text-text">
-              🛠 Almost ready.
+              Almost ready.
             </h3>
             <p className="text-sm text-muted leading-relaxed">
               This pack is still being written. Check back soon.

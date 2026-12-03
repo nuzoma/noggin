@@ -1,33 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas — one warm neutral, nothing else */
-  --bg:         #FBF9F6;
+  /* Canvas — crisp cool alabaster */
+  --bg:         #F6F7FA;
   --surface:    #FFFFFF;
-  --surface-2:  #F4F1EC;
+  --surface-2:  #EDF0F6;
 
-  /* Text — three steps, that's all */
-  --text:       #1A1713;
-  --text-muted: #6B6259;
-  --text-faint: #A39A90;
-  --cast-text:  #1A1713;
+  /* Text — clear slate ink hierarchy */
+  --text:       #121826;
+  --text-muted: #525E72;
+  --text-faint: #8B95A5;
+  --cast-text:  #121826;
 
-  /* Border — one hairline */
-  --border:     #EAE5DE;
+  /* Border — whisper hairline */
+  --border:     #E4E8F0;
 
-  /* Accent — ONE color for the whole app */
-  --accent:           #1A1713;
-  --accent-hover:     #2E2923;
-  --accent-soft:      #F4F1EC;
-  --btn-primary-text: #FBF9F6;
+  /* Accent — matured Electric Cobalt */
+  --accent:           #3653E6;
+  --accent-hover:     #2A44CC;
+  --accent-soft:      #EEF2FF;
+  --btn-primary-text: #FFFFFF;
 
-  /* Semantic — used only on reveal & timer thresholds */
-  --success:      #1F9D6B;
-  --success-soft: #FFFFFF;
-  --danger:       #C94040;
-  --danger-soft:  #FFFFFF;
-  --warning:      #B58600;
-  --warning-soft: #FBF9F6;
+  /* Mature option index hues (A Cobalt, B Teal, C Amber, D Violet) */
+  --opt-a:      #3653E6;
+  --opt-a-soft: #EEF2FF;
+  --opt-b:      #0D9488;
+  --opt-b-soft: #ECFDFB;
+  --opt-c:      #D97706;
+  --opt-c-soft: #FEF7E6;
+  --opt-d:      #7C3AED;
+  --opt-d-soft: #F4F0FF;
+
+  /* Semantic */
+  --success:      #0E9F6E;
+  --success-soft: #ECFDF5;
+  --danger:       #DC3E45;
+  --danger-soft:  #FEF2F2;
+  --warning:      #D97706;
+  --warning-soft: #FEF7E6;
 
   /* Typography scale */
   --text-display: 44px;
@@ -35,7 +45,7 @@
   --text-h2:      20px;
   --text-body:    16px;
   --text-meta:    14px;
-  --text-label:   13px;
+  --text-label:   12px;
 
   /* Spacing scale (4px base) */
   --space-1:  4px;
@@ -51,28 +61,37 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #12100D;
-    --surface:    #1C1915;
-    --surface-2:  #262219;
+    --bg:         #0E1118;
+    --surface:    #161B26;
+    --surface-2:  #1F2737;
 
-    --text:       #F5F1EA;
-    --text-muted: #A8A096;
-    --text-faint: #6E665D;
-    --cast-text:  #F5F1EA;
+    --text:       #F1F4F9;
+    --text-muted: #9AA5B8;
+    --text-faint: #636F84;
+    --cast-text:  #F1F4F9;
 
-    --border:     #2E2A23;
+    --border:     #252E3F;
 
-    --accent:           #F5F1EA;
-    --accent-hover:     #E5DFD5;
-    --accent-soft:      #262219;
-    --btn-primary-text: #12100D;
+    --accent:           #5B78FF;
+    --accent-hover:     #4A67EB;
+    --accent-soft:      #1C2542;
+    --btn-primary-text: #FFFFFF;
 
-    --success:      #34C48A;
-    --success-soft: #1C1915;
-    --danger:       #FF6B6B;
-    --danger-soft:  #1C1915;
-    --warning:      #E8B33A;
-    --warning-soft: #12100D;
+    --opt-a:      #6D87FF;
+    --opt-a-soft: #1C2542;
+    --opt-b:      #2DD4BF;
+    --opt-b-soft: #112A2A;
+    --opt-c:      #FBBF24;
+    --opt-c-soft: #2D2211;
+    --opt-d:      #A78BFA;
+    --opt-d-soft: #241C3D;
+
+    --success:      #34D399;
+    --success-soft: #102B22;
+    --danger:       #F87171;
+    --danger-soft:  #2D161A;
+    --warning:      #FBBF24;
+    --warning-soft: #2D2211;
   }
 }
 
@@ -122,17 +141,17 @@
   }
 }
 
-/* Flat surfaces; optional 3% top wash on podium only */
+/* Subtle celebratory cobalt wash on final podium only */
 .bg-podium {
   background:
-    radial-gradient(800px 400px at 50% -10%, rgba(0, 0, 0, 0.03) 0%, transparent 70%),
+    radial-gradient(900px 420px at 50% -12%, rgba(54, 83, 230, 0.08) 0%, transparent 72%),
     var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
   .bg-podium {
     background:
-      radial-gradient(800px 400px at 50% -10%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
+      radial-gradient(900px 420px at 50% -12%, rgba(91, 120, 255, 0.14) 0%, transparent 72%),
       var(--bg);
   }
 }
@@ -143,7 +162,7 @@
   --text: var(--cast-text);
 }
 
-/* Typography utilities */
+/* Typography helpers */
 .field-label {
   font-size: var(--text-label);
   font-weight: 500;
@@ -152,7 +171,7 @@
   color: var(--text-faint);
 }
 
-/* Surfaces — flat, hairline, no shadows */
+/* Surfaces — airy, whisper hairline, zero shadows */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -161,7 +180,7 @@
 }
 
 .card--interactive {
-  transition: border-color 140ms ease;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .card--interactive:hover {
   border-color: var(--text-faint);
@@ -174,14 +193,14 @@
   border-bottom: none;
 }
 
-/* Buttons — zero shadows, single near-black primary */
+/* Buttons — zero shadows, crisp Cobalt primary */
 .btn-primary {
   background: var(--accent);
   color: var(--btn-primary-text);
   border-radius: 14px;
   font-weight: 500;
   border: none;
-  transition: background 140ms ease, opacity 140ms ease;
+  transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -193,12 +212,12 @@
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 14px;
   font-weight: 500;
-  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease, background 150ms ease;
 }
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--text-faint);
@@ -211,19 +230,37 @@
 .btn-ghost {
   background: transparent;
   color: var(--text-muted);
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 500;
-  transition: color 140ms ease;
+  transition: color 150ms ease;
 }
 .btn-ghost:hover:not(:disabled) {
   color: var(--text);
 }
 
-/* Player answer buttons — border-only semantic shifts, zero shadows */
+/* Option index badges — matured color coding for A/B/C/D */
+.opt-badge-0 {
+  background: var(--opt-a-soft);
+  color: var(--opt-a);
+}
+.opt-badge-1 {
+  background: var(--opt-b-soft);
+  color: var(--opt-b);
+}
+.opt-badge-2 {
+  background: var(--opt-c-soft);
+  color: var(--opt-c);
+}
+.opt-badge-3 {
+  background: var(--opt-d-soft);
+  color: var(--opt-d);
+}
+
+/* Player answer buttons */
 .answer-btn {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: var(--space-4) var(--space-5);
   font-size: var(--text-body);
   font-weight: 500;
@@ -231,50 +268,50 @@
   text-align: left;
   max-width: 100%;
   overflow-wrap: anywhere;
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), background 150ms ease, color 150ms ease, transform 120ms ease;
 }
 .answer-btn:hover:not(:disabled) {
-  border-color: var(--text-faint);
+  border-color: var(--accent);
 }
 .answer-btn--locked {
-  border-color: var(--text);
-  background: var(--surface-2);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text);
   font-weight: 600;
 }
 .answer-btn--correct {
   border-color: var(--success);
   color: var(--success);
-  background: var(--surface);
+  background: var(--success-soft);
 }
 .answer-btn--wrong {
   border-color: var(--danger);
   color: var(--danger);
-  background: var(--surface);
-  opacity: 0.6;
+  background: var(--danger-soft);
+  opacity: 0.7;
 }
 
-/* Room code — solid hairline, large tabular display type */
+/* Room code — clean, crisp, solid */
 .room-code {
   font-family: var(--font-mono);
   font-size: var(--text-display);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   text-align: center;
   max-width: 100%;
 }
 
-/* Timer — neutral text until threshold */
+/* Timer */
 .timer {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--text);
-  transition: color 250ms ease;
+  transition: color 200ms ease;
 }
 .timer--low {
   color: var(--warning);
@@ -283,7 +320,7 @@
   color: var(--danger);
 }
 
-/* Leaderboard rows — flat hairline list */
+/* Leaderboard rows — whisper hairline list */
 .lb-row {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -292,7 +329,7 @@
   border-bottom: none;
 }
 .lb-row--1st {
-  background: var(--surface-2);
+  background: var(--accent-soft);
   border-bottom: 1px solid var(--border);
 }
 .lb-row--2nd {
@@ -300,22 +337,23 @@
   border-bottom: 1px solid var(--border);
 }
 .lb-row--me {
-  outline: 1.5px solid var(--text);
+  outline: 1.5px solid var(--accent);
   outline-offset: -1.5px;
 }
 
-/* Podium blocks — flat neutral steps, muted type */
+/* Podium blocks — refined cobalt gold/silver/bronze tones */
 .medal--gold {
-  color: var(--text);
-  background: var(--surface-2);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .medal--silver {
-  color: var(--text-muted);
-  background: var(--surface);
+  color: var(--opt-b);
+  background: var(--opt-b-soft);
 }
 .medal--bronze {
-  color: var(--text-muted);
-  background: var(--surface);
+  color: var(--opt-c);
+  background: var(--opt-c-soft);
 }
 
 .tabular-nums {

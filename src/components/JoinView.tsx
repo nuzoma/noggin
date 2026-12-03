@@ -117,20 +117,20 @@ export function JoinView({
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
-      <header className="max-w-lg w-full mx-auto px-6 py-5">
+      <header className="max-w-md w-full mx-auto px-6 py-6">
         <button
           type="button"
           onClick={onBack}
-          className="btn-ghost inline-flex items-center gap-1.5 text-sm px-2 py-1.5 cursor-pointer"
+          className="btn-ghost inline-flex items-center gap-1.5 text-sm -ml-2 px-2 py-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
         </button>
       </header>
 
-      <main className="flex-1 max-w-md w-full mx-auto px-6 pb-12 pt-4 flex flex-col">
-        <div className="card p-5 sm:p-6 space-y-6">
-          <div className="space-y-1.5">
+      <main className="flex-1 max-w-md w-full mx-auto px-6 pb-12 pt-2 flex flex-col">
+        <div className="space-y-6">
+          <div className="space-y-1">
             <h1 className="font-display font-semibold text-[28px] tracking-tight text-text leading-tight">
               Got a room code?
             </h1>
@@ -139,7 +139,7 @@ export function JoinView({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="card p-5 sm:p-6 space-y-4">
             <div>
               <label htmlFor="join-code" className="field-label block mb-2">
                 Room code
@@ -156,7 +156,7 @@ export function JoinView({
                   setErrorMsg(null);
                 }}
                 placeholder="ABC12"
-                className="w-full h-12 rounded-[14px] border border-border focus:border-text focus:outline-none bg-surface px-4 font-mono font-bold text-lg tracking-[0.1em] uppercase text-text placeholder:text-faint tabular-nums"
+                className="w-full h-12 rounded-[14px] border border-border focus:border-accent focus:outline-none bg-bg px-4 font-mono font-bold text-lg tracking-[0.1em] uppercase text-text placeholder:text-faint tabular-nums"
               />
             </div>
 
@@ -171,7 +171,7 @@ export function JoinView({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Sam"
-                className="w-full h-12 rounded-[14px] border border-border focus:border-text focus:outline-none bg-surface px-4 text-base text-text placeholder:text-faint"
+                className="w-full h-12 rounded-[14px] border border-border focus:border-accent focus:outline-none bg-bg px-4 text-base text-text placeholder:text-faint"
               />
             </div>
 
@@ -188,7 +188,7 @@ export function JoinView({
                     className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
                       selectedTeam === 'A'
                         ? 'bg-accent border-accent text-on-accent'
-                        : 'bg-surface border-border text-text hover:border-text-faint'
+                        : 'bg-bg border-border text-text hover:border-text-faint'
                     }`}
                   >
                     {roomInfo.teamAName || 'Team 1'}
@@ -202,7 +202,7 @@ export function JoinView({
                     className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
                       selectedTeam === 'B'
                         ? 'bg-accent border-accent text-on-accent'
-                        : 'bg-surface border-border text-text hover:border-text-faint'
+                        : 'bg-bg border-border text-text hover:border-text-faint'
                     }`}
                   >
                     {roomInfo.teamBName || 'Team 2'}
@@ -223,7 +223,7 @@ export function JoinView({
             <button
               type="submit"
               disabled={joining || teamMissing}
-              className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer mt-8"
+              className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer mt-2"
             >
               {joining ? 'Setting things up…' : 'Let me in'}
               <ArrowRight className="w-4 h-4" />

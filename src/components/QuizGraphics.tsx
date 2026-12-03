@@ -1,6 +1,6 @@
 import type { LeaderboardEntry } from '../shared/types';
 
-export function MascotIllustration({ className = 'w-28 h-28' }: { className?: string }) {
+export function MascotIllustration({ className = 'w-24 h-24' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 180 160"
@@ -11,7 +11,7 @@ export function MascotIllustration({ className = 'w-28 h-28' }: { className?: st
     >
       <path
         d="M84 36C80 28 89 22 93 29C96 34 102 25 106 31C109 36 105 42 100 43"
-        stroke="var(--text)"
+        stroke="var(--accent)"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -39,9 +39,9 @@ export function MascotIllustration({ className = 'w-28 h-28' }: { className?: st
       />
       <path
         d="M34 56H146C146 89.1371 120.928 116 90 116C59.0721 116 34 89.1371 34 56Z"
-        fill="var(--surface-2)"
+        fill="var(--accent-soft)"
         stroke="var(--text)"
-        strokeWidth="2.6"
+        strokeWidth="2.4"
         strokeLinejoin="round"
       />
       <path
@@ -73,23 +73,21 @@ export function SegmentedProgress({
   total: number;
   currentIndex: number;
 }) {
-  const safeTotal = Math.max(1, Math.min(total, 20));
+  const safeTotal = Math.max(1, total);
+  const pct = Math.min(100, Math.round(((currentIndex + 1) / safeTotal) * 100));
   return (
     <div
-      className="flex items-center justify-center gap-1.5 w-full max-w-md mx-auto"
-      aria-label={`Question ${currentIndex + 1} of ${total}`}
+      className="w-full h-1 rounded-full bg-surface-2 overflow-hidden"
+      role="progressbar"
+      aria-valuemin={1}
+      aria-valuemax={safeTotal}
+      aria-valuenow={Math.min(safeTotal, currentIndex + 1)}
+      aria-label={`Question ${currentIndex + 1} of ${safeTotal}`}
     >
-      {Array.from({ length: safeTotal }).map((_, i) => {
-        const filled = i <= currentIndex;
-        return (
-          <span
-            key={i}
-            className={`h-1.5 flex-1 rounded-full transition-colors duration-200 ${
-              filled ? 'bg-text' : 'bg-surface-2 border border-border'
-            }`}
-          />
-        );
-      })}
+      <div
+        className="h-full bg-accent rounded-full transition-all duration-300"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
@@ -106,15 +104,15 @@ export function CountdownTimer({
   const stateClass =
     remainingSec < 5 ? 'timer--critical' : remainingSec < 10 ? 'timer--low' : '';
   return (
-    <div
-      className={`timer font-mono tabular-nums inline-flex items-center justify-center rounded-2xl border border-border bg-surface shrink-0 ${stateClass} ${
+    <span
+      className={`timer font-mono tabular-nums inline-flex items-baseline justify-end shrink-0 ${stateClass} ${
         size === 'lg'
-          ? 'text-3xl sm:text-[44px] leading-none px-5 sm:px-6 py-3'
-          : 'text-2xl sm:text-3xl leading-none px-4 py-2'
+          ? 'text-3xl sm:text-[44px] leading-none'
+          : 'text-xl sm:text-2xl leading-none'
       }`}
     >
       {label}
-    </div>
+    </span>
   );
 }
 
@@ -130,13 +128,13 @@ export function PodiumDisplay({
   const third = entries[2];
 
   const slots = [
-    { entry: second, rankLabel: '2', medalClass: 'medal--silver', height: large ? 'h-40' : 'h-28' },
-    { entry: first, rankLabel: '1', medalClass: 'medal--gold', height: large ? 'h-52' : 'h-36' },
-    { entry: third, rankLabel: '3', medalClass: 'medal--bronze', height: large ? 'h-32' : 'h-24' },
+    { entry: second, rankLabel: '2', medalClass: 'medal--silver border-border', height: large ? 'h-36' : 'h-24' },
+    { entry: first, rankLabel: '1', medalClass: 'medal--gold', height: large ? 'h-48' : 'h-32' },
+    { entry: third, rankLabel: '3', medalClass: 'medal--bronze border-border', height: large ? 'h-28' : 'h-20' },
   ];
 
   return (
-    <div className="grid grid-cols-3 items-end gap-3 sm:gap-5 max-w-3xl w-full mx-auto pt-4">
+    <div className="grid grid-cols-3 items-end gap-3 sm:gap-5 max-w-2xl w-full mx-auto pt-2">
       {slots.map(({ entry, rankLabel, medalClass, height }) => (
         <div key={rankLabel} className="flex flex-col items-center text-center min-w-0 w-full">
           {entry ? (
@@ -144,25 +142,25 @@ export function PodiumDisplay({
               <div className="mb-2.5 px-1 w-full min-w-0">
                 <p
                   className={`font-display font-semibold text-text truncate ${
-                    large ? 'text-xl sm:text-2xl' : 'text-sm sm:text-base'
+                    large ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'
                   }`}
                 >
                   {entry.name}
                 </p>
                 <p
                   className={`font-mono font-medium tabular-nums text-muted ${
-                    large ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'
+                    large ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
                   }`}
                 >
-                  {entry.score} pts
+                  {entry.score}
                 </p>
               </div>
               <div
-                className={`w-full ${height} ${medalClass} rounded-t-2xl border border-border flex flex-col items-center justify-center p-3`}
+                className={`w-full ${height} ${medalClass} rounded-t-2xl border flex flex-col items-center justify-center p-3`}
               >
                 <span
                   className={`font-mono font-bold tabular-nums ${
-                    large ? 'text-3xl sm:text-[44px] leading-none' : 'text-xl sm:text-2xl'
+                    large ? 'text-2xl sm:text-4xl leading-none' : 'text-lg sm:text-2xl'
                   }`}
                 >
                   {rankLabel}

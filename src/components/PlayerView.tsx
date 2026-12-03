@@ -158,7 +158,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
       <div className="min-h-screen bg-bg text-text flex items-center justify-center p-5">
         <div className="bg-surface rounded-3xl border border-border max-w-sm w-full p-7 text-center space-y-4">
           <MascotIllustration className="w-24 h-24 mx-auto" />
-          <h1 className="font-display font-extrabold text-xl text-text">
+          <h1 className="font-display font-semibold text-xl text-text">
             This room&apos;s closed.
           </h1>
           <p className="text-sm text-muted">{terminatedMsg}</p>
@@ -178,88 +178,87 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
   if (!session) {
     return (
       <div className="min-h-screen bg-bg text-text flex flex-col">
-        <header className="border-b border-border bg-surface pt-8 pb-6 px-6 text-center">
-          <p className="field-label font-mono">Room {normalizedCode}</p>
-          <h1 className="font-display font-semibold text-[28px] text-text mt-1">
-            Join the round
-          </h1>
-        </header>
-
-        <div className="flex-1 max-w-md w-full mx-auto px-6 py-8 flex flex-col justify-between">
-          <form onSubmit={handleQuickJoin} className="space-y-4 bg-surface rounded-2xl border border-border p-6">
-            <div>
-              <label htmlFor="quick-name" className="field-label block mb-2">
-                Your name
-              </label>
-              <input
-                id="quick-name"
-                type="text"
-                maxLength={16}
-                autoFocus
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Sam"
-                className="w-full h-12 rounded-[14px] border border-border bg-bg px-4 text-base font-medium text-text placeholder:text-faint focus:outline-none focus:border-text"
-              />
-              <p className="text-xs text-muted mt-2">
-                How you&apos;ll show up on the leaderboard.
-              </p>
+        <div className="flex-1 max-w-md w-full mx-auto px-6 pt-12 pb-8 flex flex-col justify-between">
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <p className="field-label font-mono">Room {normalizedCode}</p>
+              <h1 className="font-display font-semibold text-[28px] text-text leading-tight">
+                Join the round
+              </h1>
             </div>
 
-            {isQuickTeamMode && quickRoomInfo && (
-              <div className="space-y-2 pt-1">
-                <span className="field-label block">Which team?</span>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuickTeam('A');
-                      setJoinError(null);
-                    }}
-                    className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
-                      quickTeam === 'A'
-                        ? 'bg-accent border-accent text-on-accent'
-                        : 'bg-surface border-border text-text hover:border-text-faint'
-                    }`}
-                  >
-                    {quickRoomInfo.teamAName || 'Team 1'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuickTeam('B');
-                      setJoinError(null);
-                    }}
-                    className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
-                      quickTeam === 'B'
-                        ? 'bg-accent border-accent text-on-accent'
-                        : 'bg-surface border-border text-text hover:border-text-faint'
-                    }`}
-                  >
-                    {quickRoomInfo.teamBName || 'Team 2'}
-                  </button>
-                </div>
-                {quickTeamMissing && (
-                  <p className="text-xs text-faint">pick a team first</p>
-                )}
+            <form onSubmit={handleQuickJoin} className="card space-y-4 p-5 sm:p-6">
+              <div>
+                <label htmlFor="quick-name" className="field-label block mb-2">
+                  Your name
+                </label>
+                <input
+                  id="quick-name"
+                  type="text"
+                  maxLength={16}
+                  autoFocus
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Sam"
+                  className="w-full h-12 rounded-[14px] border border-border bg-bg px-4 text-base font-medium text-text placeholder:text-faint focus:outline-none focus:border-accent"
+                />
               </div>
-            )}
 
-            {joinError && (
-              <p className="text-sm font-medium text-danger" role="alert">
-                {joinError}
-              </p>
-            )}
+              {isQuickTeamMode && quickRoomInfo && (
+                <div className="space-y-2 pt-1">
+                  <span className="field-label block">Which team?</span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickTeam('A');
+                        setJoinError(null);
+                      }}
+                      className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                        quickTeam === 'A'
+                          ? 'bg-accent border-accent text-on-accent'
+                          : 'bg-bg border-border text-text hover:border-text-faint'
+                      }`}
+                    >
+                      {quickRoomInfo.teamAName || 'Team 1'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickTeam('B');
+                        setJoinError(null);
+                      }}
+                      className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                        quickTeam === 'B'
+                          ? 'bg-accent border-accent text-on-accent'
+                          : 'bg-bg border-border text-text hover:border-text-faint'
+                      }`}
+                    >
+                      {quickRoomInfo.teamBName || 'Team 2'}
+                    </button>
+                  </div>
+                  {quickTeamMissing && (
+                    <p className="text-xs text-faint">pick a team first</p>
+                  )}
+                </div>
+              )}
 
-            <button
-              type="submit"
-              disabled={joining || quickTeamMissing}
-              className="btn-primary w-full h-[52px] mt-8 text-base flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {joining ? 'Setting things up…' : 'Let me in'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
+              {joinError && (
+                <p className="text-sm font-medium text-danger" role="alert">
+                  {joinError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={joining || quickTeamMissing}
+                className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {joining ? 'Setting things up…' : 'Let me in'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
 
           <button
             type="button"
@@ -278,7 +277,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
       <div className="min-h-screen bg-bg text-text flex items-center justify-center p-6">
         <div className="text-center space-y-3">
           <MascotIllustration className="w-24 h-24 mx-auto" />
-          <p className="font-display font-bold text-lg text-text">Setting things up…</p>
+          <p className="font-display font-semibold text-lg text-text">Setting things up…</p>
         </div>
       </div>
     );
@@ -310,10 +309,16 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
 
   const currentWinningIndices = (() => {
     if (!view.currentQuestion) return [];
-    if (Array.isArray(view.currentQuestion.winningIndices) && view.currentQuestion.winningIndices.length > 0) {
+    if (
+      Array.isArray(view.currentQuestion.winningIndices) &&
+      view.currentQuestion.winningIndices.length > 0
+    ) {
       return view.currentQuestion.winningIndices;
     }
-    if (view.currentQuestion.scoring !== 'majority' && view.currentQuestion.correctIndex !== undefined) {
+    if (
+      view.currentQuestion.scoring !== 'majority' &&
+      view.currentQuestion.correctIndex !== undefined
+    ) {
       return [view.currentQuestion.correctIndex];
     }
     return [];
@@ -358,37 +363,34 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
     <div className={`min-h-screen text-text flex flex-col ${getPlayerStateClasses(view.status)}`}>
       {/* SETUP / LOBBY */}
       {(view.status === 'setup' || view.status === 'lobby') && (
-        <>
-          <header className="border-b border-border bg-surface pt-5 pb-5 px-6">
-            <div className="max-w-lg mx-auto min-w-0">
-              <div className="flex items-center justify-between text-xs text-muted">
-                <span className="field-label font-mono">Room {view.code}</span>
-                <button
-                  type="button"
-                  onClick={leaveRoom}
-                  className="btn-ghost text-xs underline underline-offset-4 px-2 py-1 cursor-pointer"
-                >
-                  Leave
-                </button>
-              </div>
-              <div className="mt-4 text-center min-w-0">
-                <p className="text-sm text-muted truncate">
-                  Hey {view.me.name}
-                  {myTeamName ? ` · ${myTeamName}` : ''}
-                </p>
-                <h1 className="font-display font-semibold text-[28px] text-text mt-0.5">
-                  You&apos;re in
-                </h1>
-                <p className="text-sm text-muted mt-1">
-                  {view.status === 'setup'
-                    ? 'Host is finishing the questions — hang tight.'
-                    : 'Waiting for the host to start the round.'}
-                </p>
-              </div>
+        <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 flex flex-col justify-between gap-6 min-w-0">
+          <div className="space-y-6">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="field-label font-mono">Room {view.code}</span>
+              <button
+                type="button"
+                onClick={leaveRoom}
+                className="btn-ghost text-xs underline underline-offset-4 px-2 py-1 cursor-pointer"
+              >
+                Leave
+              </button>
             </div>
-          </header>
 
-          <main className="flex-1 max-w-xl w-full mx-auto px-6 py-6 flex flex-col justify-between gap-6 min-w-0">
+            <div className="text-center space-y-1 min-w-0">
+              <p className="text-sm text-muted truncate">
+                Hey {view.me.name}
+                {myTeamName ? ` · ${myTeamName}` : ''}
+              </p>
+              <h1 className="font-display font-semibold text-[28px] text-text">
+                You&apos;re in
+              </h1>
+              <p className="text-sm text-muted">
+                {view.status === 'setup'
+                  ? 'Host is finishing the questions — hang tight.'
+                  : 'Waiting for the host to start.'}
+              </p>
+            </div>
+
             {view.playMode === 'team' && view.me.team === null && (
               <div className="card space-y-3">
                 <span className="field-label block">Which team?</span>
@@ -427,309 +429,296 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
               <LobbyCanvas
                 players={view.players}
                 myPlayerId={view.me.id}
-                heightClassName="h-[260px] sm:h-[320px]"
-                subtitle="Everyone's avatars float around here until the round starts."
+                heightClassName="h-[250px] sm:h-[300px]"
+                subtitle="Everyone's avatars float here until the round starts."
               />
             </div>
+          </div>
 
-            <p className="text-center text-xs text-faint">
-              Keep this screen open — the first question will pop right up.
-            </p>
-          </main>
-        </>
+          <p className="text-center text-xs text-faint pb-2">
+            Keep this open — the first question will pop right up.
+          </p>
+        </main>
       )}
 
       {/* QUESTION */}
       {view.status === 'question' && view.currentQuestion && (
-        <>
-          <header className="border-b border-border bg-surface pt-4 pb-4 px-6">
-            <div className="max-w-lg mx-auto space-y-2.5 min-w-0">
-              <div className="flex items-center justify-between gap-3 text-xs min-w-0">
-                <span className="truncate font-medium text-text">
-                  {view.me.name}
-                  {myTeamName ? ` · ${myTeamName}` : ''}
-                </span>
-                <span className="font-mono tabular-nums text-muted shrink-0">{view.me.score} pts</span>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <p className="field-label tabular-nums">
-                  Question {view.currentQuestionIndex + 1}
-                </p>
-                <CountdownTimer
-                  remainingSec={countdown.remainingSec}
-                  label={countdown.formatted}
-                />
-              </div>
-            </div>
-          </header>
-
-          <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 flex flex-col justify-between gap-6 min-w-0">
-            <div className="space-y-4">
-              {wsStatus === 'reconnecting' && (
-                <div className="rounded-2xl bg-surface border border-warning px-4 py-2.5 text-xs font-medium text-warning text-center">
-                  Hold on — reconnecting… Your spot&apos;s saved.
-                </div>
-              )}
-
-              {view.isPaused && (
-                <div className="rounded-2xl bg-surface border border-border px-4 py-3 flex items-center justify-center gap-2 text-sm font-medium text-text">
-                  <PauseCircle className="w-4 h-4 shrink-0 text-muted" />
-                  Round paused — waiting for host
-                </div>
-              )}
-
-              {!view.isPaused &&
-                view.myAnswer === null &&
-                countdown.remainingSec > 0 &&
-                countdown.remainingSec <= 5 && (
-                  <div className="rounded-2xl bg-surface border border-danger px-4 py-2 text-xs font-medium text-center text-danger">
-                    5 seconds — lock it in!
-                  </div>
-                )}
-
-              {errorBanner && (
-                <div className="rounded-2xl bg-surface border border-danger px-4 py-2.5 text-xs font-medium text-center text-danger">
-                  {errorBanner}
-                </div>
-              )}
-
-              <h1 className="font-display font-medium text-xl sm:text-2xl text-center text-text leading-snug text-balance break-words">
-                {view.currentQuestion.prompt}
-              </h1>
+        <main className="flex-1 max-w-lg w-full mx-auto px-6 py-5 flex flex-col justify-between gap-6 min-w-0">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 text-xs min-w-0">
+              <span className="truncate font-medium text-muted">
+                {view.me.name}
+                {myTeamName ? ` · ${myTeamName}` : ''}
+              </span>
+              <span className="font-mono tabular-nums font-medium text-text shrink-0">
+                {view.me.score} pts
+              </span>
             </div>
 
-            {view.myAnswer !== null ? (
-              <div className="space-y-4 my-auto min-w-0">
-                <div className="answer-btn answer-btn--locked flex items-center justify-between gap-3 min-w-0">
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className="w-8 h-8 rounded-full bg-text text-on-accent flex items-center justify-center font-display font-semibold text-xs shrink-0">
-                      <Lock className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="min-w-0 flex-1 break-words">
-                      {OPTION_LETTERS[view.myAnswer.choiceIndex]}.{' '}
-                      {view.currentQuestion.options[view.myAnswer.choiceIndex]}
-                    </span>
-                  </div>
-                  <span className="field-label shrink-0">Locked</span>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <p className="field-label tabular-nums">
+                Question {view.currentQuestionIndex + 1}
+              </p>
+              <CountdownTimer
+                remainingSec={countdown.remainingSec}
+                label={countdown.formatted}
+              />
+            </div>
+
+            {wsStatus === 'reconnecting' && (
+              <div className="rounded-xl bg-warning-soft px-4 py-2 text-xs font-medium text-warning text-center">
+                Hold on — reconnecting… Your spot&apos;s saved.
+              </div>
+            )}
+
+            {view.isPaused && (
+              <div className="rounded-xl bg-surface border border-border px-4 py-2.5 flex items-center justify-center gap-2 text-sm font-medium text-text">
+                <PauseCircle className="w-4 h-4 shrink-0 text-muted" />
+                Round paused — waiting for host
+              </div>
+            )}
+
+            {!view.isPaused &&
+              view.myAnswer === null &&
+              countdown.remainingSec > 0 &&
+              countdown.remainingSec <= 5 && (
+                <div className="rounded-xl bg-danger-soft px-4 py-2 text-xs font-medium text-center text-danger">
+                  5 seconds — lock it in!
                 </div>
-                <div className="bg-surface rounded-2xl border border-border p-5 text-center space-y-1.5">
-                  <h2 className="font-display font-semibold text-base text-text">
-                    Locked in. Sit tight — reveal coming up.
-                  </h2>
-                  <p className="text-xs text-muted tabular-nums">
-                    Answered · {view.answeredCount} of {view.playersCount}
+              )}
+
+            {errorBanner && (
+              <div className="rounded-xl bg-danger-soft px-4 py-2 text-xs font-medium text-center text-danger">
+                {errorBanner}
+              </div>
+            )}
+
+            <h1 className="font-display font-semibold text-xl sm:text-2xl text-text leading-snug text-balance break-words pt-2">
+              {view.currentQuestion.prompt}
+            </h1>
+          </div>
+
+          {view.myAnswer !== null ? (
+            <div className="space-y-4 my-auto min-w-0">
+              <div className="answer-btn answer-btn--locked flex items-center justify-between gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <span className="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center font-display font-semibold text-xs shrink-0">
+                    <Lock className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="min-w-0 flex-1 break-words">
+                    {OPTION_LETTERS[view.myAnswer.choiceIndex]}.{' '}
+                    {view.currentQuestion.options[view.myAnswer.choiceIndex]}
+                  </span>
+                </div>
+                <span className="field-label text-accent shrink-0">Locked</span>
+              </div>
+              <p className="text-center text-xs text-muted tabular-nums">
+                Locked in · {view.answeredCount} of {view.playersCount} answered
+              </p>
+            </div>
+          ) : countdown.remainingMs <= 0 && !view.isPaused ? (
+            <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2 my-auto">
+              <div className="w-11 h-11 rounded-full bg-danger-soft flex items-center justify-center mx-auto">
+                <Clock className="w-5 h-5 text-danger" />
+              </div>
+              <h2 className="font-display font-semibold text-lg text-text">Time&apos;s up.</h2>
+              <p className="text-sm text-muted">
+                No answer this round. You&apos;ll get &apos;em next question.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3 pb-4 min-w-0">
+              {view.currentQuestion.options.map((opt, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={view.isPaused || countdown.remainingMs <= 0}
+                  onClick={() => handleSelectChoice(idx)}
+                  className="answer-btn w-full min-h-[58px] flex items-center gap-3.5 text-left active:scale-[0.99] cursor-pointer disabled:opacity-50"
+                >
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center font-display font-bold text-xs shrink-0 opt-badge-${idx % 4}`}
+                  >
+                    {OPTION_LETTERS[idx]}
+                  </span>
+                  <span className="leading-snug min-w-0 flex-1 break-words">{opt}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </main>
+      )}
+
+      {/* REVEAL */}
+      {view.status === 'reveal' && view.currentQuestion && (
+        <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 space-y-5 min-w-0">
+          <p className="field-label font-mono tabular-nums">
+            Question {view.currentQuestionIndex + 1}
+          </p>
+
+          {view.myAnswer?.isCorrect === true && view.myAnswer.isFastest && (
+            <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
+              <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
+                <Check className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <h2 className="font-display font-semibold text-2xl text-success">
+                {isMajorityQuestion ? 'With the room — and fastest.' : 'Nailed it — and fastest.'}
+              </h2>
+              <p className="text-sm text-text tabular-nums">
+                +{view.myAnswer.points} points · Speed bonus: +{view.myAnswer.speedBonus}.
+              </p>
+            </div>
+          )}
+
+          {view.myAnswer?.isCorrect === true && !view.myAnswer.isFastest && (
+            <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
+              <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
+                <Check className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <h2 className="font-display font-semibold text-2xl text-success">
+                {isMajorityQuestion ? 'Matched the room.' : 'Nailed it.'}
+              </h2>
+              <p className="text-sm text-text tabular-nums">
+                +{view.myAnswer.points} points · You&apos;re at {view.me.score}.
+              </p>
+            </div>
+          )}
+
+          {view.myAnswer?.isCorrect === false && (
+            <div className="bg-danger-soft rounded-2xl border border-danger p-6 text-center space-y-2">
+              <div className="w-11 h-11 rounded-full bg-danger text-on-accent flex items-center justify-center mx-auto">
+                <X className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <h2 className="font-display font-semibold text-2xl text-danger">
+                Not this time.
+              </h2>
+              <p className="text-sm text-text break-words">
+                {winningAnswerText
+                  ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                  : `You're at ${view.me.score} pts.`}
+              </p>
+            </div>
+          )}
+
+          {view.myAnswer === null && (
+            <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2">
+              <div className="w-11 h-11 rounded-full bg-surface-2 flex items-center justify-center mx-auto">
+                <Clock className="w-5 h-5 text-muted" />
+              </div>
+              <h2 className="font-display font-semibold text-2xl text-text">
+                No answer this round.
+              </h2>
+              <p className="text-sm text-muted break-words">
+                {winningAnswerText
+                  ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                  : "Next one's yours."}
+              </p>
+            </div>
+          )}
+
+          {view.playMode === 'team' ? (
+            <>
+              {/* Team Reveal: individual leaderboard (top 5) + text-only Team score */}
+              {view.topLeaderboard.length > 0 && (
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-border">
+                    <h2 className="field-label">Leaderboard</h2>
+                  </div>
+                  <div>
+                    {view.topLeaderboard.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className={`lb-row ${entry.id === view.me.id ? 'lb-row--me' : ''} px-5 py-3 flex items-center justify-between gap-3`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-xs text-faint w-5 tabular-nums shrink-0">
+                            {entry.rank}.
+                          </span>
+                          <span className="font-medium text-sm text-text truncate">
+                            {entry.name}
+                          </span>
+                        </div>
+                        <span className="font-mono font-medium text-sm text-text tabular-nums shrink-0">
+                          {entry.score}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {view.teamScores.length > 0 && (
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-border">
+                    <h2 className="field-label">Team score</h2>
+                  </div>
+                  <div className="divide-y divide-border">
+                    {view.teamScores.map((team) => (
+                      <div
+                        key={team.team}
+                        className="px-5 py-3.5 flex items-center justify-between gap-4"
+                      >
+                        <span className="font-medium text-base text-text truncate">
+                          {team.name}
+                        </span>
+                        <span className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
+                          {team.total.toLocaleString()} · ({team.average} avg)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {isTeamTie && (
+                    <p className="px-5 py-3 border-t border-border text-xs text-muted">
+                      Dead even on average. Nobody saw that coming.
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="bg-surface rounded-2xl border border-border overflow-hidden divide-y divide-border">
+                {view.currentQuestion.options.map((opt, idx) => {
+                  const isWinner = currentWinningIndices.includes(idx);
+                  const isMyChoice = view.myAnswer?.choiceIndex === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className={`px-4 py-3 text-sm flex items-center justify-between gap-3 min-w-0 ${
+                        isWinner
+                          ? 'bg-success-soft text-success font-medium'
+                          : isMyChoice
+                            ? 'bg-danger-soft text-danger'
+                            : 'text-text'
+                      }`}
+                    >
+                      <span className="min-w-0 flex-1 break-words">
+                        {OPTION_LETTERS[idx]}. {opt}
+                      </span>
+                      {isWinner && <Check className="w-4 h-4 shrink-0" />}
+                      {!isWinner && isMyChoice && <X className="w-4 h-4 shrink-0" />}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="bg-surface rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="field-label">Your score</p>
+                  <p className="font-mono font-semibold text-xl text-text tabular-nums mt-0.5">
+                    {view.me.score} pts
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="field-label">Current rank</p>
+                  <p className="font-display font-semibold text-xl text-text tabular-nums mt-0.5">
+                    #{view.me.rank} of {view.playersCount}
                   </p>
                 </div>
               </div>
-            ) : countdown.remainingMs <= 0 && !view.isPaused ? (
-              <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2 my-auto">
-                <div className="w-11 h-11 rounded-full bg-surface-2 border border-border flex items-center justify-center mx-auto">
-                  <Clock className="w-5 h-5 text-danger" />
-                </div>
-                <h2 className="font-display font-semibold text-lg text-text">Time&apos;s up.</h2>
-                <p className="text-sm text-muted">
-                  No answer this round. You&apos;ll get &apos;em next question.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3 pb-4 min-w-0">
-                {view.currentQuestion.options.map((opt, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={view.isPaused || countdown.remainingMs <= 0}
-                    onClick={() => handleSelectChoice(idx)}
-                    className="answer-btn w-full min-h-[56px] flex items-center gap-3.5 text-left active:scale-[0.99] cursor-pointer disabled:opacity-50"
-                  >
-                    <span className="w-8 h-8 rounded-full border border-border bg-surface-2 flex items-center justify-center font-display font-semibold text-xs text-muted shrink-0">
-                      {OPTION_LETTERS[idx]}
-                    </span>
-                    <span className="leading-snug min-w-0 flex-1 break-words">{opt}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </main>
-        </>
-      )}
-
-      {/* REVEAL (border + text semantic green/red only) */}
-      {view.status === 'reveal' && view.currentQuestion && (
-        <>
-          <header className="border-b border-border bg-surface pt-5 pb-4 px-6">
-            <div className="max-w-lg mx-auto text-center space-y-1">
-              <p className="field-label font-mono tabular-nums">
-                Question {view.currentQuestionIndex + 1}
-              </p>
-              <h1 className="font-display font-semibold text-2xl text-text">How you did</h1>
-            </div>
-          </header>
-
-          <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 space-y-5 min-w-0">
-            {view.myAnswer?.isCorrect === true && view.myAnswer.isFastest && (
-              <div className="bg-surface rounded-2xl border border-success p-6 text-center space-y-2">
-                <div className="w-11 h-11 rounded-full border border-success text-success flex items-center justify-center mx-auto">
-                  <Check className="w-5 h-5 stroke-[2]" />
-                </div>
-                <h2 className="font-display font-semibold text-2xl text-success">
-                  {isMajorityQuestion ? 'With the room — and fastest.' : 'Nailed it — and fastest.'}
-                </h2>
-                <p className="text-sm text-muted tabular-nums">
-                  +{view.myAnswer.points} points · Speed bonus: +{view.myAnswer.speedBonus}.
-                </p>
-              </div>
-            )}
-
-            {view.myAnswer?.isCorrect === true && !view.myAnswer.isFastest && (
-              <div className="bg-surface rounded-2xl border border-success p-6 text-center space-y-2">
-                <div className="w-11 h-11 rounded-full border border-success text-success flex items-center justify-center mx-auto">
-                  <Check className="w-5 h-5 stroke-[2]" />
-                </div>
-                <h2 className="font-display font-semibold text-2xl text-success">
-                  {isMajorityQuestion ? 'Matched the room.' : 'Nailed it.'}
-                </h2>
-                <p className="text-sm text-muted tabular-nums">
-                  +{view.myAnswer.points} points · You&apos;re at {view.me.score}.
-                </p>
-              </div>
-            )}
-
-            {view.myAnswer?.isCorrect === false && (
-              <div className="bg-surface rounded-2xl border border-danger p-6 text-center space-y-2">
-                <div className="w-11 h-11 rounded-full border border-danger text-danger flex items-center justify-center mx-auto">
-                  <X className="w-5 h-5 stroke-[2]" />
-                </div>
-                <h2 className="font-display font-semibold text-2xl text-danger">
-                  Not this time.
-                </h2>
-                <p className="text-sm text-muted break-words">
-                  {winningAnswerText
-                    ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}. You're at ${view.me.score} pts.`
-                    : `You're at ${view.me.score} pts.`}
-                </p>
-              </div>
-            )}
-
-            {view.myAnswer === null && (
-              <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2">
-                <div className="w-11 h-11 rounded-full bg-surface-2 border border-border flex items-center justify-center mx-auto">
-                  <Clock className="w-5 h-5 text-muted" />
-                </div>
-                <h2 className="font-display font-semibold text-2xl text-text">
-                  No answer this round.
-                </h2>
-                <p className="text-sm text-muted break-words">
-                  {winningAnswerText
-                    ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}. Next one's yours.`
-                    : "Next one's yours."}
-                </p>
-              </div>
-            )}
-
-            {view.playMode === 'team' ? (
-              <>
-                {/* Team Reveal: individual leaderboard (top 5) + text-only Team score */}
-                {view.topLeaderboard.length > 0 && (
-                  <div className="bg-surface rounded-2xl border border-border overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-border">
-                      <h2 className="field-label">Leaderboard</h2>
-                    </div>
-                    <div>
-                      {view.topLeaderboard.map((entry) => (
-                        <div
-                          key={entry.id}
-                          className={`lb-row ${entry.id === view.me.id ? 'lb-row--me' : ''} px-5 py-3 flex items-center justify-between gap-3`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="font-mono text-xs text-faint w-5 tabular-nums shrink-0">
-                              {entry.rank}.
-                            </span>
-                            <span className="font-medium text-sm text-text truncate">
-                              {entry.name}
-                            </span>
-                          </div>
-                          <span className="font-mono font-medium text-sm text-text tabular-nums shrink-0">
-                            {entry.score}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {view.teamScores.length > 0 && (
-                  <div className="bg-surface rounded-2xl border border-border overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-border flex items-baseline justify-between gap-2">
-                      <h2 className="field-label">Team score</h2>
-                    </div>
-                    <div className="divide-y divide-border">
-                      {view.teamScores.map((team) => (
-                        <div
-                          key={team.team}
-                          className="px-5 py-3.5 flex items-center justify-between gap-4"
-                        >
-                          <span className="font-medium text-base text-text truncate">
-                            {team.name}
-                          </span>
-                          <span className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
-                            {team.total.toLocaleString()} · ({team.average} avg)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    {isTeamTie && (
-                      <p className="px-5 py-3 border-t border-border text-xs text-muted">
-                        Dead even on average. Nobody saw that coming.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="space-y-2 min-w-0">
-                  {view.currentQuestion.options.map((opt, idx) => {
-                    const isWinner = currentWinningIndices.includes(idx);
-                    const isMyChoice = view.myAnswer?.choiceIndex === idx;
-                    const stateClass = isWinner
-                      ? 'answer-btn--correct'
-                      : isMyChoice
-                        ? 'answer-btn--wrong'
-                        : '';
-                    return (
-                      <div
-                        key={idx}
-                        className={`answer-btn py-3 px-4 text-sm flex items-center justify-between gap-3 min-w-0 ${stateClass}`}
-                      >
-                        <span className="min-w-0 flex-1 break-words">
-                          {OPTION_LETTERS[idx]}. {opt}
-                        </span>
-                        {isWinner && <Check className="w-4 h-4 shrink-0" />}
-                        {!isWinner && isMyChoice && <X className="w-4 h-4 shrink-0" />}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="bg-surface rounded-2xl border border-border p-5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="field-label">Your score</p>
-                    <p className="font-mono font-semibold text-xl text-text tabular-nums mt-0.5">
-                      {view.me.score} pts
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="field-label">Current rank</p>
-                    <p className="font-display font-semibold text-xl text-text tabular-nums mt-0.5">
-                      #{view.me.rank} of {view.playersCount}
-                    </p>
-                  </div>
-                </div>
-              </>
-            )}
-          </main>
-        </>
+            </>
+          )}
+        </main>
       )}
 
       {/* FINISHED */}
@@ -769,7 +758,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
                 <p className="text-sm text-muted mt-1 max-w-sm mx-auto">
                   {finishedSubtext}
                 </p>
-                <p className="font-mono font-medium text-base text-text mt-1.5 tabular-nums">
+                <p className="font-mono font-medium text-base text-accent mt-1.5 tabular-nums">
                   {view.me.score} pts
                 </p>
               </>
@@ -779,18 +768,16 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
           <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 flex flex-col justify-between gap-6 min-w-0">
             <div className="space-y-5 min-w-0">
               {view.playMode === 'team' ? (
-                <>
-                  <div className="border-t border-border pt-5 space-y-3">
-                    <h2 className="field-label">Individual top 3</h2>
-                    <PodiumDisplay entries={view.topLeaderboard} />
-                  </div>
-                </>
+                <div className="space-y-3">
+                  <h2 className="field-label">Individual top 3</h2>
+                  <PodiumDisplay entries={view.topLeaderboard} />
+                </div>
               ) : (
                 <PodiumDisplay entries={view.topLeaderboard} />
               )}
 
               {view.fullLeaderboard.length > 0 && (
-                <div className="space-y-3 border-t border-border pt-4">
+                <div className="space-y-3 pt-2">
                   <div className="text-center">
                     <button
                       type="button"
