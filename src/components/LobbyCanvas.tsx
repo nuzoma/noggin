@@ -96,24 +96,24 @@ function readThemeColors(el: HTMLElement): ThemeColors {
   const styles = getComputedStyle(el);
   const get = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return {
-    bg: get('--bg', '#F6F7F8'),
+    bg: get('--bg', '#F8F6F7'),
     surface: get('--surface', '#FFFFFF'),
-    surface2: get('--surface-2', '#ECEFF1'),
-    border: get('--border', '#E0E4E7'),
-    text: get('--text', '#14181C'),
-    textMuted: get('--text-muted', '#525B63'),
-    textFaint: get('--text-faint', '#869099'),
-    accent: get('--accent', '#0F766E'),
-    accentSoft: get('--accent-soft', '#E9F6F4'),
+    surface2: get('--surface-2', '#F0ECEE'),
+    border: get('--border', '#E5DFE2'),
+    text: get('--text', '#181316'),
+    textMuted: get('--text-muted', '#5C5257'),
+    textFaint: get('--text-faint', '#91848A'),
+    accent: get('--accent', '#9F1239'),
+    accentSoft: get('--accent-soft', '#FDF0F3'),
     onAccent: get('--btn-primary-text', '#FFFFFF'),
-    optA: get('--opt-a', '#0F766E'),
-    optASoft: get('--opt-a-soft', '#E9F6F4'),
+    optA: get('--opt-a', '#BE123C'),
+    optASoft: get('--opt-a-soft', '#FFF1F3'),
     optB: get('--opt-b', '#7C3AED'),
     optBSoft: get('--opt-b-soft', '#F3EFFE'),
-    optC: get('--opt-c', '#BE285B'),
-    optCSoft: get('--opt-c-soft', '#FCEEF3'),
-    optD: get('--opt-d', '#8A5E24'),
-    optDSoft: get('--opt-d-soft', '#F7F2EA'),
+    optC: get('--opt-c', '#8A5E24'),
+    optCSoft: get('--opt-c-soft', '#F7F2EA'),
+    optD: get('--opt-d', '#3F3F46'),
+    optDSoft: get('--opt-d-soft', '#F4F4F5'),
   };
 }
 
