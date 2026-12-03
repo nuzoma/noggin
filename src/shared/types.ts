@@ -141,7 +141,7 @@ export interface PlayerRoomView {
   lobbyClosesAt: number | null;
   lobbyTimerDurationSec: number | null;
   lobbyEntryLocked: boolean;
-  me: PlayerPublic & { rank: number };
+  me: PlayerPublic & { rank: number | null };
   currentQuestionIndex: number;
   currentQuestion: PlayerQuestionPublic | null;
   questionStartedAt: number | null;

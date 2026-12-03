@@ -714,34 +714,21 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
 
           {view.playMode === 'team' ? (
             <>
-              {/* Team Reveal: individual leaderboard (top 5) + text-only Team score */}
-              {view.topLeaderboard.length > 0 && (
-                <div className="bg-surface rounded-2xl border border-border overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-border">
-                    <h2 className="field-label">Leaderboard</h2>
-                  </div>
-                  <div>
-                    {view.topLeaderboard.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className={`lb-row ${entry.id === view.me.id ? 'lb-row--me' : ''} px-5 py-3 flex items-center justify-between gap-3`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs text-faint w-5 tabular-nums shrink-0">
-                            {entry.rank}.
-                          </span>
-                          <span className="font-medium text-sm text-text truncate">
-                            {entry.name}
-                          </span>
-                        </div>
-                        <span className="font-mono font-medium text-sm text-text tabular-nums shrink-0">
-                          {entry.score}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+              {/* Team Reveal: personal score + text-only Team score (individual ranks hidden until final reveal) */}
+              <div className="bg-surface rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="field-label">Your score</p>
+                  <p className="font-mono font-semibold text-xl text-text tabular-nums mt-0.5">
+                    {view.me.score} pts
+                  </p>
                 </div>
-              )}
+                <div className="text-right">
+                  <p className="field-label">Rankings</p>
+                  <p className="text-sm font-medium text-muted mt-1">
+                    Revealed at the end
+                  </p>
+                </div>
+              </div>
 
               {view.teamScores.length > 0 && (
                 <div className="bg-surface rounded-2xl border border-border overflow-hidden">
@@ -806,9 +793,9 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="field-label">Current rank</p>
-                  <p className="font-display font-semibold text-xl text-text tabular-nums mt-0.5">
-                    #{view.me.rank} of {view.playersCount}
+                  <p className="field-label">Rankings</p>
+                  <p className="text-sm font-medium text-muted mt-1">
+                    Revealed at the end
                   </p>
                 </div>
               </div>
@@ -849,7 +836,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
               <>
                 <p className="field-label">That&apos;s a wrap</p>
                 <h1 className="font-display font-semibold text-3xl text-text mt-1">
-                  You finished {ordinal(view.me.rank)}
+                  You finished {ordinal(view.me.rank ?? 1)}
                 </h1>
                 <p className="text-sm text-muted mt-1 max-w-sm mx-auto">
                   {finishedSubtext}

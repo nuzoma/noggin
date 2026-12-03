@@ -1344,8 +1344,11 @@ export class RoomManager {
     const player = room.players.get(playerId);
     if (!player) return null;
 
-    const leaderboard = this.buildLeaderboard(room);
-    const myRank = leaderboard.find((l) => l.id === playerId)?.rank ?? leaderboard.length;
+    const isFinished = room.status === 'finished';
+    const leaderboard = isFinished ? this.buildLeaderboard(room) : [];
+    const myRank = isFinished
+      ? (leaderboard.find((l) => l.id === playerId)?.rank ?? leaderboard.length)
+      : null;
 
     const q = room.questions[room.currentQuestionIndex] ?? null;
     const showCorrect = room.status === 'reveal' || room.status === 'finished';
@@ -1424,12 +1427,12 @@ export class RoomManager {
       players: Array.from(room.players.values()).map((p) => ({
         id: p.id,
         name: p.name,
-        score: p.score,
+        score: isFinished ? p.score : 0,
         connected: this.isPlayerConnected(room.code, p.id),
         team: room.playMode === 'team' ? p.team : null,
       })),
-      topLeaderboard: leaderboard.slice(0, 5),
-      fullLeaderboard: leaderboard,
+      topLeaderboard: isFinished ? leaderboard.slice(0, 5) : [],
+      fullLeaderboard: isFinished ? leaderboard : [],
       teamScores: this.buildTeamScores(room),
     };
   }
