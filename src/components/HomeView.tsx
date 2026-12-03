@@ -199,7 +199,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
       </main>
 
       <footer className="max-w-4xl w-full mx-auto px-6 py-6 text-sm text-faint">
-        Built for live rounds.
+        Built with ❤️ for REM house
       </footer>
     </div>
   );

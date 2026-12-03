@@ -1,41 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas — crisp cool alabaster */
-  --bg:         #F6F7FA;
+  /* Canvas — crisp mineral alabaster */
+  --bg:         #F6F7F5;
   --surface:    #FFFFFF;
-  --surface-2:  #EDF0F6;
+  --surface-2:  #ECEEE9;
 
-  /* Text — clear slate ink hierarchy */
-  --text:       #121826;
-  --text-muted: #525E72;
-  --text-faint: #8B95A5;
-  --cast-text:  #121826;
+  /* Text — deep botanical obsidian hierarchy */
+  --text:       #161917;
+  --text-muted: #565D58;
+  --text-faint: #8B938D;
+  --cast-text:  #161917;
 
   /* Border — whisper hairline */
-  --border:     #E4E8F0;
+  --border:     #E0E3DC;
 
-  /* Accent — matured Electric Cobalt */
-  --accent:           #3653E6;
-  --accent-hover:     #2A44CC;
-  --accent-soft:      #EEF2FF;
+  /* Accent — Deep Forest Pine (matured, zero generic blue) */
+  --accent:           #156150;
+  --accent-hover:     #104D3F;
+  --accent-soft:      #E8F3F0;
   --btn-primary-text: #FFFFFF;
 
-  /* Mature option index hues (A Cobalt, B Teal, C Amber, D Violet) */
-  --opt-a:      #3653E6;
-  --opt-a-soft: #EEF2FF;
-  --opt-b:      #0D9488;
-  --opt-b-soft: #ECFDFB;
-  --opt-c:      #D97706;
-  --opt-c-soft: #FEF7E6;
-  --opt-d:      #7C3AED;
-  --opt-d-soft: #F4F0FF;
+  /* Mature option index hues (A Pine, B Ochre, C Mulberry, D Plum) */
+  --opt-a:      #156150;
+  --opt-a-soft: #E8F3F0;
+  --opt-b:      #B97808;
+  --opt-b-soft: #FCF4E4;
+  --opt-c:      #9E345A;
+  --opt-c-soft: #FAEDF2;
+  --opt-d:      #5B479C;
+  --opt-d-soft: #F1EEFA;
 
   /* Semantic */
-  --success:      #0E9F6E;
-  --success-soft: #ECFDF5;
-  --danger:       #DC3E45;
-  --danger-soft:  #FEF2F2;
+  --success:      #16A34A;
+  --success-soft: #ECFDF3;
+  --danger:       #D93843;
+  --danger-soft:  #FEF1F2;
   --warning:      #D97706;
   --warning-soft: #FEF7E6;
 
@@ -61,30 +61,30 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #0E1118;
-    --surface:    #161B26;
-    --surface-2:  #1F2737;
+    --bg:         #0E1211;
+    --surface:    #161C1A;
+    --surface-2:  #1F2724;
 
-    --text:       #F1F4F9;
-    --text-muted: #9AA5B8;
-    --text-faint: #636F84;
-    --cast-text:  #F1F4F9;
+    --text:       #F0F4F2;
+    --text-muted: #9AA6A0;
+    --text-faint: #65706B;
+    --cast-text:  #F0F4F2;
 
-    --border:     #252E3F;
+    --border:     #2A3430;
 
-    --accent:           #5B78FF;
-    --accent-hover:     #4A67EB;
-    --accent-soft:      #1C2542;
-    --btn-primary-text: #FFFFFF;
+    --accent:           #34C7A5;
+    --accent-hover:     #28B393;
+    --accent-soft:      #132D27;
+    --btn-primary-text: #0A1714;
 
-    --opt-a:      #6D87FF;
-    --opt-a-soft: #1C2542;
-    --opt-b:      #2DD4BF;
-    --opt-b-soft: #112A2A;
-    --opt-c:      #FBBF24;
-    --opt-c-soft: #2D2211;
-    --opt-d:      #A78BFA;
-    --opt-d-soft: #241C3D;
+    --opt-a:      #34C7A5;
+    --opt-a-soft: #132D27;
+    --opt-b:      #F5B041;
+    --opt-b-soft: #2E2210;
+    --opt-c:      #F06A93;
+    --opt-c-soft: #311722;
+    --opt-d:      #9E8CFF;
+    --opt-d-soft: #221D38;
 
     --success:      #34D399;
     --success-soft: #102B22;
@@ -141,17 +141,17 @@
   }
 }
 
-/* Subtle celebratory cobalt wash on final podium only */
+/* Subtle celebratory pine wash on final podium only */
 .bg-podium {
   background:
-    radial-gradient(900px 420px at 50% -12%, rgba(54, 83, 230, 0.08) 0%, transparent 72%),
+    radial-gradient(900px 420px at 50% -12%, rgba(21, 97, 80, 0.08) 0%, transparent 72%),
     var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
   .bg-podium {
     background:
-      radial-gradient(900px 420px at 50% -12%, rgba(91, 120, 255, 0.14) 0%, transparent 72%),
+      radial-gradient(900px 420px at 50% -12%, rgba(52, 199, 165, 0.13) 0%, transparent 72%),
       var(--bg);
   }
 }
