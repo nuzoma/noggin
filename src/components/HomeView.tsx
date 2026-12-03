@@ -186,7 +186,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
               </p>
             </div>
             <div className="space-y-1.5">
-              <span className="font-mono text-[13px] font-semibold text-[var(--opt-d)] tabular-nums">
+              <span className="font-mono text-[13px] font-semibold text-[var(--opt-c)] tabular-nums">
                 03
               </span>
               <p className="font-display font-semibold text-base text-text">Play. Argue. Repeat.</p>

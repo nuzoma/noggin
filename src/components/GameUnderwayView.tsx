@@ -1,4 +1,4 @@
-import { ArrowLeft, Lock, Radio } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import type { GameUnderwayInfo } from '../lib/api';
 
 interface GameUnderwayViewProps {
@@ -61,12 +61,8 @@ export function GameUnderwayView({
 
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-                {isFinished || isLockedLobby ? (
-                  <Lock className="w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <Radio className="w-3.5 h-3.5 shrink-0 animate-pulse" />
-                )}
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
+                {(isFinished || isLockedLobby) && <Lock className="w-3.5 h-3.5 shrink-0" />}
                 <span>{statusTag}</span>
               </span>
 

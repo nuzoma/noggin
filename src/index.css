@@ -1,59 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas — crisp luminous studio pearl */
-  --bg:         #F6F6F9;
+  /* Canvas — cool mineral pearl */
+  --bg:         #F6F7F8;
   --surface:    #FFFFFF;
-  --surface-2:  #ECEEF3;
+  --surface-2:  #ECEFF1;
 
-  /* Text — warm obsidian ink hierarchy */
-  --text:       #15141A;
-  --text-muted: #565461;
-  --text-faint: #8C8998;
-  --cast-text:  #15141A;
+  /* Text — deep obsidian slate hierarchy */
+  --text:       #14181C;
+  --text-muted: #525B63;
+  --text-faint: #869099;
+  --cast-text:  #14181C;
 
   /* Border — whisper hairline */
-  --border:     #E2E1EA;
+  --border:     #E0E4E7;
 
-  /* Accent — Solar Tangerine-Ruby Studio (zero generic SaaS blue) */
-  --accent:           #D94E0F;
-  --accent-hover:     #BD4109;
-  --accent-soft:      #FEF1E8;
+  /* Accent — Velvet Jade & Deep Spruce (cool, matured, zero yellow-orange) */
+  --accent:           #0F766E;
+  --accent-hover:     #0C5E58;
+  --accent-soft:      #E9F6F4;
   --btn-primary-text: #FFFFFF;
 
-  /* Signature luminous gradients */
-  --accent-grad:       linear-gradient(135deg, #EA5B0C 0%, #D93E26 55%, #BE204D 100%);
-  --accent-grad-hover: linear-gradient(135deg, #D54E08 0%, #C2321D 55%, #A61942 100%);
-  --progress-grad:     linear-gradient(90deg, #F59E0B 0%, #EA580C 52%, #E11D48 100%);
+  /* Signature luminous studio gradients */
+  --accent-grad:       linear-gradient(135deg, #0F766E 0%, #0D8A7E 50%, #1B526E 100%);
+  --accent-grad-hover: linear-gradient(135deg, #0C625B 0%, #0A7369 50%, #154259 100%);
+  --progress-grad:     linear-gradient(90deg, #10B981 0%, #0D9488 55%, #6366F1 100%);
 
-  /* Jewel option hues (A Coral-Rose, B Jade-Emerald, C Solar-Amber, D Royal-Violet) */
-  --opt-a:      #DC264E;
-  --opt-a-soft: #FFF0F3;
-  --opt-a-grad: linear-gradient(135deg, #F43F5E 0%, #CE1B46 100%);
+  /* Mature jewel option hues (A Jade, B Violet, C Berry Rose, D Warm Bronze) */
+  --opt-a:      #0F766E;
+  --opt-a-soft: #E9F6F4;
+  --opt-a-grad: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%);
   --opt-a-ink:  #FFFFFF;
 
-  --opt-b:      #0D9488;
-  --opt-b-soft: #ECFDF8;
-  --opt-b-grad: linear-gradient(135deg, #10B981 0%, #0F766E 100%);
+  --opt-b:      #7C3AED;
+  --opt-b-soft: #F3EFFE;
+  --opt-b-grad: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
   --opt-b-ink:  #FFFFFF;
 
-  --opt-c:      #D97706;
-  --opt-c-soft: #FEF7E6;
-  --opt-c-grad: linear-gradient(135deg, #FBBF24 0%, #EA580C 100%);
-  --opt-c-ink:  #17120C;
+  --opt-c:      #BE285B;
+  --opt-c-soft: #FCEEF3;
+  --opt-c-grad: linear-gradient(135deg, #D9467A 0%, #A82454 100%);
+  --opt-c-ink:  #FFFFFF;
 
-  --opt-d:      #7C3AED;
-  --opt-d-soft: #F3EFFE;
-  --opt-d-grad: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+  --opt-d:      #8A5E24;
+  --opt-d-soft: #F7F2EA;
+  --opt-d-grad: linear-gradient(135deg, #A47332 0%, #7B531F 100%);
   --opt-d-ink:  #FFFFFF;
 
   /* Semantic */
   --success:      #15803D;
   --success-soft: #ECFDF3;
-  --danger:       #D92D42;
-  --danger-soft:  #FEF1F2;
-  --warning:      #D97706;
-  --warning-soft: #FEF7E6;
+  --danger:       #C82D46;
+  --danger-soft:  #FEF1F3;
+  --warning:      #9A6700;
+  --warning-soft: #FBF6E8;
 
   /* Typography scale */
   --text-display: 44px;
@@ -77,52 +77,52 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #0B0D11;
-    --surface:    #14171F;
-    --surface-2:  #1D222D;
+    --bg:         #0C0F12;
+    --surface:    #14191E;
+    --surface-2:  #1D242B;
 
-    --text:       #F4F3F8;
-    --text-muted: #A1A0B0;
-    --text-faint: #6B6A7A;
-    --cast-text:  #F4F3F8;
+    --text:       #F0F4F7;
+    --text-muted: #9AA5AE;
+    --text-faint: #64707A;
+    --cast-text:  #F0F4F7;
 
-    --border:     #272C3A;
+    --border:     #28313A;
 
-    --accent:           #F5A623;
-    --accent-hover:     #FBBF24;
-    --accent-soft:      #291E0F;
-    --btn-primary-text: #120D06;
+    --accent:           #2DD4BF;
+    --accent-hover:     #5EEAD4;
+    --accent-soft:      #102A28;
+    --btn-primary-text: #061B18;
 
-    --accent-grad:       linear-gradient(135deg, #FBBF24 0%, #F58B1E 55%, #EA580C 100%);
-    --accent-grad-hover: linear-gradient(135deg, #FCD34D 0%, #FB923C 55%, #F97316 100%);
-    --progress-grad:     linear-gradient(90deg, #FBBF24 0%, #FB7185 58%, #A855F7 100%);
+    --accent-grad:       linear-gradient(135deg, #5EEAD4 0%, #2DD4BF 52%, #10B981 100%);
+    --accent-grad-hover: linear-gradient(135deg, #99F6E4 0%, #5EEAD4 52%, #34D399 100%);
+    --progress-grad:     linear-gradient(90deg, #34D399 0%, #2DD4BF 56%, #A78BFA 100%);
 
-    --opt-a:      #FB7185;
-    --opt-a-soft: #2E131B;
-    --opt-a-grad: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
-    --opt-a-ink:  #FFFFFF;
+    --opt-a:      #2DD4BF;
+    --opt-a-soft: #102A28;
+    --opt-a-grad: linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%);
+    --opt-a-ink:  #061B18;
 
-    --opt-b:      #34D399;
-    --opt-b-soft: #102B23;
-    --opt-b-grad: linear-gradient(135deg, #34D399 0%, #0D9488 100%);
-    --opt-b-ink:  #071A15;
+    --opt-b:      #A78BFA;
+    --opt-b-soft: #211A38;
+    --opt-b-grad: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+    --opt-b-ink:  #FFFFFF;
 
-    --opt-c:      #FBBF24;
-    --opt-c-soft: #2C200E;
-    --opt-c-grad: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
-    --opt-c-ink:  #17120C;
+    --opt-c:      #F472B6;
+    --opt-c-soft: #2F1524;
+    --opt-c-grad: linear-gradient(135deg, #F472B6 0%, #BE185D 100%);
+    --opt-c-ink:  #FFFFFF;
 
-    --opt-d:      #A78BFA;
-    --opt-d-soft: #211A38;
-    --opt-d-grad: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
-    --opt-d-ink:  #FFFFFF;
+    --opt-d:      #D4A36A;
+    --opt-d-soft: #292015;
+    --opt-d-grad: linear-gradient(135deg, #D4A36A 0%, #9E6E33 100%);
+    --opt-d-ink:  #16110A;
 
     --success:      #34D399;
     --success-soft: #102B22;
     --danger:       #FB7185;
     --danger-soft:  #2D161C;
-    --warning:      #FBBF24;
-    --warning-soft: #2D2211;
+    --warning:      #E3B341;
+    --warning-soft: #2A2210;
   }
 }
 
@@ -172,57 +172,57 @@
   }
 }
 
-/* Luminous studio ambient backdrop — subtle Solar Amber + Emerald glow */
+/* Cool, calm ambient studio wash — Jade + Soft Violet */
 .bg-ambient {
   background:
-    radial-gradient(960px 480px at 10% -10%, rgba(234, 91, 12, 0.085) 0%, transparent 62%),
-    radial-gradient(880px 440px at 90% -8%, rgba(16, 185, 129, 0.075) 0%, transparent 60%),
+    radial-gradient(960px 480px at 10% -10%, rgba(15, 118, 110, 0.08) 0%, transparent 62%),
+    radial-gradient(880px 440px at 90% -8%, rgba(124, 58, 237, 0.055) 0%, transparent 60%),
     var(--bg);
 }
 
 /* Celebratory gradient aura on final podium */
 .bg-podium {
   background:
-    radial-gradient(920px 440px at 50% -12%, rgba(245, 158, 11, 0.14) 0%, transparent 68%),
-    radial-gradient(760px 380px at 14% 4%, rgba(225, 29, 72, 0.07) 0%, transparent 62%),
-    radial-gradient(760px 380px at 88% 4%, rgba(16, 185, 129, 0.075) 0%, transparent 62%),
+    radial-gradient(920px 440px at 50% -12%, rgba(15, 118, 110, 0.12) 0%, transparent 68%),
+    radial-gradient(760px 380px at 14% 4%, rgba(124, 58, 237, 0.075) 0%, transparent 62%),
+    radial-gradient(760px 380px at 88% 4%, rgba(190, 40, 91, 0.065) 0%, transparent 62%),
     var(--bg);
 }
 
 /* Gate screen gradient backdrop */
 .bg-gate {
   background:
-    radial-gradient(860px 440px at 50% -8%, rgba(234, 91, 12, 0.13) 0%, transparent 66%),
-    radial-gradient(700px 380px at 85% 95%, rgba(124, 58, 237, 0.08) 0%, transparent 60%),
+    radial-gradient(860px 440px at 50% -8%, rgba(15, 118, 110, 0.11) 0%, transparent 66%),
+    radial-gradient(700px 380px at 85% 95%, rgba(124, 58, 237, 0.075) 0%, transparent 60%),
     var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
   .bg-ambient {
     background:
-      radial-gradient(960px 480px at 10% -10%, rgba(245, 166, 35, 0.13) 0%, transparent 62%),
-      radial-gradient(880px 440px at 90% -8%, rgba(52, 211, 153, 0.095) 0%, transparent 60%),
+      radial-gradient(960px 480px at 10% -10%, rgba(45, 212, 191, 0.11) 0%, transparent 62%),
+      radial-gradient(880px 440px at 90% -8%, rgba(167, 139, 250, 0.085) 0%, transparent 60%),
       var(--bg);
   }
   .bg-podium {
     background:
-      radial-gradient(920px 460px at 50% -12%, rgba(251, 191, 36, 0.18) 0%, transparent 68%),
-      radial-gradient(760px 380px at 14% 4%, rgba(251, 113, 133, 0.1) 0%, transparent 62%),
-      radial-gradient(760px 380px at 88% 4%, rgba(52, 211, 153, 0.1) 0%, transparent 62%),
+      radial-gradient(920px 460px at 50% -12%, rgba(45, 212, 191, 0.15) 0%, transparent 68%),
+      radial-gradient(760px 380px at 14% 4%, rgba(167, 139, 250, 0.1) 0%, transparent 62%),
+      radial-gradient(760px 380px at 88% 4%, rgba(244, 114, 182, 0.085) 0%, transparent 62%),
       var(--bg);
   }
   .bg-gate {
     background:
-      radial-gradient(860px 440px at 50% -8%, rgba(245, 166, 35, 0.16) 0%, transparent 66%),
-      radial-gradient(700px 380px at 85% 95%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
+      radial-gradient(860px 440px at 50% -8%, rgba(45, 212, 191, 0.13) 0%, transparent 66%),
+      radial-gradient(700px 380px at 85% 95%, rgba(167, 139, 250, 0.1) 0%, transparent 60%),
       var(--bg);
   }
 }
 
 .cast-mode {
   background:
-    radial-gradient(960px 480px at 10% -10%, rgba(234, 91, 12, 0.085) 0%, transparent 62%),
-    radial-gradient(880px 440px at 90% -8%, rgba(16, 185, 129, 0.075) 0%, transparent 60%),
+    radial-gradient(960px 480px at 10% -10%, rgba(15, 118, 110, 0.08) 0%, transparent 62%),
+    radial-gradient(880px 440px at 90% -8%, rgba(124, 58, 237, 0.055) 0%, transparent 60%),
     var(--bg);
   color: var(--cast-text);
   --text: var(--cast-text);
@@ -231,8 +231,8 @@
 @media (prefers-color-scheme: dark) {
   .cast-mode {
     background:
-      radial-gradient(960px 480px at 10% -10%, rgba(245, 166, 35, 0.13) 0%, transparent 62%),
-      radial-gradient(880px 440px at 90% -8%, rgba(52, 211, 153, 0.095) 0%, transparent 60%),
+      radial-gradient(960px 480px at 10% -10%, rgba(45, 212, 191, 0.11) 0%, transparent 62%),
+      radial-gradient(880px 440px at 90% -8%, rgba(167, 139, 250, 0.085) 0%, transparent 60%),
       var(--bg);
   }
 }
@@ -436,8 +436,8 @@
   background: linear-gradient(180deg, var(--opt-b-soft) 0%, var(--surface) 100%);
 }
 .medal--bronze {
-  color: var(--opt-a);
-  background: linear-gradient(180deg, var(--opt-a-soft) 0%, var(--surface) 100%);
+  color: var(--opt-c);
+  background: linear-gradient(180deg, var(--opt-c-soft) 0%, var(--surface) 100%);
 }
 
 .tabular-nums {
