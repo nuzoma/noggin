@@ -44,7 +44,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col">
+    <div className="min-h-screen bg-ambient text-text flex flex-col">
       <header className="max-w-4xl w-full mx-auto px-6 py-6 flex items-center justify-between gap-4">
         <a
           href="/"
@@ -133,7 +133,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
                 </span>
                 <ArrowRight className="w-4 h-4 opacity-90 shrink-0" />
               </div>
-              <p className="text-sm opacity-85">You pick the questions. You run it.</p>
+              <p className="text-sm opacity-90">You pick the questions. You run it.</p>
             </button>
 
             <button
@@ -186,7 +186,7 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
               </p>
             </div>
             <div className="space-y-1.5">
-              <span className="font-mono text-[13px] font-semibold text-[var(--opt-c)] tabular-nums">
+              <span className="font-mono text-[13px] font-semibold text-[var(--opt-d)] tabular-nums">
                 03
               </span>
               <p className="font-display font-semibold text-base text-text">Play. Argue. Repeat.</p>

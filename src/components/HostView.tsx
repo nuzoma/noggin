@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Check,
+  Clock,
   Link2,
+  Lock,
   Play,
   RotateCcw,
   SkipForward,
@@ -20,7 +22,7 @@ import {
   saveCustomOrigin,
 } from '../lib/shareUrl';
 import { isSoundMuted, playFanfare, playReveal, playTap, setSoundMuted } from '../lib/sound';
-import { useCountdown } from '../lib/useCountdown';
+import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
 import { ConfettiBurst } from './ConfettiBurst';
 import { LobbyCanvas } from './LobbyCanvas';
@@ -40,6 +42,15 @@ interface HostViewProps {
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
+const LOBBY_TIMER_PRESETS: { label: string; sec: number | null }[] = [
+  { label: 'Off', sec: null },
+  { label: '1m', sec: 60 },
+  { label: '2m', sec: 120 },
+  { label: '3m', sec: 180 },
+  { label: '5m', sec: 300 },
+  { label: '10m', sec: 600 },
+];
+
 function formatNameList(names: string[]): string {
   if (names.length === 0) return '';
   if (names.length === 1) return names[0];
@@ -48,7 +59,7 @@ function formatNameList(names: string[]): string {
 }
 
 function getHostStateClasses(status: RoomStatus): string {
-  return status === 'finished' ? 'bg-podium' : 'bg-bg';
+  return status === 'finished' ? 'bg-podium' : 'bg-ambient';
 }
 
 export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
@@ -98,6 +109,13 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
     isPaused: room?.isPaused ?? false,
     pausedRemainingMs: room?.pausedRemainingMs ?? null,
     active: room?.status === 'question',
+  });
+
+  const lobbyCountdown = useTargetCountdown({
+    targetAt: room?.lobbyClosesAt ?? null,
+    totalDurationSec: room?.lobbyTimerDurationSec ?? null,
+    serverNow: room?.serverNow ?? Date.now(),
+    active: room?.status === 'lobby' && Boolean(room?.lobbyClosesAt),
   });
 
   useEffect(() => {
@@ -182,7 +200,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
 
   if (closedMsg) {
     return (
-      <div className="min-h-screen bg-bg text-text flex items-center justify-center p-6">
+      <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-6">
         <div className="bg-surface rounded-3xl border border-border max-w-md w-full p-8 text-center space-y-5">
           <MascotIllustration className="w-24 h-24 mx-auto" />
           <h1 className="font-display font-semibold text-2xl text-text">
@@ -203,7 +221,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-bg text-text flex items-center justify-center p-6">
+      <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-6">
         <div className="text-center space-y-3">
           <MascotIllustration className="w-24 h-24 mx-auto" />
           <p className="font-display font-semibold text-lg text-text">Setting things up…</p>
@@ -364,12 +382,16 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
             playMode={room.playMode}
             teamAName={room.teamAName}
             teamBName={room.teamBName}
+            lobbyTimerDurationSec={room.lobbyTimerDurationSec}
             questions={room.questions}
             onTitleChange={(nextTitle: string) =>
               send({ type: 'host:set_title', title: nextTitle })
             }
             onPlayModeChange={(playMode, teamAName, teamBName) =>
               send({ type: 'host:set_play_mode', playMode, teamAName, teamBName })
+            }
+            onLobbyTimerChange={(durationSec) =>
+              send({ type: 'host:set_lobby_timer', durationSec })
             }
             onChange={(next: QuestionInput[]) =>
               send({ type: 'host:set_questions', questions: next })
@@ -489,6 +511,98 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                   {shareUrlError}
                 </p>
               )}
+            </div>
+          </section>
+
+          {/* Responsive Waiting Timer Control Card */}
+          <section className="max-w-2xl w-full mx-auto rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-2">
+                  {room.lobbyEntryLocked ? (
+                    <Lock className="w-3.5 h-3.5 text-accent shrink-0" />
+                  ) : (
+                    <Clock className="w-3.5 h-3.5 text-accent shrink-0" />
+                  )}
+                  <span className="field-label">Waiting timer</span>
+                </div>
+                <p className="text-xs text-muted">
+                  {room.lobbyClosesAt
+                    ? 'Auto-starts when time hits zero · Late joins lock'
+                    : room.lobbyEntryLocked
+                      ? 'Doors closed — late joins are locked.'
+                      : 'Set a join window for people joining via link.'}
+                </p>
+              </div>
+
+              {room.lobbyClosesAt ? (
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  <span className="font-mono font-bold text-xl text-text tabular-nums pr-1">
+                    {lobbyCountdown.formattedMMSS}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => send({ type: 'host:extend_lobby_timer', addSec: 60 })}
+                    className="btn-secondary px-2.5 h-8 text-xs font-mono tabular-nums cursor-pointer whitespace-nowrap"
+                  >
+                    +1m
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => send({ type: 'host:set_lobby_timer', durationSec: null })}
+                    className="btn-ghost px-2.5 h-8 text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    Stop
+                  </button>
+                </div>
+              ) : room.lobbyEntryLocked ? (
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => send({ type: 'host:extend_lobby_timer', addSec: 60 })}
+                    className="btn-secondary px-3 h-8 text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    +1m &amp; reopen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => send({ type: 'host:set_lobby_timer', durationSec: null })}
+                    className="btn-ghost px-2.5 h-8 text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    Open doors
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {room.lobbyClosesAt && (
+              <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                <div
+                  className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                  style={{ width: `${Math.round(lobbyCountdown.progress * 100)}%` }}
+                />
+              </div>
+            )}
+
+            <div className="w-full grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1 rounded-[12px] bg-surface-2 min-w-0">
+              {LOBBY_TIMER_PRESETS.map((opt) => {
+                const isActive =
+                  opt.sec === null
+                    ? room.lobbyTimerDurationSec === null && !room.lobbyClosesAt && !room.lobbyEntryLocked
+                    : room.lobbyTimerDurationSec === opt.sec && Boolean(room.lobbyClosesAt);
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => send({ type: 'host:set_lobby_timer', durationSec: opt.sec })}
+                    className={`px-2 py-1.5 rounded-[9px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
+                      isActive ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -754,7 +868,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               </span>
               <div className="w-24 h-1.5 rounded-full bg-surface-2 overflow-hidden">
                 <div
-                  className="h-full bg-accent transition-all duration-200"
+                  className="h-full bg-progress-grad transition-all duration-200"
                   style={{ width: `${answeredPct}%` }}
                 />
               </div>

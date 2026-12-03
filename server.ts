@@ -57,14 +57,23 @@ async function startServer() {
       res.status(404).json({ ok: false, error: 'Room not found or expired.' });
       return;
     }
+    const canJoin = (room.status === 'setup' || room.status === 'lobby') && !room.lobbyEntryLocked;
     res.json({
       ok: true,
       code: room.code,
+      title: room.title,
       status: room.status,
       playersCount: room.players.size,
+      totalQuestions: room.questions.length,
+      currentQuestionNumber: room.currentQuestionIndex + 1,
       playMode: room.playMode,
       teamAName: room.teamAName,
       teamBName: room.teamBName,
+      lobbyClosesAt: room.lobbyClosesAt,
+      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+      lobbyEntryLocked: room.lobbyEntryLocked,
+      serverNow: Date.now(),
+      canJoin,
     });
   });
 
@@ -77,11 +86,23 @@ async function startServer() {
 
     const result = roomManager.joinPlayer(req.params.code, name, existingPlayerId, team);
     if (!result.ok) {
-      const status = 'needsTeam' in result && result.needsTeam ? 400 : 404;
+      const status =
+        'gameStarted' in result && result.gameStarted
+          ? 409
+          : 'needsTeam' in result && result.needsTeam
+            ? 400
+            : 404;
       res.status(status).json({
         ok: false,
         error: 'error' in result ? result.error : 'Unable to join room.',
         needsTeam: 'needsTeam' in result ? Boolean(result.needsTeam) : false,
+        gameStarted: 'gameStarted' in result ? Boolean(result.gameStarted) : false,
+        roomTitle: 'roomTitle' in result ? result.roomTitle : undefined,
+        roomStatus: 'roomStatus' in result ? result.roomStatus : undefined,
+        currentQuestionNumber:
+          'currentQuestionNumber' in result ? result.currentQuestionNumber : undefined,
+        totalQuestions: 'totalQuestions' in result ? result.totalQuestions : undefined,
+        playersCount: 'playersCount' in result ? result.playersCount : undefined,
       });
       return;
     }
@@ -204,6 +225,12 @@ async function startServer() {
             break;
           case 'host:open_lobby':
             result = roomManager.openLobby(meta.hostToken);
+            break;
+          case 'host:set_lobby_timer':
+            result = roomManager.setLobbyTimer(meta.hostToken, msg.durationSec);
+            break;
+          case 'host:extend_lobby_timer':
+            result = roomManager.extendLobbyTimer(meta.hostToken, msg.addSec);
             break;
           case 'host:edit_questions':
             result = roomManager.editQuestions(meta.hostToken);

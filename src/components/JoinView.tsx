@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { checkRoom, joinRoom, type RoomCheckResult } from '../lib/api';
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+import {
+  ApiRequestError,
+  checkRoom,
+  joinRoom,
+  type GameUnderwayInfo,
+  type RoomCheckResult,
+} from '../lib/api';
 import { getPlayerSession, savePlayerSession } from '../lib/storage';
+import { useTargetCountdown } from '../lib/useCountdown';
 import type { TeamId } from '../shared/types';
+import { GameUnderwayView } from './GameUnderwayView';
 
 interface JoinViewProps {
   initialCode?: string;
@@ -20,6 +28,7 @@ export function JoinView({
   const [roomInfo, setRoomInfo] = useState<RoomCheckResult | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamId | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [underwayInfo, setUnderwayInfo] = useState<GameUnderwayInfo | null>(null);
   const [joining, setJoining] = useState(false);
 
   useEffect(() => {
@@ -27,6 +36,7 @@ export function JoinView({
     if (cleanCode.length < 5 || cleanCode.length > 6) {
       setRoomInfo(null);
       setSelectedTeam(null);
+      setUnderwayInfo(null);
       return;
     }
 
@@ -39,9 +49,24 @@ export function JoinView({
           if (res.room.playMode !== 'team') {
             setSelectedTeam(null);
           }
+          const existing = getPlayerSession(cleanCode);
+          if (!res.room.canJoin && !existing) {
+            setUnderwayInfo({
+              code: res.room.code,
+              roomTitle: res.room.title,
+              roomStatus: res.room.status,
+              currentQuestionNumber: res.room.currentQuestionNumber,
+              totalQuestions: res.room.totalQuestions,
+              playersCount: res.room.playersCount,
+              lobbyEntryLocked: res.room.lobbyEntryLocked,
+            });
+          } else {
+            setUnderwayInfo(null);
+          }
         } else {
           setRoomInfo(null);
           setSelectedTeam(null);
+          setUnderwayInfo(null);
         }
       });
     }, 180);
@@ -51,6 +76,28 @@ export function JoinView({
       window.clearTimeout(timer);
     };
   }, [roomCode]);
+
+  const lobbyCountdown = useTargetCountdown({
+    targetAt: roomInfo?.lobbyClosesAt ?? null,
+    totalDurationSec: roomInfo?.lobbyTimerDurationSec ?? null,
+    serverNow: roomInfo?.serverNow ?? Date.now(),
+    active: Boolean(roomInfo?.canJoin && roomInfo?.lobbyClosesAt),
+  });
+
+  if (underwayInfo) {
+    return (
+      <GameUnderwayView
+        info={underwayInfo}
+        onTryAnotherCode={() => {
+          setUnderwayInfo(null);
+          setRoomInfo(null);
+          setRoomCode('');
+          setErrorMsg(null);
+        }}
+        onExitHome={onBack}
+      />
+    );
+  }
 
   const isTeamMode = roomInfo?.playMode === 'team';
   const teamMissing = Boolean(isTeamMode && !selectedTeam);
@@ -88,13 +135,27 @@ export function JoinView({
         setRoomInfo(currentInfo);
       }
 
+      const existing = getPlayerSession(cleanCode);
+      if (!currentInfo.canJoin && !existing) {
+        setUnderwayInfo({
+          code: currentInfo.code,
+          roomTitle: currentInfo.title,
+          roomStatus: currentInfo.status,
+          currentQuestionNumber: currentInfo.currentQuestionNumber,
+          totalQuestions: currentInfo.totalQuestions,
+          playersCount: currentInfo.playersCount,
+          lobbyEntryLocked: currentInfo.lobbyEntryLocked,
+        });
+        setJoining(false);
+        return;
+      }
+
       if (currentInfo.playMode === 'team' && !selectedTeam) {
         setErrorMsg('Pick a team first.');
         setJoining(false);
         return;
       }
 
-      const existing = getPlayerSession(cleanCode);
       const data = await joinRoom(cleanCode, {
         name: cleanName.slice(0, 16),
         existingPlayerId:
@@ -106,6 +167,11 @@ export function JoinView({
       savePlayerSession({ code: data.code, playerId: data.playerId, name: data.name });
       onNavigatePlay(data.code);
     } catch (err) {
+      if (err instanceof ApiRequestError && err.gameUnderway) {
+        setUnderwayInfo(err.gameUnderway);
+        setJoining(false);
+        return;
+      }
       setErrorMsg(
         err instanceof Error
           ? err.message
@@ -116,7 +182,7 @@ export function JoinView({
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col">
+    <div className="min-h-screen bg-ambient text-text flex flex-col">
       <header className="max-w-md w-full mx-auto px-6 py-6">
         <button
           type="button"
@@ -138,6 +204,26 @@ export function JoinView({
               Enter the room code from the host&apos;s screen.
             </p>
           </div>
+
+          {roomInfo?.canJoin && roomInfo.lobbyClosesAt && (
+            <div className="rounded-2xl border border-border bg-surface p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{roomInfo.title} · Doors close in</span>
+                </span>
+                <span className="font-mono font-bold text-sm text-text tabular-nums">
+                  {lobbyCountdown.formattedMMSS}
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                <div
+                  className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                  style={{ width: `${Math.round(lobbyCountdown.progress * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="card p-5 sm:p-6 space-y-4">
             <div>

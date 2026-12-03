@@ -83,6 +83,7 @@ export default function App() {
         key={route.code}
         code={route.code}
         onExitHome={() => navigate('/')}
+        onNavigateJoin={() => navigate('/join')}
       />
     );
   }

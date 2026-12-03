@@ -54,6 +54,9 @@ interface InternalRoom {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  lobbyEntryLocked: boolean;
   questions: Question[];
   currentQuestionIndex: number;
   questionStartedAt: number | null;
@@ -76,6 +79,9 @@ interface SerializedRoom {
   playMode?: PlayMode;
   teamAName?: string | null;
   teamBName?: string | null;
+  lobbyClosesAt?: number | null;
+  lobbyTimerDurationSec?: number | null;
+  lobbyEntryLocked?: boolean;
   questions: Array<Question & { scoring?: QuestionScoring }>;
   currentQuestionIndex: number;
   questionStartedAt: number | null;
@@ -165,6 +171,7 @@ export class RoomManager {
   private roomsByCode = new Map<string, InternalRoom>();
   private roomsByHostToken = new Map<string, InternalRoom>();
   private questionTimers = new Map<string, NodeJS.Timeout>();
+  private lobbyTimers = new Map<string, NodeJS.Timeout>();
   private hostSockets = new Map<string, Set<WebSocket>>();
   private screenSockets = new Map<string, Set<WebSocket>>();
   private playerSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> playerId -> sockets
@@ -197,6 +204,9 @@ export class RoomManager {
           playMode: room.playMode,
           teamAName: room.teamAName,
           teamBName: room.teamBName,
+          lobbyClosesAt: room.lobbyClosesAt,
+          lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+          lobbyEntryLocked: room.lobbyEntryLocked,
           questions: room.questions,
           currentQuestionIndex: room.currentQuestionIndex,
           questionStartedAt: room.questionStartedAt,
@@ -234,6 +244,9 @@ export class RoomManager {
           playMode: item.playMode === 'team' ? 'team' : 'individual',
           teamAName: item.teamAName ?? null,
           teamBName: item.teamBName ?? null,
+          lobbyClosesAt: item.lobbyClosesAt ?? null,
+          lobbyTimerDurationSec: item.lobbyTimerDurationSec ?? null,
+          lobbyEntryLocked: Boolean(item.lobbyEntryLocked),
           questions: (item.questions ?? []).map((q) => ({
             ...q,
             scoring: q.scoring === 'majority' ? 'majority' : 'correct',
@@ -265,6 +278,15 @@ export class RoomManager {
         };
         this.roomsByCode.set(room.code, room);
         this.roomsByHostToken.set(room.hostToken, room);
+
+        if (room.status === 'lobby' && room.lobbyClosesAt) {
+          const remaining = room.lobbyClosesAt - now;
+          if (remaining > 200) {
+            this.scheduleLobbyTimeout(room, remaining);
+          } else {
+            this.handleLobbyTimerExpired(room);
+          }
+        }
       }
     } catch {
       // Start fresh if snapshot unreadable
@@ -282,6 +304,7 @@ export class RoomManager {
 
   private destroyRoom(room: InternalRoom, reason: string) {
     this.clearQuestionTimer(room.code);
+    this.clearLobbyTimer(room.code);
     this.roomsByCode.delete(room.code);
     this.roomsByHostToken.delete(room.hostToken);
 
@@ -317,6 +340,59 @@ export class RoomManager {
   private touch(room: InternalRoom) {
     room.updatedAt = Date.now();
     this.scheduleSave();
+  }
+
+  private clearLobbyTimer(code: string) {
+    const existing = this.lobbyTimers.get(code);
+    if (existing) {
+      clearTimeout(existing);
+      this.lobbyTimers.delete(code);
+    }
+  }
+
+  private scheduleLobbyTimeout(room: InternalRoom, delayMs: number) {
+    this.clearLobbyTimer(room.code);
+    const expectedClosesAt = room.lobbyClosesAt;
+    const timer = setTimeout(() => {
+      this.lobbyTimers.delete(room.code);
+      if (room.status === 'lobby' && room.lobbyClosesAt === expectedClosesAt) {
+        this.handleLobbyTimerExpired(room);
+      }
+    }, Math.max(50, delayMs));
+    this.lobbyTimers.set(room.code, timer);
+  }
+
+  private handleLobbyTimerExpired(room: InternalRoom) {
+    this.clearLobbyTimer(room.code);
+    room.lobbyClosesAt = null;
+
+    if (room.status !== 'lobby') return;
+
+    let canAutoStart = room.questions.length >= MIN_QUESTIONS && room.players.size > 0;
+    if (canAutoStart && this.validateTeamSetup(room)) {
+      canAutoStart = false;
+    }
+    if (canAutoStart && room.playMode === 'team') {
+      let countA = 0;
+      let countB = 0;
+      for (const p of room.players.values()) {
+        if (p.team === 'A') countA++;
+        else if (p.team === 'B') countB++;
+      }
+      if (countA === 0 || countB === 0) {
+        canAutoStart = false;
+      }
+    }
+
+    if (canAutoStart) {
+      room.lobbyTimerDurationSec = null;
+      room.lobbyEntryLocked = false;
+      this.startGame(room.hostToken);
+    } else {
+      room.lobbyEntryLocked = true;
+      this.touch(room);
+      this.broadcastRoomState(room);
+    }
   }
 
   private clearQuestionTimer(code: string) {
@@ -360,6 +436,9 @@ export class RoomManager {
       playMode: 'individual',
       teamAName: null,
       teamBName: null,
+      lobbyClosesAt: null,
+      lobbyTimerDurationSec: null,
+      lobbyEntryLocked: false,
       questions: [],
       currentQuestionIndex: 0,
       questionStartedAt: null,
@@ -412,7 +491,17 @@ export class RoomManager {
     rawTeam?: TeamId,
   ):
     | { ok: true; playerId: string; name: string; code: string; team: TeamId | null }
-    | { ok: false; error: string; needsTeam?: boolean } {
+    | {
+        ok: false;
+        error: string;
+        needsTeam?: boolean;
+        gameStarted?: boolean;
+        roomTitle?: string;
+        roomStatus?: RoomStatus;
+        currentQuestionNumber?: number;
+        totalQuestions?: number;
+        playersCount?: number;
+      } {
     const room = this.getRoomByCode(code);
     if (!room) {
       return {
@@ -440,6 +529,23 @@ export class RoomManager {
           team: existing.team,
         };
       }
+    }
+
+    const isOpenForNewPlayers =
+      (room.status === 'setup' || room.status === 'lobby') && !room.lobbyEntryLocked;
+    if (!isOpenForNewPlayers) {
+      return {
+        ok: false,
+        error: room.lobbyEntryLocked
+          ? 'Doors closed — the waiting timer ended.'
+          : 'This round is already underway.',
+        gameStarted: true,
+        roomTitle: room.title,
+        roomStatus: room.status,
+        currentQuestionNumber: room.currentQuestionIndex + 1,
+        totalQuestions: room.questions.length,
+        playersCount: room.players.size,
+      };
     }
 
     if (room.playMode === 'team' && !validTeam) {
@@ -667,6 +773,73 @@ export class RoomManager {
       return { ok: false, error: teamErr };
     }
     room.status = 'lobby';
+    room.lobbyEntryLocked = false;
+    if (room.lobbyTimerDurationSec && !room.lobbyClosesAt) {
+      room.lobbyClosesAt = Date.now() + room.lobbyTimerDurationSec * 1000;
+      this.scheduleLobbyTimeout(room, room.lobbyTimerDurationSec * 1000);
+    }
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public setLobbyTimer(
+    hostToken: string,
+    durationSec: number | null,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByHostToken(hostToken);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: false, error: 'Lobby timer can only be changed before the round starts.' };
+    }
+
+    this.clearLobbyTimer(room.code);
+    room.lobbyEntryLocked = false;
+
+    if (durationSec === null || !Number.isFinite(durationSec) || durationSec <= 0) {
+      room.lobbyClosesAt = null;
+      room.lobbyTimerDurationSec = null;
+      this.touch(room);
+      this.broadcastRoomState(room);
+      return { ok: true };
+    }
+
+    const clampedSec = Math.max(15, Math.min(1800, Math.round(durationSec)));
+    room.lobbyTimerDurationSec = clampedSec;
+    if (room.status === 'lobby') {
+      const delayMs = clampedSec * 1000;
+      room.lobbyClosesAt = Date.now() + delayMs;
+      this.scheduleLobbyTimeout(room, delayMs);
+    } else {
+      room.lobbyClosesAt = null;
+    }
+
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public extendLobbyTimer(
+    hostToken: string,
+    addSec: number,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByHostToken(hostToken);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.status !== 'lobby') {
+      return { ok: false, error: 'Can only extend waiting timer in the lobby.' };
+    }
+
+    const clampedAdd = Math.max(15, Math.min(600, Math.round(addSec)));
+    const now = Date.now();
+    const base = room.lobbyClosesAt && room.lobbyClosesAt > now ? room.lobbyClosesAt : now;
+    const nextClosesAt = base + clampedAdd * 1000;
+    const totalRemainingSec = Math.max(15, Math.ceil((nextClosesAt - now) / 1000));
+
+    room.lobbyClosesAt = nextClosesAt;
+    room.lobbyTimerDurationSec = Math.max(room.lobbyTimerDurationSec ?? totalRemainingSec, totalRemainingSec);
+    room.lobbyEntryLocked = false;
+    this.scheduleLobbyTimeout(room, nextClosesAt - now);
+
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };
@@ -676,6 +849,9 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     this.clearQuestionTimer(room.code);
+    this.clearLobbyTimer(room.code);
+    room.lobbyClosesAt = null;
+    room.lobbyEntryLocked = false;
     room.status = 'setup';
     room.isPaused = false;
     room.pausedRemainingMs = null;
@@ -714,6 +890,11 @@ export class RoomManager {
         };
       }
     }
+
+    this.clearLobbyTimer(room.code);
+    room.lobbyClosesAt = null;
+    room.lobbyTimerDurationSec = null;
+    room.lobbyEntryLocked = false;
 
     // Reset scores & answers for a clean run
     room.answers = [];
@@ -835,6 +1016,9 @@ export class RoomManager {
 
   private finishGame(room: InternalRoom) {
     this.clearQuestionTimer(room.code);
+    this.clearLobbyTimer(room.code);
+    room.lobbyClosesAt = null;
+    room.lobbyEntryLocked = false;
     room.status = 'finished';
     room.isPaused = false;
     room.pausedRemainingMs = null;
@@ -853,6 +1037,10 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     this.clearQuestionTimer(room.code);
+    this.clearLobbyTimer(room.code);
+    room.lobbyClosesAt = null;
+    room.lobbyTimerDurationSec = null;
+    room.lobbyEntryLocked = false;
     room.roundNumber += 1;
     room.answers = [];
     room.revealedWinningIndices = {};
@@ -1130,6 +1318,9 @@ export class RoomManager {
       playMode: room.playMode,
       teamAName: room.teamAName,
       teamBName: room.teamBName,
+      lobbyClosesAt: room.lobbyClosesAt,
+      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+      lobbyEntryLocked: room.lobbyEntryLocked,
       questions: room.questions,
       currentQuestionIndex: room.currentQuestionIndex,
       questionStartedAt: room.questionStartedAt,
@@ -1186,6 +1377,9 @@ export class RoomManager {
       playMode: room.playMode,
       teamAName: room.teamAName,
       teamBName: room.teamBName,
+      lobbyClosesAt: room.lobbyClosesAt,
+      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+      lobbyEntryLocked: room.lobbyEntryLocked,
       me: {
         id: player.id,
         name: player.name,
@@ -1289,6 +1483,9 @@ export class RoomManager {
       playMode: room.playMode,
       teamAName: room.teamAName,
       teamBName: room.teamBName,
+      lobbyClosesAt: room.lobbyClosesAt,
+      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+      lobbyEntryLocked: room.lobbyEntryLocked,
       totalQuestions: room.questions.length,
       currentQuestionIndex: room.currentQuestionIndex,
       currentQuestion: q

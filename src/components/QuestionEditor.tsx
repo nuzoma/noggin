@@ -21,6 +21,7 @@ interface QuestionEditorProps {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  lobbyTimerDurationSec: number | null;
   questions: Question[];
   onTitleChange: (nextTitle: string) => void;
   onPlayModeChange: (
@@ -28,6 +29,7 @@ interface QuestionEditorProps {
     teamAName: string | null,
     teamBName: string | null,
   ) => void;
+  onLobbyTimerChange: (durationSec: number | null) => void;
   onChange: (next: QuestionInput[]) => void;
   onOpenLobby: () => void;
 }
@@ -35,6 +37,14 @@ interface QuestionEditorProps {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const MIN_QUESTIONS = 10;
 const MAX_QUESTIONS = 50;
+const LOBBY_TIMER_PRESETS: { label: string; sec: number | null }[] = [
+  { label: 'Off', sec: null },
+  { label: '1m', sec: 60 },
+  { label: '2m', sec: 120 },
+  { label: '3m', sec: 180 },
+  { label: '5m', sec: 300 },
+  { label: '10m', sec: 600 },
+];
 
 export function QuestionEditor({
   roomCode,
@@ -42,9 +52,11 @@ export function QuestionEditor({
   playMode,
   teamAName,
   teamBName,
+  lobbyTimerDurationSec,
   questions,
   onTitleChange,
   onPlayModeChange,
+  onLobbyTimerChange,
   onChange,
   onOpenLobby,
 }: QuestionEditorProps) {
@@ -496,6 +508,35 @@ export function QuestionEditor({
             )}
           </div>
         )}
+
+        {/* Lobby join window preset */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-border/70 min-w-0">
+          <div className="min-w-0">
+            <span className="field-label block">Lobby timer</span>
+            <span className="text-xs text-muted">
+              {lobbyTimerDurationSec
+                ? `Doors lock & round starts ${Math.round(lobbyTimerDurationSec / 60)}m after opening lobby.`
+                : 'Wait for players manually before starting.'}
+            </span>
+          </div>
+          <div className="w-full sm:w-auto grid grid-cols-6 sm:inline-flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 min-w-0 shrink-0">
+            {LOBBY_TIMER_PRESETS.map((opt) => {
+              const active = lobbyTimerDurationSec === opt.sec;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => onLobbyTimerChange(opt.sec)}
+                  className={`px-2.5 py-1.5 sm:py-1 rounded-[9px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
+                    active ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {toastMsg && (
@@ -793,14 +834,14 @@ export function QuestionEditor({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
-              <div className="flex items-center gap-1 p-1 rounded-[12px] bg-surface-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border min-w-0">
+              <div className="w-full sm:w-auto grid grid-cols-5 sm:inline-flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 min-w-0">
                 {[5, 10, 15, 20, 30].map((sec) => (
                   <button
                     key={sec}
                     type="button"
                     onClick={() => setTimeLimitSec(sec)}
-                    className={`px-2.5 py-1 rounded-[8px] text-xs font-mono font-semibold tabular-nums transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 sm:py-1 rounded-[8px] text-xs font-mono font-semibold text-center tabular-nums transition-colors cursor-pointer min-w-0 ${
                       timeLimitSec === sec
                         ? 'bg-accent text-on-accent'
                         : 'text-muted hover:text-text'
@@ -813,7 +854,7 @@ export function QuestionEditor({
 
               <button
                 type="submit"
-                className="btn-primary inline-flex items-center gap-1.5 px-5 h-11 text-sm cursor-pointer whitespace-nowrap shrink-0"
+                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 h-11 text-sm cursor-pointer whitespace-nowrap shrink-0"
               >
                 {editingIndex !== null ? 'Save edit' : 'Add question'}
               </button>

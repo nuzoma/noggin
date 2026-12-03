@@ -1,40 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas — crisp mineral alabaster */
-  --bg:         #F6F7F5;
+  /* Canvas — crisp luminous studio pearl */
+  --bg:         #F6F6F9;
   --surface:    #FFFFFF;
-  --surface-2:  #ECEEE9;
+  --surface-2:  #ECEEF3;
 
-  /* Text — deep botanical obsidian hierarchy */
-  --text:       #161917;
-  --text-muted: #565D58;
-  --text-faint: #8B938D;
-  --cast-text:  #161917;
+  /* Text — warm obsidian ink hierarchy */
+  --text:       #15141A;
+  --text-muted: #565461;
+  --text-faint: #8C8998;
+  --cast-text:  #15141A;
 
   /* Border — whisper hairline */
-  --border:     #E0E3DC;
+  --border:     #E2E1EA;
 
-  /* Accent — Deep Forest Pine (matured, zero generic blue) */
-  --accent:           #156150;
-  --accent-hover:     #104D3F;
-  --accent-soft:      #E8F3F0;
+  /* Accent — Solar Tangerine-Ruby Studio (zero generic SaaS blue) */
+  --accent:           #D94E0F;
+  --accent-hover:     #BD4109;
+  --accent-soft:      #FEF1E8;
   --btn-primary-text: #FFFFFF;
 
-  /* Mature option index hues (A Pine, B Ochre, C Mulberry, D Plum) */
-  --opt-a:      #156150;
-  --opt-a-soft: #E8F3F0;
-  --opt-b:      #B97808;
-  --opt-b-soft: #FCF4E4;
-  --opt-c:      #9E345A;
-  --opt-c-soft: #FAEDF2;
-  --opt-d:      #5B479C;
-  --opt-d-soft: #F1EEFA;
+  /* Signature luminous gradients */
+  --accent-grad:       linear-gradient(135deg, #EA5B0C 0%, #D93E26 55%, #BE204D 100%);
+  --accent-grad-hover: linear-gradient(135deg, #D54E08 0%, #C2321D 55%, #A61942 100%);
+  --progress-grad:     linear-gradient(90deg, #F59E0B 0%, #EA580C 52%, #E11D48 100%);
+
+  /* Jewel option hues (A Coral-Rose, B Jade-Emerald, C Solar-Amber, D Royal-Violet) */
+  --opt-a:      #DC264E;
+  --opt-a-soft: #FFF0F3;
+  --opt-a-grad: linear-gradient(135deg, #F43F5E 0%, #CE1B46 100%);
+  --opt-a-ink:  #FFFFFF;
+
+  --opt-b:      #0D9488;
+  --opt-b-soft: #ECFDF8;
+  --opt-b-grad: linear-gradient(135deg, #10B981 0%, #0F766E 100%);
+  --opt-b-ink:  #FFFFFF;
+
+  --opt-c:      #D97706;
+  --opt-c-soft: #FEF7E6;
+  --opt-c-grad: linear-gradient(135deg, #FBBF24 0%, #EA580C 100%);
+  --opt-c-ink:  #17120C;
+
+  --opt-d:      #7C3AED;
+  --opt-d-soft: #F3EFFE;
+  --opt-d-grad: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+  --opt-d-ink:  #FFFFFF;
 
   /* Semantic */
-  --success:      #16A34A;
+  --success:      #15803D;
   --success-soft: #ECFDF3;
-  --danger:       #D93843;
+  --danger:       #D92D42;
   --danger-soft:  #FEF1F2;
   --warning:      #D97706;
   --warning-soft: #FEF7E6;
@@ -61,35 +77,50 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #0E1211;
-    --surface:    #161C1A;
-    --surface-2:  #1F2724;
+    --bg:         #0B0D11;
+    --surface:    #14171F;
+    --surface-2:  #1D222D;
 
-    --text:       #F0F4F2;
-    --text-muted: #9AA6A0;
-    --text-faint: #65706B;
-    --cast-text:  #F0F4F2;
+    --text:       #F4F3F8;
+    --text-muted: #A1A0B0;
+    --text-faint: #6B6A7A;
+    --cast-text:  #F4F3F8;
 
-    --border:     #2A3430;
+    --border:     #272C3A;
 
-    --accent:           #34C7A5;
-    --accent-hover:     #28B393;
-    --accent-soft:      #132D27;
-    --btn-primary-text: #0A1714;
+    --accent:           #F5A623;
+    --accent-hover:     #FBBF24;
+    --accent-soft:      #291E0F;
+    --btn-primary-text: #120D06;
 
-    --opt-a:      #34C7A5;
-    --opt-a-soft: #132D27;
-    --opt-b:      #F5B041;
-    --opt-b-soft: #2E2210;
-    --opt-c:      #F06A93;
-    --opt-c-soft: #311722;
-    --opt-d:      #9E8CFF;
-    --opt-d-soft: #221D38;
+    --accent-grad:       linear-gradient(135deg, #FBBF24 0%, #F58B1E 55%, #EA580C 100%);
+    --accent-grad-hover: linear-gradient(135deg, #FCD34D 0%, #FB923C 55%, #F97316 100%);
+    --progress-grad:     linear-gradient(90deg, #FBBF24 0%, #FB7185 58%, #A855F7 100%);
+
+    --opt-a:      #FB7185;
+    --opt-a-soft: #2E131B;
+    --opt-a-grad: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+    --opt-a-ink:  #FFFFFF;
+
+    --opt-b:      #34D399;
+    --opt-b-soft: #102B23;
+    --opt-b-grad: linear-gradient(135deg, #34D399 0%, #0D9488 100%);
+    --opt-b-ink:  #071A15;
+
+    --opt-c:      #FBBF24;
+    --opt-c-soft: #2C200E;
+    --opt-c-grad: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
+    --opt-c-ink:  #17120C;
+
+    --opt-d:      #A78BFA;
+    --opt-d-soft: #211A38;
+    --opt-d-grad: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+    --opt-d-ink:  #FFFFFF;
 
     --success:      #34D399;
     --success-soft: #102B22;
-    --danger:       #F87171;
-    --danger-soft:  #2D161A;
+    --danger:       #FB7185;
+    --danger-soft:  #2D161C;
     --warning:      #FBBF24;
     --warning-soft: #2D2211;
   }
@@ -141,25 +172,69 @@
   }
 }
 
-/* Subtle celebratory pine wash on final podium only */
+/* Luminous studio ambient backdrop — subtle Solar Amber + Emerald glow */
+.bg-ambient {
+  background:
+    radial-gradient(960px 480px at 10% -10%, rgba(234, 91, 12, 0.085) 0%, transparent 62%),
+    radial-gradient(880px 440px at 90% -8%, rgba(16, 185, 129, 0.075) 0%, transparent 60%),
+    var(--bg);
+}
+
+/* Celebratory gradient aura on final podium */
 .bg-podium {
   background:
-    radial-gradient(900px 420px at 50% -12%, rgba(21, 97, 80, 0.08) 0%, transparent 72%),
+    radial-gradient(920px 440px at 50% -12%, rgba(245, 158, 11, 0.14) 0%, transparent 68%),
+    radial-gradient(760px 380px at 14% 4%, rgba(225, 29, 72, 0.07) 0%, transparent 62%),
+    radial-gradient(760px 380px at 88% 4%, rgba(16, 185, 129, 0.075) 0%, transparent 62%),
+    var(--bg);
+}
+
+/* Gate screen gradient backdrop */
+.bg-gate {
+  background:
+    radial-gradient(860px 440px at 50% -8%, rgba(234, 91, 12, 0.13) 0%, transparent 66%),
+    radial-gradient(700px 380px at 85% 95%, rgba(124, 58, 237, 0.08) 0%, transparent 60%),
     var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
+  .bg-ambient {
+    background:
+      radial-gradient(960px 480px at 10% -10%, rgba(245, 166, 35, 0.13) 0%, transparent 62%),
+      radial-gradient(880px 440px at 90% -8%, rgba(52, 211, 153, 0.095) 0%, transparent 60%),
+      var(--bg);
+  }
   .bg-podium {
     background:
-      radial-gradient(900px 420px at 50% -12%, rgba(52, 199, 165, 0.13) 0%, transparent 72%),
+      radial-gradient(920px 460px at 50% -12%, rgba(251, 191, 36, 0.18) 0%, transparent 68%),
+      radial-gradient(760px 380px at 14% 4%, rgba(251, 113, 133, 0.1) 0%, transparent 62%),
+      radial-gradient(760px 380px at 88% 4%, rgba(52, 211, 153, 0.1) 0%, transparent 62%),
+      var(--bg);
+  }
+  .bg-gate {
+    background:
+      radial-gradient(860px 440px at 50% -8%, rgba(245, 166, 35, 0.16) 0%, transparent 66%),
+      radial-gradient(700px 380px at 85% 95%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
       var(--bg);
   }
 }
 
 .cast-mode {
-  background: var(--bg);
+  background:
+    radial-gradient(960px 480px at 10% -10%, rgba(234, 91, 12, 0.085) 0%, transparent 62%),
+    radial-gradient(880px 440px at 90% -8%, rgba(16, 185, 129, 0.075) 0%, transparent 60%),
+    var(--bg);
   color: var(--cast-text);
   --text: var(--cast-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cast-mode {
+    background:
+      radial-gradient(960px 480px at 10% -10%, rgba(245, 166, 35, 0.13) 0%, transparent 62%),
+      radial-gradient(880px 440px at 90% -8%, rgba(52, 211, 153, 0.095) 0%, transparent 60%),
+      var(--bg);
+  }
 }
 
 /* Typography helpers */
@@ -193,17 +268,26 @@
   border-bottom: none;
 }
 
-/* Buttons — zero shadows, crisp Cobalt primary */
+/* Accent gradient bar utility */
+.bg-accent-grad {
+  background: var(--accent-grad);
+  color: var(--btn-primary-text);
+}
+.bg-progress-grad {
+  background: var(--progress-grad);
+}
+
+/* Buttons — zero shadows, luminous gradient primary */
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-grad);
   color: var(--btn-primary-text);
   border-radius: 14px;
-  font-weight: 500;
+  font-weight: 600;
   border: none;
-  transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, transform 120ms ease;
+  transition: filter 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--accent-grad-hover);
 }
 .btn-primary:disabled {
   background: var(--surface-2);
@@ -238,22 +322,22 @@
   color: var(--text);
 }
 
-/* Option index badges — matured color coding for A/B/C/D */
+/* Jewel gradient option index badges */
 .opt-badge-0 {
-  background: var(--opt-a-soft);
-  color: var(--opt-a);
+  background: var(--opt-a-grad);
+  color: var(--opt-a-ink);
 }
 .opt-badge-1 {
-  background: var(--opt-b-soft);
-  color: var(--opt-b);
+  background: var(--opt-b-grad);
+  color: var(--opt-b-ink);
 }
 .opt-badge-2 {
-  background: var(--opt-c-soft);
-  color: var(--opt-c);
+  background: var(--opt-c-grad);
+  color: var(--opt-c-ink);
 }
 .opt-badge-3 {
-  background: var(--opt-d-soft);
-  color: var(--opt-d);
+  background: var(--opt-d-grad);
+  color: var(--opt-d-ink);
 }
 
 /* Player answer buttons */
@@ -329,7 +413,7 @@
   border-bottom: none;
 }
 .lb-row--1st {
-  background: var(--accent-soft);
+  background: linear-gradient(90deg, var(--accent-soft) 0%, var(--surface) 92%);
   border-bottom: 1px solid var(--border);
 }
 .lb-row--2nd {
@@ -341,19 +425,19 @@
   outline-offset: -1.5px;
 }
 
-/* Podium blocks — refined cobalt gold/silver/bronze tones */
+/* Podium blocks — luminous gradient medals */
 .medal--gold {
   color: var(--accent);
-  background: var(--accent-soft);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
   border-color: var(--accent);
 }
 .medal--silver {
   color: var(--opt-b);
-  background: var(--opt-b-soft);
+  background: linear-gradient(180deg, var(--opt-b-soft) 0%, var(--surface) 100%);
 }
 .medal--bronze {
-  color: var(--opt-c);
-  background: var(--opt-c-soft);
+  color: var(--opt-a);
+  background: linear-gradient(180deg, var(--opt-a-soft) 0%, var(--surface) 100%);
 }
 
 .tabular-nums {

@@ -31,12 +31,12 @@ function readConfettiPalette(): string[] {
   const styles = getComputedStyle(document.documentElement);
   const get = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return [
-    get('--accent', '#156150'),
-    get('--opt-b', '#B97808'),
-    get('--opt-c', '#9E345A'),
-    get('--opt-d', '#5B479C'),
-    get('--success', '#16A34A'),
-    get('--danger', '#D93843'),
+    get('--accent', '#D94E0F'),
+    get('--opt-a', '#DC264E'),
+    get('--opt-b', '#0D9488'),
+    get('--opt-c', '#D97706'),
+    get('--opt-d', '#7C3AED'),
+    get('--success', '#15803D'),
   ];
 }
 

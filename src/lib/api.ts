@@ -2,15 +2,32 @@ import type { HostRoomView, WSServerMessage } from '../shared/types';
 
 export type ApiErrorKind = 'auth' | 'http' | 'network' | 'validation';
 
+export interface GameUnderwayInfo {
+  code: string;
+  roomTitle: string;
+  roomStatus: string;
+  currentQuestionNumber: number;
+  totalQuestions: number;
+  playersCount: number;
+  lobbyEntryLocked?: boolean;
+}
+
 export class ApiRequestError extends Error {
   public readonly kind: ApiErrorKind;
   public readonly status?: number;
+  public readonly gameUnderway?: GameUnderwayInfo;
 
-  constructor(kind: ApiErrorKind, message: string, status?: number) {
+  constructor(
+    kind: ApiErrorKind,
+    message: string,
+    status?: number,
+    gameUnderway?: GameUnderwayInfo,
+  ) {
     super(message);
     this.name = 'ApiRequestError';
     this.kind = kind;
     this.status = status;
+    this.gameUnderway = gameUnderway;
   }
 }
 
@@ -244,11 +261,19 @@ export async function createRoom(): Promise<{ code: string; hostToken: string }>
 
 export interface RoomCheckResult {
   code: string;
+  title: string;
   status: string;
   playersCount: number;
+  totalQuestions: number;
+  currentQuestionNumber: number;
   playMode: 'individual' | 'team';
   teamAName: string | null;
   teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  lobbyEntryLocked: boolean;
+  serverNow: number;
+  canJoin: boolean;
 }
 
 export async function checkRoom(
@@ -267,23 +292,44 @@ export async function checkRoom(
     const data = await parseApiJson<{
       ok: boolean;
       code?: string;
+      title?: string;
       status?: string;
       playersCount?: number;
+      totalQuestions?: number;
+      currentQuestionNumber?: number;
       playMode?: 'individual' | 'team';
       teamAName?: string | null;
       teamBName?: string | null;
+      lobbyClosesAt?: number | null;
+      lobbyTimerDurationSec?: number | null;
+      lobbyEntryLocked?: boolean;
+      serverNow?: number;
+      canJoin?: boolean;
       error?: string;
     }>(res);
     if (res.ok && data.ok && data.code) {
+      const status = data.status ?? 'lobby';
+      const lobbyEntryLocked = Boolean(data.lobbyEntryLocked);
       return {
         ok: true,
         room: {
           code: data.code,
-          status: data.status ?? 'lobby',
+          title: data.title ?? 'Trivia round',
+          status,
           playersCount: data.playersCount ?? 0,
+          totalQuestions: data.totalQuestions ?? 0,
+          currentQuestionNumber: data.currentQuestionNumber ?? 1,
           playMode: data.playMode === 'team' ? 'team' : 'individual',
           teamAName: data.teamAName ?? null,
           teamBName: data.teamBName ?? null,
+          lobbyClosesAt: data.lobbyClosesAt ?? null,
+          lobbyTimerDurationSec: data.lobbyTimerDurationSec ?? null,
+          lobbyEntryLocked,
+          serverNow: data.serverNow ?? Date.now(),
+          canJoin:
+            typeof data.canJoin === 'boolean'
+              ? data.canJoin
+              : (status === 'setup' || status === 'lobby') && !lobbyEntryLocked,
         },
       };
     }
@@ -320,15 +366,34 @@ export async function joinRoom(
         name?: string;
         team?: 'A' | 'B' | null;
         error?: string;
+        gameStarted?: boolean;
+        roomTitle?: string;
+        roomStatus?: string;
+        currentQuestionNumber?: number;
+        totalQuestions?: number;
+        playersCount?: number;
       }>(res);
 
       if (!res.ok || !data.ok || !data.code || !data.playerId || !data.name) {
         const isClientRejection = res.status >= 400 && res.status < 500;
+        const gameUnderway: GameUnderwayInfo | undefined =
+          res.status === 409 || data.gameStarted
+            ? {
+                code: code.toUpperCase(),
+                roomTitle: data.roomTitle || 'Live round',
+                roomStatus: data.roomStatus || 'question',
+                currentQuestionNumber: data.currentQuestionNumber ?? 1,
+                totalQuestions: data.totalQuestions ?? 0,
+                playersCount: data.playersCount ?? 0,
+                lobbyEntryLocked: data.roomStatus === 'lobby',
+              }
+            : undefined;
         throw new ApiRequestError(
           isClientRejection ? 'validation' : 'http',
           data.error ||
             "That code didn't work. Double-check with the host — codes are 5–6 letters.",
           res.status,
+          gameUnderway,
         );
       }
 

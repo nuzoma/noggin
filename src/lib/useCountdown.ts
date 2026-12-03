@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface UseCountdownParams {
   questionStartedAt: number | null;
@@ -17,7 +17,11 @@ export function useCountdown({
   pausedRemainingMs,
   active,
 }: UseCountdownParams) {
-  const [clockOffset] = useState(() => serverNow - Date.now());
+  const clockOffsetRef = useRef(serverNow - Date.now());
+  useEffect(() => {
+    clockOffsetRef.current = serverNow - Date.now();
+  }, [serverNow]);
+
   const totalMs = Math.max(1000, timeLimitSec * 1000);
 
   const computeRemaining = () => {
@@ -27,7 +31,7 @@ export function useCountdown({
     if (!active || !questionStartedAt) {
       return totalMs;
     }
-    const serverCurrent = Date.now() + clockOffset;
+    const serverCurrent = Date.now() + clockOffsetRef.current;
     const elapsed = serverCurrent - questionStartedAt;
     return Math.max(0, totalMs - elapsed);
   };
@@ -51,4 +55,52 @@ export function useCountdown({
   const formatted = `00:${String(Math.max(0, remainingSec)).padStart(2, '0')}`;
 
   return { remainingMs, remainingSec, progress, formatted };
+}
+
+interface UseTargetCountdownParams {
+  targetAt: number | null;
+  totalDurationSec?: number | null;
+  serverNow: number;
+  active: boolean;
+}
+
+export function useTargetCountdown({
+  targetAt,
+  totalDurationSec,
+  serverNow,
+  active,
+}: UseTargetCountdownParams) {
+  const clockOffsetRef = useRef(serverNow - Date.now());
+  useEffect(() => {
+    clockOffsetRef.current = serverNow - Date.now();
+  }, [serverNow]);
+
+  const computeRemaining = () => {
+    if (!active || !targetAt) return 0;
+    const serverCurrent = Date.now() + clockOffsetRef.current;
+    return Math.max(0, targetAt - serverCurrent);
+  };
+
+  const [remainingMs, setRemainingMs] = useState<number>(computeRemaining);
+
+  useEffect(() => {
+    setRemainingMs(computeRemaining());
+    if (!active || !targetAt) return;
+
+    const interval = window.setInterval(() => {
+      setRemainingMs(computeRemaining());
+    }, 200);
+
+    return () => window.clearInterval(interval);
+  }, [targetAt, serverNow, active]);
+
+  const remainingSec = Math.ceil(remainingMs / 1000);
+  const totalMs = Math.max(1000, (totalDurationSec ?? Math.max(1, remainingSec)) * 1000);
+  const progress = targetAt && active ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 0;
+
+  const mins = Math.floor(Math.max(0, remainingSec) / 60);
+  const secs = Math.max(0, remainingSec) % 60;
+  const formattedMMSS = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  return { remainingMs, remainingSec, progress, formattedMMSS };
 }

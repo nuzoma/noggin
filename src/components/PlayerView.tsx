@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Clock, Lock, PauseCircle, X } from 'lucide-react';
 import type { PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
-import { checkRoom, joinRoom, type RoomCheckResult } from '../lib/api';
+import {
+  ApiRequestError,
+  checkRoom,
+  joinRoom,
+  type GameUnderwayInfo,
+  type RoomCheckResult,
+} from '../lib/api';
 import { clearPlayerSession, getPlayerSession, savePlayerSession } from '../lib/storage';
 import { playFanfare, playLockIn, playReveal } from '../lib/sound';
-import { useCountdown } from '../lib/useCountdown';
+import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
 import { ConfettiBurst } from './ConfettiBurst';
+import { GameUnderwayView } from './GameUnderwayView';
 import { LobbyCanvas } from './LobbyCanvas';
 import {
   CountdownTimer,
@@ -17,6 +24,7 @@ import {
 interface PlayerViewProps {
   code: string;
   onExitHome: () => void;
+  onNavigateJoin: () => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
@@ -44,16 +52,17 @@ function formatNameList(names: string[]): string {
 }
 
 function getPlayerStateClasses(status: RoomStatus): string {
-  return status === 'finished' ? 'bg-podium' : 'bg-bg';
+  return status === 'finished' ? 'bg-podium' : 'bg-ambient';
 }
 
-export function PlayerView({ code, onExitHome }: PlayerViewProps) {
+export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps) {
   const normalizedCode = code.toUpperCase();
   const [session, setSession] = useState(() => getPlayerSession(normalizedCode));
   const [nameInput, setNameInput] = useState('');
   const [quickRoomInfo, setQuickRoomInfo] = useState<RoomCheckResult | null>(null);
   const [quickTeam, setQuickTeam] = useState<TeamId | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [underwayInfo, setUnderwayInfo] = useState<GameUnderwayInfo | null>(null);
   const [joining, setJoining] = useState(false);
 
   const [view, setView] = useState<PlayerRoomView | null>(null);
@@ -69,6 +78,17 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
       if (cancelled) return;
       if (res.ok) {
         setQuickRoomInfo(res.room);
+        if (!res.room.canJoin) {
+          setUnderwayInfo({
+            code: res.room.code,
+            roomTitle: res.room.title,
+            roomStatus: res.room.status,
+            currentQuestionNumber: res.room.currentQuestionNumber,
+            totalQuestions: res.room.totalQuestions,
+            playersCount: res.room.playersCount,
+            lobbyEntryLocked: res.room.lobbyEntryLocked,
+          });
+        }
       } else if (res.error) {
         setJoinError(res.error);
       }
@@ -118,6 +138,20 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
     active: view?.status === 'question',
   });
 
+  const quickLobbyCountdown = useTargetCountdown({
+    targetAt: quickRoomInfo?.lobbyClosesAt ?? null,
+    totalDurationSec: quickRoomInfo?.lobbyTimerDurationSec ?? null,
+    serverNow: quickRoomInfo?.serverNow ?? Date.now(),
+    active: !session && Boolean(quickRoomInfo?.canJoin && quickRoomInfo?.lobbyClosesAt),
+  });
+
+  const activeLobbyCountdown = useTargetCountdown({
+    targetAt: view?.lobbyClosesAt ?? null,
+    totalDurationSec: view?.lobbyTimerDurationSec ?? null,
+    serverNow: view?.serverNow ?? Date.now(),
+    active: view?.status === 'lobby' && Boolean(view?.lobbyClosesAt),
+  });
+
   const isQuickTeamMode = quickRoomInfo?.playMode === 'team';
   const quickTeamMissing = Boolean(isQuickTeamMode && !quickTeam);
 
@@ -144,6 +178,11 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
       savePlayerSession(nextSession);
       setSession(nextSession);
     } catch (err) {
+      if (err instanceof ApiRequestError && err.gameUnderway) {
+        setUnderwayInfo(err.gameUnderway);
+        setJoining(false);
+        return;
+      }
       setJoinError(
         err instanceof Error
           ? err.message
@@ -155,7 +194,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
 
   if (terminatedMsg) {
     return (
-      <div className="min-h-screen bg-bg text-text flex items-center justify-center p-5">
+      <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-5">
         <div className="bg-surface rounded-3xl border border-border max-w-sm w-full p-7 text-center space-y-4">
           <MascotIllustration className="w-24 h-24 mx-auto" />
           <h1 className="font-display font-semibold text-xl text-text">
@@ -174,18 +213,51 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
     );
   }
 
+  // Stylish Game Underway / Doors Closed gate for new joiners
+  if (!session && underwayInfo) {
+    return (
+      <GameUnderwayView
+        info={underwayInfo}
+        onTryAnotherCode={onNavigateJoin}
+        onExitHome={onExitHome}
+      />
+    );
+  }
+
   // Direct link name entry when player hasn't joined this room yet
   if (!session) {
     return (
-      <div className="min-h-screen bg-bg text-text flex flex-col">
+      <div className="min-h-screen bg-ambient text-text flex flex-col">
         <div className="flex-1 max-w-md w-full mx-auto px-6 pt-12 pb-8 flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-1">
               <p className="field-label font-mono">Room {normalizedCode}</p>
               <h1 className="font-display font-semibold text-[28px] text-text leading-tight">
-                Join the round
+                {quickRoomInfo?.title && quickRoomInfo.title !== 'Untitled round'
+                  ? quickRoomInfo.title
+                  : 'Join the round'}
               </h1>
             </div>
+
+            {quickRoomInfo?.canJoin && quickRoomInfo.lobbyClosesAt && (
+              <div className="rounded-2xl border border-border bg-surface p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>Doors close in</span>
+                  </span>
+                  <span className="font-mono font-bold text-sm text-text tabular-nums">
+                    {quickLobbyCountdown.formattedMMSS}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                  <div
+                    className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                    style={{ width: `${Math.round(quickLobbyCountdown.progress * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
             <form onSubmit={handleQuickJoin} className="card space-y-4 p-5 sm:p-6">
               <div>
@@ -274,7 +346,7 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
 
   if (!view) {
     return (
-      <div className="min-h-screen bg-bg text-text flex items-center justify-center p-6">
+      <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-6">
         <div className="text-center space-y-3">
           <MascotIllustration className="w-24 h-24 mx-auto" />
           <p className="font-display font-semibold text-lg text-text">Setting things up…</p>
@@ -387,9 +459,33 @@ export function PlayerView({ code, onExitHome }: PlayerViewProps) {
               <p className="text-sm text-muted">
                 {view.status === 'setup'
                   ? 'Host is finishing the questions — hang tight.'
-                  : 'Waiting for the host to start.'}
+                  : view.lobbyClosesAt
+                    ? 'Starting as soon as the waiting timer hits zero.'
+                    : view.lobbyEntryLocked
+                      ? 'Doors locked — starting any second.'
+                      : 'Waiting for the host to start.'}
               </p>
             </div>
+
+            {view.status === 'lobby' && view.lobbyClosesAt && (
+              <div className="rounded-2xl border border-border bg-surface p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>Starting in</span>
+                  </span>
+                  <span className="font-mono font-bold text-base text-text tabular-nums">
+                    {activeLobbyCountdown.formattedMMSS}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                  <div
+                    className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                    style={{ width: `${Math.round(activeLobbyCountdown.progress * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
             {view.playMode === 'team' && view.me.team === null && (
               <div className="card space-y-3">

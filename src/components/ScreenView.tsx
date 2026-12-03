@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { Check, PauseCircle, Users } from 'lucide-react';
+import { Check, Clock, Lock, PauseCircle, Users } from 'lucide-react';
 import type { RoomStatus, ScreenRoomView, WSServerMessage } from '../shared/types';
 import { playFanfare, playReveal } from '../lib/sound';
 import { getShareUrlInfo } from '../lib/shareUrl';
-import { useCountdown } from '../lib/useCountdown';
+import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
 import { ConfettiBurst } from './ConfettiBurst';
 import {
@@ -62,6 +62,13 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
     isPaused: view?.isPaused ?? false,
     pausedRemainingMs: view?.pausedRemainingMs ?? null,
     active: view?.status === 'question',
+  });
+
+  const lobbyCountdown = useTargetCountdown({
+    targetAt: view?.lobbyClosesAt ?? null,
+    totalDurationSec: view?.lobbyTimerDurationSec ?? null,
+    serverNow: view?.serverNow ?? Date.now(),
+    active: view?.status === 'lobby' && Boolean(view?.lobbyClosesAt),
   });
 
   if (closedMsg) {
@@ -198,6 +205,33 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                   ? 'Waiting for players…'
                   : `${view.players.length} ${view.players.length === 1 ? 'player' : 'players'} in`}
             </p>
+
+            {view.status === 'lobby' && view.lobbyClosesAt && (
+              <div className="max-w-md mx-auto rounded-2xl bg-surface border border-border px-5 py-3.5 space-y-2.5 text-left">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-accent">
+                    <Clock className="w-4 h-4 shrink-0" />
+                    <span>Doors close in</span>
+                  </span>
+                  <span className="font-mono font-bold text-2xl text-text tabular-nums">
+                    {lobbyCountdown.formattedMMSS}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                  <div
+                    className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                    style={{ width: `${Math.round(lobbyCountdown.progress * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {view.status === 'lobby' && !view.lobbyClosesAt && view.lobbyEntryLocked && (
+              <div className="inline-flex items-center gap-2 rounded-full bg-accent-soft border border-accent/30 px-4 py-1.5 text-sm font-medium text-accent">
+                <Lock className="w-4 h-4 shrink-0" />
+                <span>Doors closed — waiting for host</span>
+              </div>
+            )}
           </section>
 
           <div className="flex-1">

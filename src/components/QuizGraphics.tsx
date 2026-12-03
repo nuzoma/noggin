@@ -85,7 +85,7 @@ export function SegmentedProgress({
       aria-label={`Question ${currentIndex + 1} of ${safeTotal}`}
     >
       <div
-        className="h-full bg-accent rounded-full transition-all duration-300"
+        className="h-full bg-progress-grad rounded-full transition-all duration-300"
         style={{ width: `${pct}%` }}
       />
     </div>

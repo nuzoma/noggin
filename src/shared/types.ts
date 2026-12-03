@@ -60,6 +60,9 @@ export interface HostRoomView {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  lobbyEntryLocked: boolean;
   questions: Question[];
   currentQuestionIndex: number;
   questionStartedAt: number | null;
@@ -84,6 +87,9 @@ export interface ScreenRoomView {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  lobbyEntryLocked: boolean;
   totalQuestions: number;
   currentQuestionIndex: number;
   currentQuestion: {
@@ -132,6 +138,9 @@ export interface PlayerRoomView {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  lobbyEntryLocked: boolean;
   me: PlayerPublic & { rank: number };
   currentQuestionIndex: number;
   currentQuestion: PlayerQuestionPublic | null;
@@ -172,6 +181,8 @@ export type WSClientMessage =
     }
   | { type: 'host:set_questions'; questions: QuestionInput[] }
   | { type: 'host:open_lobby' }
+  | { type: 'host:set_lobby_timer'; durationSec: number | null }
+  | { type: 'host:extend_lobby_timer'; addSec: number }
   | { type: 'host:edit_questions' }
   | { type: 'host:start_game' }
   | { type: 'host:reveal_now' }
