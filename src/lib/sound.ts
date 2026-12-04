@@ -72,3 +72,24 @@ export function playFanfare() {
   playTone(783.99, 0.14, 'triangle', 0.2, 0.09);
   playTone(1046.5, 0.35, 'triangle', 0.32, 0.1);
 }
+
+export function playRematchChime() {
+  playTone(523.25, 0.14, 'sine', 0, 0.08);
+  playTone(783.99, 0.24, 'sine', 0.12, 0.09);
+}
+
+export function playRoundStartChime() {
+  playTone(523.25, 0.11, 'triangle', 0, 0.09);
+  playTone(659.25, 0.11, 'triangle', 0.09, 0.09);
+  playTone(987.77, 0.28, 'triangle', 0.18, 0.11);
+}
+
+export function nudgeVibrate(pattern: number | number[]) {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore unsupported vibration errors
+    }
+  }
+}

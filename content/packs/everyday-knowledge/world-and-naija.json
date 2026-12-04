@@ -1,0 +1,123 @@
+{
+  "slug": "world-and-naija",
+  "category": "everyday-knowledge",
+  "title": "World & Naija",
+  "description": "Nigeria essentials, capitals, rivers, deserts, and landmarks.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 7,
+  "questions": [
+    {
+      "prompt": "What's the capital of Nigeria?",
+      "options": [
+        "Lagos",
+        "Abuja",
+        "Kano",
+        "Ibadan"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "How many continents are there?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the largest ocean?",
+      "options": [
+        "Atlantic",
+        "Indian",
+        "Arctic",
+        "Pacific"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Who wrote Things Fall Apart?",
+      "options": [
+        "Wole Soyinka",
+        "Chinua Achebe",
+        "Chimamanda Ngozi Adichie",
+        "Ben Okri"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the longest river in Africa?",
+      "options": [
+        "Congo",
+        "Niger",
+        "Nile",
+        "Zambezi"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the tallest mountain in the world?",
+      "options": [
+        "K2",
+        "Everest",
+        "Kilimanjaro",
+        "Matterhorn"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the currency of Nigeria?",
+      "options": [
+        "Cedi",
+        "Naira",
+        "Dollar",
+        "Pound"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the largest country by land mass?",
+      "options": [
+        "China",
+        "USA",
+        "Russia",
+        "Canada"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What year did Nigeria gain independence?",
+      "options": [
+        "1957",
+        "1960",
+        "1963",
+        "1970"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the largest desert in the world?",
+      "options": [
+        "Sahara",
+        "Gobi",
+        "Antarctic (cold desert)",
+        "Arabian"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    }
+  ]
+}

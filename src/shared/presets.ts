@@ -1194,6 +1194,60 @@ function looksLikeCsv(trimmed: string): boolean {
   return lines.every((line) => parseCsvLine(line).length >= 4);
 }
 
+function looksLikePipeDelimited(trimmed: string): boolean {
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('```'));
+  if (lines.length === 0) return false;
+  return lines.every((line) => line.includes('|') && line.split('|').length >= 4);
+}
+
+function parseDelimitedRow(
+  cols: string[],
+  rowLabel: string,
+): { question?: QuestionInput; error?: string } {
+  if (cols.length < 4) {
+    return { error: `${rowLabel}: Needs at least prompt, 2 options, and correct answer.` };
+  }
+
+  const prompt = cols[0];
+  let options: string[] = [];
+  let correctIndexRaw = '';
+  let timeRaw = '20';
+
+  if (cols.length >= 6) {
+    options = cols.slice(1, 5).filter((o) => o.length > 0);
+    correctIndexRaw = cols[5];
+    timeRaw = cols[6] || '20';
+  } else {
+    const last = cols[cols.length - 1];
+    const secondLast = cols[cols.length - 2];
+    if (/^\d+$/.test(last) && (/^[A-Da-d]$/.test(secondLast) || /^\d+$/.test(secondLast)) && cols.length >= 5) {
+      options = cols.slice(1, cols.length - 2).filter((o) => o.length > 0);
+      correctIndexRaw = secondLast;
+      timeRaw = last;
+    } else {
+      options = cols.slice(1, cols.length - 1).filter((o) => o.length > 0);
+      correctIndexRaw = last;
+    }
+  }
+
+  const letterMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
+  const upper = correctIndexRaw.toUpperCase();
+  const correctIndex = upper in letterMap ? letterMap[upper] : Number(correctIndexRaw);
+
+  return validateQuestionInput(
+    {
+      prompt,
+      options,
+      correctIndex,
+      timeLimitSec: Number(timeRaw) || 20,
+    },
+    rowLabel,
+  );
+}
+
 export function parseQuestionsInput(raw: string): { questions: QuestionInput[]; errors: string[] } {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -1235,6 +1289,25 @@ export function parseQuestionsInput(raw: string): { questions: QuestionInput[]; 
         errors: [`Invalid JSON syntax: ${err instanceof Error ? err.message : 'Unable to parse'}`],
       };
     }
+  }
+
+  if (looksLikePipeDelimited(trimmed)) {
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0 && !l.startsWith('```'));
+
+    const questions: QuestionInput[] = [];
+    const errors: string[] = [];
+
+    lines.forEach((line, idx) => {
+      const cols = line.split('|').map((c) => c.trim());
+      const res = parseDelimitedRow(cols, `Row ${idx + 1}`);
+      if (res.question) questions.push(res.question);
+      if (res.error) errors.push(res.error);
+    });
+
+    return { questions, errors };
   }
 
   if (looksLikeCsv(trimmed)) {

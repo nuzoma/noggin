@@ -1,0 +1,123 @@
+{
+  "slug": "money-and-budgets",
+  "category": "everyday-knowledge",
+  "title": "Money & Budgets",
+  "description": "Saving, paychecks, cards, rent, and personal finance basics.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 3,
+  "questions": [
+    {
+      "prompt": "What's the difference between saving and investing?",
+      "options": [
+        "Saving = safe; investing = risk for potential gain",
+        "They're the same",
+        "Saving is riskier",
+        "Investing is always safer"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If you borrow ₦10,000 and pay back ₦12,000, what's the ₦2,000 called?",
+      "options": [
+        "Tax",
+        "Interest",
+        "Profit",
+        "Salary"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's a budget?",
+      "options": [
+        "A type of loan",
+        "A bank account",
+        "A tax",
+        "A plan for spending"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the difference between a need and a want?",
+      "options": [
+        "They're the same",
+        "A want is essential",
+        "A need is essential; a want is nice to have",
+        "A need is optional"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the difference between gross and net pay?",
+      "options": [
+        "Gross = before deductions; net = after",
+        "They're the same",
+        "Gross = after deductions",
+        "Net = before deductions"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"rent\"?",
+      "options": [
+        "A type of loan",
+        "Regular payment to use someone's property",
+        "A tax",
+        "A salary"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's a \"receipt\"?",
+      "options": [
+        "A contract",
+        "A bank statement",
+        "Proof of payment",
+        "A tax form"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's the difference between a debit and credit card?",
+      "options": [
+        "Debit = your money; credit = borrowed money",
+        "They're the same",
+        "Debit = borrowed",
+        "Credit = your money"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"afford\" mean?",
+      "options": [
+        "Borrow money for something",
+        "Save money for something",
+        "Win money for something",
+        "Have enough money for something"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's a \"salary\"?",
+      "options": [
+        "A one-time payment",
+        "A type of tax",
+        "Regular payment for work, usually monthly",
+        "A loan"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    }
+  ]
+}

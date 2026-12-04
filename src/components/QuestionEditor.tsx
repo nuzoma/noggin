@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -46,6 +46,19 @@ const LOBBY_TIMER_PRESETS: { label: string; sec: number | null }[] = [
   { label: '10m', sec: 600 },
 ];
 
+function shuffleList(items: QuestionInput[]): QuestionInput[] {
+  if (items.length < 2) return items.slice();
+  const indexed = items.map((q, origIdx) => ({ q, origIdx }));
+  for (let i = indexed.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  if (indexed.every((item, idx) => item.origIdx === idx)) {
+    [indexed[0], indexed[1]] = [indexed[1], indexed[0]];
+  }
+  return indexed.map((item) => item.q);
+}
+
 export function QuestionEditor({
   roomCode,
   title,
@@ -75,6 +88,8 @@ export function QuestionEditor({
   const [startError, setStartError] = useState<string | null>(null);
 
   const [showLibraryModal, setShowLibraryModal] = useState(false);
+  const [justShuffled, setJustShuffled] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [showImportModal, setShowImportModal] = useState(false);
@@ -97,9 +112,21 @@ export function QuestionEditor({
 
   useEffect(() => {
     if (!toastMsg) return;
-    const t = window.setTimeout(() => setToastMsg(null), 4000);
+    const t = window.setTimeout(() => setToastMsg(null), 3200);
     return () => window.clearTimeout(t);
   }, [toastMsg]);
+
+  useEffect(() => {
+    if (!justShuffled) return;
+    const t = window.setTimeout(() => setJustShuffled(false), 1200);
+    return () => window.clearTimeout(t);
+  }, [justShuffled]);
+
+  useEffect(() => {
+    if (!confirmClear) return;
+    const t = window.setTimeout(() => setConfirmClear(false), 3500);
+    return () => window.clearTimeout(t);
+  }, [confirmClear]);
 
   const toInputs = (list: Question[]): QuestionInput[] =>
     list.map((q) => ({
@@ -245,15 +272,18 @@ export function QuestionEditor({
 
   const handleShuffleQuestions = () => {
     if (questions.length < 2) return;
-    const indexed = toInputs(questions).map((q, origIdx) => ({ q, origIdx }));
-    for (let i = indexed.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    commitQuestions(shuffleList(toInputs(questions)));
+    setJustShuffled(true);
+  };
+
+  const handleClearQueue = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
     }
-    if (indexed.every((item, idx) => item.origIdx === idx)) {
-      [indexed[0], indexed[1]] = [indexed[1], indexed[0]];
-    }
-    commitQuestions(indexed.map((item) => item.q));
+    commitQuestions([]);
+    setConfirmClear(false);
+    setStartError(null);
   };
 
   const handleImportSubmit = () => {
@@ -279,30 +309,42 @@ export function QuestionEditor({
     setImportErrors([]);
     setStartError(null);
     setShowImportModal(false);
-    setToastMsg(`${result.questions.length} questions added. ${combined.length} total.`);
+    setToastMsg(`${result.questions.length} added · ${combined.length} total`);
   };
 
-  const handleMergeFromLibrary = (incoming: QuestionInput[], packTitle: string) => {
+  const handleMergeFromLibrary = (
+    incoming: QuestionInput[],
+    meta: { packTitles: string[]; shuffleAfter: boolean },
+  ) => {
     const current = toInputs(questions);
-    const combined = [...current, ...incoming];
-    if (combined.length > MAX_QUESTIONS) return;
+    const merged = [...current, ...incoming];
+    if (merged.length > MAX_QUESTIONS) return;
+
+    const finalList = meta.shuffleAfter ? shuffleList(merged) : merged;
 
     let nextTitle = roundTitle;
-    if (
-      current.length === 0 &&
-      (!roundTitle.trim() ||
-        roundTitle.trim().toLowerCase() === 'untitled round' ||
-        roundTitle.trim().toLowerCase() === 'untitled house round')
-    ) {
-      nextTitle = packTitle;
-      setRoundTitle(packTitle);
-      onTitleChange(packTitle);
+    const normalizedTitle = roundTitle.trim().toLowerCase();
+    const isUntitled =
+      !normalizedTitle ||
+      normalizedTitle === 'untitled round' ||
+      normalizedTitle === 'untitled house round';
+
+    if (current.length === 0 && isUntitled) {
+      nextTitle = meta.packTitles.length === 1 ? meta.packTitles[0] : 'Mixed Round';
+      setRoundTitle(nextTitle);
+      onTitleChange(nextTitle);
     }
 
-    commitQuestions(combined, nextTitle);
+    commitQuestions(finalList, nextTitle);
     resetForm();
     setStartError(null);
-    setToastMsg(`${incoming.length} questions added. ${combined.length} total.`);
+    setConfirmClear(false);
+    if (meta.shuffleAfter) setJustShuffled(true);
+    setToastMsg(
+      meta.shuffleAfter
+        ? `${incoming.length} added & shuffled · ${finalList.length} total`
+        : `${incoming.length} added · ${finalList.length} total`,
+    );
   };
 
   const handleApplyAllTimers = (sec: number) => {
@@ -314,6 +356,14 @@ export function QuestionEditor({
       })),
     );
   };
+
+  const existingPrompts = useMemo(() => questions.map((q) => q.prompt), [questions]);
+
+  const estimatedMinutes = useMemo(() => {
+    if (questions.length === 0) return 0;
+    const totalSec = questions.reduce((sum, q) => sum + (q.timeLimitSec || 20) + 5, 0);
+    return Math.max(1, Math.round(totalSec / 60));
+  }, [questions]);
 
   const cleanTeamA = localTeamA.trim();
   const cleanTeamB = localTeamB.trim();
@@ -328,15 +378,13 @@ export function QuestionEditor({
   const handleTryOpenLobby = () => {
     if (teamsIncomplete) {
       setStartError(
-        teamsIdentical
-          ? 'Give the teams different names.'
-          : 'Start round (name both teams first)',
+        teamsIdentical ? 'Give the teams different names.' : 'Name both teams first.',
       );
       return;
     }
     if (questions.length < MIN_QUESTIONS) {
       setStartError(
-        `You need at least ${MIN_QUESTIONS} questions to start (currently ${questions.length}).`,
+        `Add at least ${MIN_QUESTIONS - questions.length} more to start (${questions.length}/${MIN_QUESTIONS}).`,
       );
       return;
     }
@@ -346,9 +394,9 @@ export function QuestionEditor({
 
   const canStart = questions.length >= MIN_QUESTIONS && !teamsIncomplete;
   const startButtonLabel = teamsIncomplete
-    ? 'Start round (name both teams first)'
+    ? 'Name both teams'
     : questions.length < MIN_QUESTIONS
-      ? 'Start round (needs 10+)'
+      ? `Start (${questions.length}/${MIN_QUESTIONS})`
       : 'Start round';
 
   const firstTimer = questions[0]?.timeLimitSec;
@@ -356,16 +404,19 @@ export function QuestionEditor({
     firstTimer !== undefined && questions.every((q) => q.timeLimitSec === firstTimer);
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-6 sm:py-8 space-y-6 min-w-0">
-      {/* Quiet Top Bar: Editorial Title + Primary Action */}
+    <div className="max-w-3xl mx-auto px-5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+      {/* Top Row: Round Title + Single Dominant Start CTA */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
         <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 text-xs">
             <label htmlFor="round-title" className="field-label">
               Round title
             </label>
+            <span className="text-faint" aria-hidden="true">
+              ·
+            </span>
             <span
-              className={`font-mono text-xs tabular-nums ${
+              className={`font-mono tabular-nums ${
                 questions.length >= MIN_QUESTIONS ? 'text-accent font-medium' : 'text-faint'
               }`}
             >
@@ -389,48 +440,25 @@ export function QuestionEditor({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {questions.length > 0 && (
-            <>
-              <button
-                type="button"
-                onClick={() => setShowLibraryModal(true)}
-                className="btn-secondary px-4 h-11 text-sm whitespace-nowrap cursor-pointer"
-              >
-                Library
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setImportErrors([]);
-                  setShowImportModal(true);
-                }}
-                className="btn-ghost px-3 h-11 text-sm whitespace-nowrap cursor-pointer"
-              >
-                Paste
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            disabled={teamsIncomplete}
-            onClick={handleTryOpenLobby}
-            className={`btn-primary inline-flex items-center gap-2 px-5 h-11 text-sm whitespace-nowrap shrink-0 cursor-pointer ${
-              !canStart && !teamsIncomplete ? 'opacity-60' : ''
-            }`}
-          >
-            {startButtonLabel}
-            <ArrowRight className="w-4 h-4 shrink-0" />
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={teamsIncomplete}
+          onClick={handleTryOpenLobby}
+          className={`btn-primary inline-flex items-center justify-center gap-2 px-5 h-11 text-sm whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+            !canStart && !teamsIncomplete ? 'opacity-60' : ''
+          }`}
+        >
+          {startButtonLabel}
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </button>
       </div>
 
-      {/* Compact Unboxed Play Mode Strip */}
+      {/* Compact Single-Strip Settings (Mode + Lobby Timer) */}
       <div className="py-3.5 border-y border-border space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="field-label">Play mode</span>
-            <div className="inline-flex items-center p-1 rounded-[12px] bg-surface-2">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0">
+          <div className="flex items-center justify-between sm:justify-start gap-3">
+            <span className="field-label shrink-0">Mode</span>
+            <div className="inline-flex items-center p-1 rounded-[11px] bg-surface-2">
               <button
                 type="button"
                 onClick={() => {
@@ -439,7 +467,7 @@ export function QuestionEditor({
                   onPlayModeChange('individual', null, null);
                   setStartError(null);
                 }}
-                className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-[8px] text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   playMode === 'individual'
                     ? 'bg-surface text-text'
                     : 'text-muted hover:text-text'
@@ -453,10 +481,8 @@ export function QuestionEditor({
                   onPlayModeChange('team', cleanTeamA || null, cleanTeamB || null);
                   setStartError(null);
                 }}
-                className={`px-3.5 py-1.5 rounded-[9px] text-xs font-medium transition-colors cursor-pointer ${
-                  playMode === 'team'
-                    ? 'bg-surface text-text'
-                    : 'text-muted hover:text-text'
+                className={`px-3 py-1 rounded-[8px] text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  playMode === 'team' ? 'bg-surface text-text' : 'text-muted hover:text-text'
                 }`}
               >
                 Team
@@ -464,15 +490,30 @@ export function QuestionEditor({
             </div>
           </div>
 
-          <span className="text-xs text-muted">
-            {playMode === 'team'
-              ? 'Average score per player decides.'
-              : 'Every player for themselves.'}
-          </span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0">
+            <span className="field-label shrink-0">Lobby timer</span>
+            <div className="w-full sm:w-auto grid grid-cols-6 sm:inline-flex items-center gap-1 p-1 rounded-[11px] bg-surface-2 min-w-0">
+              {LOBBY_TIMER_PRESETS.map((opt) => {
+                const active = lobbyTimerDurationSec === opt.sec;
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => onLobbyTimerChange(opt.sec)}
+                    className={`px-2 py-1.5 sm:py-1 rounded-[8px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
+                      active ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {playMode === 'team' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <input
               type="text"
               maxLength={16}
@@ -508,35 +549,6 @@ export function QuestionEditor({
             )}
           </div>
         )}
-
-        {/* Lobby join window preset */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-border/70 min-w-0">
-          <div className="min-w-0">
-            <span className="field-label block">Lobby timer</span>
-            <span className="text-xs text-muted">
-              {lobbyTimerDurationSec
-                ? `Doors lock & round starts ${Math.round(lobbyTimerDurationSec / 60)}m after opening lobby.`
-                : 'Wait for players manually before starting.'}
-            </span>
-          </div>
-          <div className="w-full sm:w-auto grid grid-cols-6 sm:inline-flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 min-w-0 shrink-0">
-            {LOBBY_TIMER_PRESETS.map((opt) => {
-              const active = lobbyTimerDurationSec === opt.sec;
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() => onLobbyTimerChange(opt.sec)}
-                  className={`px-2.5 py-1.5 sm:py-1 rounded-[9px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
-                    active ? 'bg-accent text-on-accent' : 'text-muted hover:text-text'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {toastMsg && (
@@ -558,27 +570,28 @@ export function QuestionEditor({
 
       {/* Question Queue */}
       {questions.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center space-y-5">
+        <div className="rounded-2xl border border-border bg-surface px-6 py-14 text-center space-y-5">
           <div className="space-y-1.5">
-            <h2 className="font-display font-semibold text-lg text-text">No questions yet</h2>
-            <p className="text-sm text-muted max-w-md mx-auto">
-              Pick from {LIVE_PACK_COUNT} ready-made packs, write your own, or paste a list.
+            <h2 className="font-display font-semibold text-xl text-text">Build your round</h2>
+            <p className="text-sm text-muted max-w-sm mx-auto leading-relaxed">
+              Mix packs from the {LIVE_PACK_COUNT} in the library, shuffle them together, or add your
+              own.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={() => setShowLibraryModal(true)}
-              className="btn-primary px-5 h-11 text-sm cursor-pointer"
+              className="btn-primary px-6 h-11 text-sm cursor-pointer whitespace-nowrap"
             >
-              Browse library
+              Pick from library
             </button>
             <button
               type="button"
               onClick={handleOpenComposer}
-              className="btn-secondary px-5 h-11 text-sm cursor-pointer"
+              className="btn-secondary px-4 h-11 text-sm cursor-pointer whitespace-nowrap"
             >
-              Write a question
+              Write
             </button>
             <button
               type="button"
@@ -586,50 +599,87 @@ export function QuestionEditor({
                 setImportErrors([]);
                 setShowImportModal(true);
               }}
-              className="btn-ghost px-3 h-11 text-sm cursor-pointer"
+              className="btn-ghost px-3.5 h-11 text-sm cursor-pointer whitespace-nowrap"
             >
-              Paste a list
+              Paste list
             </button>
           </div>
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <span className="field-label tabular-nums">
-              {questions.length} {questions.length === 1 ? 'question' : 'questions'}
-            </span>
+          {/* Focused Queue Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+            <p className="text-xs text-muted tabular-nums">
+              <span className="font-medium text-text">
+                {questions.length} {questions.length === 1 ? 'question' : 'questions'}
+              </span>{' '}
+              · ~{estimatedMinutes} min
+            </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {questions.length < MAX_QUESTIONS && (
+                <button
+                  type="button"
+                  onClick={() => setShowLibraryModal(true)}
+                  className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add packs
+                </button>
+              )}
+
               {questions.length >= 2 && (
                 <button
                   type="button"
                   onClick={handleShuffleQuestions}
-                  className="btn-ghost inline-flex items-center gap-1.5 px-2.5 h-8 text-xs cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-[14px] text-xs font-medium cursor-pointer whitespace-nowrap transition-colors border ${
+                    justShuffled
+                      ? 'bg-accent-soft border-accent text-accent'
+                      : 'btn-secondary'
+                  }`}
                 >
-                  <Shuffle className="w-3.5 h-3.5" />
-                  Shuffle
+                  {justShuffled ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      Shuffled
+                    </>
+                  ) : (
+                    <>
+                      <Shuffle className="w-3.5 h-3.5" />
+                      Shuffle
+                    </>
+                  )}
                 </button>
               )}
 
-              <label className="inline-flex items-center gap-1.5 text-xs text-muted">
-                <span>Timer</span>
-                <select
-                  aria-label="Set timer for all questions"
-                  value={allSameTimer ? String(firstTimer) : ''}
-                  onChange={(e) => {
-                    const sec = Number(e.target.value);
-                    if (sec) handleApplyAllTimers(sec);
-                  }}
-                  className="h-8 rounded-[10px] border border-border bg-surface px-2.5 text-xs font-mono font-medium text-text tabular-nums cursor-pointer focus:outline-none focus:border-accent"
-                >
-                  {!allSameTimer && <option value="">Mixed</option>}
-                  {[5, 10, 15, 20, 30].map((sec) => (
-                    <option key={sec} value={sec}>
-                      {sec}s all
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <select
+                aria-label="Set timer for all questions"
+                value={allSameTimer ? String(firstTimer) : ''}
+                onChange={(e) => {
+                  const sec = Number(e.target.value);
+                  if (sec) handleApplyAllTimers(sec);
+                }}
+                className="h-9 rounded-[14px] border border-border bg-surface px-2.5 text-xs font-mono font-medium text-text tabular-nums cursor-pointer focus:outline-none focus:border-accent"
+              >
+                {!allSameTimer && <option value="">Mixed pace</option>}
+                {[5, 10, 15, 20, 30].map((sec) => (
+                  <option key={sec} value={sec}>
+                    {sec}s each
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={handleClearQueue}
+                className={`px-2.5 h-9 rounded-[12px] text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
+                  confirmClear
+                    ? 'bg-danger-soft text-danger'
+                    : 'btn-ghost hover:text-danger'
+                }`}
+              >
+                {confirmClear ? 'Clear all?' : 'Clear'}
+              </button>
             </div>
           </div>
 
@@ -639,18 +689,18 @@ export function QuestionEditor({
               return (
                 <div
                   key={q.id}
-                  className="px-4 sm:px-5 py-3.5 flex items-start justify-between gap-3 min-w-0 hover:bg-surface-2/40 transition-colors"
+                  className="group px-4 sm:px-5 py-3 flex items-start justify-between gap-3 min-w-0 hover:bg-surface-2/40 transition-colors"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-mono text-xs text-faint tabular-nums shrink-0">
+                      <span className="font-mono text-xs text-faint tabular-nums w-5 shrink-0">
                         {idx + 1}.
                       </span>
                       <p className="font-display font-medium text-sm text-text leading-snug break-words">
                         {q.prompt}
                       </p>
                     </div>
-                    <div className="pl-5 flex items-center gap-2 text-xs text-muted min-w-0">
+                    <div className="pl-[30px] flex items-center gap-2 text-xs text-muted min-w-0">
                       <span className="font-mono tabular-nums text-faint shrink-0">
                         {q.timeLimitSec}s
                       </span>
@@ -669,13 +719,13 @@ export function QuestionEditor({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="flex items-center gap-0.5 shrink-0 sm:opacity-50 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                     <button
                       type="button"
                       onClick={() => handleMove(idx, -1)}
                       disabled={idx === 0}
                       aria-label="Move question up"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-25 cursor-pointer"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -684,7 +734,7 @@ export function QuestionEditor({
                       onClick={() => handleMove(idx, 1)}
                       disabled={idx === questions.length - 1}
                       aria-label="Move question down"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-25 cursor-pointer"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
@@ -711,14 +761,24 @@ export function QuestionEditor({
           </div>
 
           {questions.length < MAX_QUESTIONS && (
-            <div className="pt-1">
+            <div className="flex flex-wrap items-center gap-4 px-1 pt-1 text-sm">
               <button
                 type="button"
                 onClick={handleOpenComposer}
-                className="btn-secondary inline-flex items-center gap-1.5 px-4 h-10 text-sm cursor-pointer"
+                className="btn-ghost inline-flex items-center gap-1.5 px-1 py-1 text-sm cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
-                Add question
+                Write a question
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setImportErrors([]);
+                  setShowImportModal(true);
+                }}
+                className="btn-ghost px-1 py-1 text-sm cursor-pointer whitespace-nowrap"
+              >
+                Paste a list
               </button>
             </div>
           )}
@@ -874,6 +934,7 @@ export function QuestionEditor({
         <LibraryModal
           currentQuestionCount={questions.length}
           maxQuestions={MAX_QUESTIONS}
+          existingPrompts={existingPrompts}
           onMergeQuestions={handleMergeFromLibrary}
           onClose={() => setShowLibraryModal(false)}
         />
@@ -892,8 +953,8 @@ export function QuestionEditor({
               <div className="min-w-0">
                 <h2 className="font-display font-semibold text-xl text-text">Paste a list</h2>
                 <p className="text-sm text-muted mt-1 break-words">
-                  Leave a blank line between questions, and put * on the right answer (or add
-                  Answer: A).
+                  Paste pipe-separated lines (Question | A | B | C | D | A) or plain text with * on
+                  the right answer.
                 </p>
               </div>
               <button
@@ -918,7 +979,7 @@ export function QuestionEditor({
                 Load example
               </button>
               <span className="text-muted">
-                Supports plain text, A/B/C/D, bullets, *, (correct), or Answer:
+                Supports pipe (|), CSV, JSON, A/B/C/D, *, (correct), or Answer:
               </span>
             </div>
 
@@ -929,7 +990,7 @@ export function QuestionEditor({
                 setImportText(e.target.value);
                 setImportErrors([]);
               }}
-              placeholder={`Who left the fridge open?\nSam\n*Ada\nLeo\n\nWhich burner heats evenly?\nA) Front left\nB) Back right\nAnswer: A`}
+              placeholder={`What's the capital of Nigeria? | Lagos | Abuja | Kano | Ibadan | B\n\nOr leave a blank line between plain-text questions:\nWho left the fridge open?\nSam\n*Ada\nLeo`}
               className="w-full rounded-[14px] border border-border bg-bg text-text placeholder:text-faint p-4 text-sm leading-relaxed focus:outline-none focus:border-accent"
             />
 

@@ -1,12 +1,18 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Plus,
+  Search,
+  Shuffle,
+  X,
+} from 'lucide-react';
 import {
   LIBRARY_CATEGORIES,
+  LIBRARY_PACKS,
   LIVE_PACK_COUNT,
-  getCategoryPackStats,
   getDifficultyLabel,
-  getPacksForCategory,
-  type LibraryCategory,
   type LibraryPack,
 } from '../shared/library';
 import type { QuestionInput } from '../shared/types';
@@ -14,541 +20,698 @@ import type { QuestionInput } from '../shared/types';
 interface LibraryModalProps {
   currentQuestionCount: number;
   maxQuestions: number;
-  onMergeQuestions: (incoming: QuestionInput[], packTitle: string) => void;
+  existingPrompts: string[];
+  onMergeQuestions: (
+    incoming: QuestionInput[],
+    meta: { packTitles: string[]; shuffleAfter: boolean },
+  ) => void;
   onClose: () => void;
 }
 
-type LibraryView = 'categories' | 'packs' | 'preview' | 'pick';
+interface StagedPackEntry {
+  pack: LibraryPack;
+  indices: number[];
+  timerOverride: 'default' | number;
+}
+
+const TIMER_OPTIONS = [5, 10, 15, 20, 30];
 
 export function LibraryModal({
   currentQuestionCount,
   maxQuestions,
+  existingPrompts,
   onMergeQuestions,
   onClose,
 }: LibraryModalProps) {
-  const [view, setView] = useState<LibraryView>('categories');
-  const [selectedCategory, setSelectedCategory] = useState<LibraryCategory | null>(null);
-  const [selectedPack, setSelectedPack] = useState<LibraryPack | null>(null);
-  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
-  const [presetTimeSec, setPresetTimeSec] = useState<'default' | number>('default');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [previewPack, setPreviewPack] = useState<LibraryPack | null>(null);
+  const [previewIndices, setPreviewIndices] = useState<Set<number>>(new Set());
+  const [previewTimer, setPreviewTimer] = useState<'default' | number>('default');
+  const [staged, setStaged] = useState<Record<string, StagedPackEntry>>({});
 
-  const [comingSoonCategory, setComingSoonCategory] = useState<LibraryCategory | null>(null);
-  const [comingSoonPack, setComingSoonPack] = useState<LibraryPack | null>(null);
-
-  const [pendingMerge, setPendingMerge] = useState<{
-    questions: QuestionInput[];
-    packTitle: string;
-  } | null>(null);
-  const [capErrorTotal, setCapErrorTotal] = useState<number | null>(null);
-
-  const categoryPacks = useMemo(
-    () => (selectedCategory ? getPacksForCategory(selectedCategory.slug) : []),
-    [selectedCategory],
+  const liveCategories = useMemo(
+    () => LIBRARY_CATEGORIES.filter((c) => c.status === 'live'),
+    [],
   );
 
-  const isAtMax = currentQuestionCount >= maxQuestions;
+  const comingSoonCategoryNames = useMemo(
+    () => LIBRARY_CATEGORIES.filter((c) => c.status === 'coming_soon').map((c) => c.name),
+    [],
+  );
 
-  const applyTimerOverride = (items: QuestionInput[]): QuestionInput[] =>
-    presetTimeSec === 'default'
-      ? items
-      : items.map((q) => ({ ...q, timeLimitSec: presetTimeSec }));
+  const categoryMap = useMemo(() => {
+    const map = new Map<string, { name: string; emoji: string; order: number }>();
+    liveCategories.forEach((c) => {
+      map.set(c.slug, { name: c.name, emoji: c.emoji, order: c.sort_order });
+    });
+    return map;
+  }, [liveCategories]);
 
-  const requestMerge = (rawItems: QuestionInput[], packTitle: string) => {
-    const incoming = applyTimerOverride(rawItems);
-    if (incoming.length === 0) return;
+  const livePacks = useMemo(() => {
+    return LIBRARY_PACKS.filter((p) => p.status === 'live' && categoryMap.has(p.category)).sort(
+      (a, b) => {
+        const orderA = categoryMap.get(a.category)?.order ?? 99;
+        const orderB = categoryMap.get(b.category)?.order ?? 99;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.sort_order - b.sort_order;
+      },
+    );
+  }, [categoryMap]);
 
-    const total = currentQuestionCount + incoming.length;
-    if (total > maxQuestions) {
-      setCapErrorTotal(total);
-      return;
+  const existingPromptSet = useMemo(
+    () => new Set(existingPrompts.map((p) => p.trim().toLowerCase())),
+    [existingPrompts],
+  );
+
+  const countInRound = (pack: LibraryPack): number =>
+    pack.questions.reduce(
+      (acc, q) => (existingPromptSet.has(q.prompt.trim().toLowerCase()) ? acc + 1 : acc),
+      0,
+    );
+
+  const stagedEntries = useMemo(() => Object.values(staged), [staged]);
+  const stagedCount = useMemo(
+    () => stagedEntries.reduce((sum, entry) => sum + entry.indices.length, 0),
+    [stagedEntries],
+  );
+  const projectedTotal = currentQuestionCount + stagedCount;
+  const remainingSlots = Math.max(0, maxQuestions - projectedTotal);
+  const fillPct = Math.min(100, Math.round((projectedTotal / maxQuestions) * 100));
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredPacks = useMemo(() => {
+    return livePacks.filter((pack) => {
+      if (!trimmedQuery && activeCategory !== 'all' && pack.category !== activeCategory) {
+        return false;
+      }
+      if (!trimmedQuery) return true;
+      const catName = categoryMap.get(pack.category)?.name.toLowerCase() ?? '';
+      return (
+        pack.title.toLowerCase().includes(trimmedQuery) ||
+        pack.description.toLowerCase().includes(trimmedQuery) ||
+        catName.includes(trimmedQuery)
+      );
+    });
+  }, [livePacks, activeCategory, trimmedQuery, categoryMap]);
+
+  const groupedPacks = useMemo(() => {
+    if (trimmedQuery || activeCategory !== 'all') {
+      return [{ slug: 'flat', label: null as string | null, packs: filteredPacks }];
     }
-
-    if (currentQuestionCount === 0) {
-      onMergeQuestions(incoming, packTitle);
-      onClose();
-      return;
+    const groups: { slug: string; label: string; packs: LibraryPack[] }[] = [];
+    for (const cat of liveCategories) {
+      const packs = filteredPacks.filter((p) => p.category === cat.slug);
+      if (packs.length > 0) {
+        groups.push({ slug: cat.slug, label: `${cat.emoji} ${cat.name}`, packs });
+      }
     }
+    return groups;
+  }, [filteredPacks, liveCategories, activeCategory, trimmedQuery]);
 
-    setPendingMerge({ questions: incoming, packTitle });
+  const handleToggleQuickPack = (pack: LibraryPack) => {
+    setStaged((prev) => {
+      if (prev[pack.slug]) {
+        const next = { ...prev };
+        delete next[pack.slug];
+        return next;
+      }
+      const currentStaged = Object.values(prev).reduce((s, e) => s + e.indices.length, 0);
+      const available = maxQuestions - currentQuestionCount - currentStaged;
+      if (pack.questionCount > available) return prev;
+      return {
+        ...prev,
+        [pack.slug]: {
+          pack,
+          indices: pack.questions.map((_, i) => i),
+          timerOverride: 'default',
+        },
+      };
+    });
   };
 
-  const togglePickIndex = (idx: number) => {
-    setSelectedIndices((prev) => {
+  const handleOpenPreview = (pack: LibraryPack) => {
+    const existing = staged[pack.slug];
+    setPreviewPack(pack);
+    setPreviewIndices(new Set(existing ? existing.indices : []));
+    setPreviewTimer(existing ? existing.timerOverride : 'default');
+  };
+
+  const otherStagedCount = previewPack
+    ? stagedCount - (staged[previewPack.slug]?.indices.length ?? 0)
+    : stagedCount;
+  const maxPickableForPreview = Math.max(0, maxQuestions - currentQuestionCount - otherStagedCount);
+
+  const togglePreviewIndex = (idx: number) => {
+    setPreviewIndices((prev) => {
       const next = new Set(prev);
       if (next.has(idx)) {
         next.delete(idx);
-      } else {
+      } else if (next.size < maxPickableForPreview) {
         next.add(idx);
       }
       return next;
     });
   };
 
-  const handleOpenCategory = (cat: LibraryCategory) => {
-    if (cat.status === 'coming_soon') {
-      setComingSoonCategory(cat);
-      return;
-    }
-    setSelectedCategory(cat);
-    setView('packs');
+  const handleApplyPreview = (mode: 'selected' | 'all' | 'remove') => {
+    if (!previewPack) return;
+    setStaged((prev) => {
+      const next = { ...prev };
+      if (mode === 'remove') {
+        delete next[previewPack.slug];
+        return next;
+      }
+      const indices =
+        mode === 'all'
+          ? previewPack.questions.map((_, i) => i).slice(0, maxPickableForPreview)
+          : Array.from(previewIndices).sort((a, b) => a - b);
+      if (indices.length === 0) {
+        delete next[previewPack.slug];
+        return next;
+      }
+      next[previewPack.slug] = {
+        pack: previewPack,
+        indices,
+        timerOverride: previewTimer,
+      };
+      return next;
+    });
+    setPreviewPack(null);
   };
 
-  const handleOpenPack = (pack: LibraryPack) => {
-    if (pack.status === 'coming_soon') {
-      setComingSoonPack(pack);
-      return;
+  const handleCommit = (shuffleAfter: boolean) => {
+    if (stagedEntries.length === 0) return;
+    const incoming: QuestionInput[] = [];
+    const packTitles: string[] = [];
+
+    for (const entry of stagedEntries) {
+      packTitles.push(entry.pack.title);
+      for (const idx of entry.indices) {
+        const q = entry.pack.questions[idx];
+        if (!q) continue;
+        incoming.push(
+          entry.timerOverride === 'default'
+            ? q
+            : { ...q, timeLimitSec: entry.timerOverride },
+        );
+      }
     }
-    setSelectedPack(pack);
-    setSelectedIndices(new Set());
-    setView('preview');
+
+    if (incoming.length === 0) return;
+    onMergeQuestions(incoming, { packTitles, shuffleAfter });
+    onClose();
   };
 
-  const handleBack = () => {
-    if (view === 'pick') {
-      setView('preview');
-    } else if (view === 'preview') {
-      setSelectedPack(null);
-      setView('packs');
-    } else if (view === 'packs') {
-      setSelectedCategory(null);
-      setView('categories');
-    } else {
-      onClose();
-    }
-  };
-
-  const backLabel =
-    view === 'pick'
-      ? 'preview'
-      : view === 'preview'
-        ? (selectedCategory?.name.toLowerCase() ?? 'packs')
-        : view === 'packs'
-          ? 'library'
-          : 'back';
-
-  const pickedQuestions: QuestionInput[] = selectedPack
-    ? selectedPack.questions.filter((_, idx) => selectedIndices.has(idx))
-    : [];
+  const canShuffleOnAdd =
+    stagedCount > 0 && (stagedEntries.length > 1 || currentQuestionCount > 0);
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="The library"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="bg-surface rounded-2xl border border-border w-full max-w-2xl h-[min(90vh,760px)] max-h-[92vh] flex flex-col p-5 sm:p-6 gap-4 min-w-0">
-        {/* Top bar */}
-        <div className="flex items-start justify-between gap-3 shrink-0">
-          <div className="min-w-0 space-y-1">
+      <div className="bg-surface rounded-2xl border border-border w-full max-w-2xl h-[min(92vh,780px)] flex flex-col overflow-hidden min-w-0">
+        {/* Header */}
+        <div className="px-5 sm:px-6 pt-5 pb-3.5 shrink-0 space-y-3 border-b border-border">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-0.5">
+              {previewPack ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPack(null)}
+                    className="btn-ghost inline-flex items-center gap-1.5 text-sm -ml-1.5 px-1.5 py-0.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Back to library
+                  </button>
+                  <h2 className="font-display font-semibold text-2xl leading-tight text-text truncate pt-0.5">
+                    {previewPack.title}
+                  </h2>
+                  <p className="text-xs text-muted tabular-nums">
+                    {previewPack.questionCount} questions · ~{previewPack.estimated_minutes} min ·{' '}
+                    {getDifficultyLabel(previewPack.difficulty)}
+                    {previewPack.scoring === 'majority' ? ' · Majority rules' : ''}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-display font-semibold text-2xl leading-tight text-text">
+                    The library
+                  </h2>
+                  <p className="text-sm text-muted tabular-nums">
+                    {LIVE_PACK_COUNT} packs · Tap + to mix packs together, or open any pack to pick
+                    questions.
+                  </p>
+                </>
+              )}
+            </div>
+
             <button
               type="button"
-              onClick={handleBack}
-              className="btn-ghost inline-flex items-center gap-1.5 text-sm -ml-1.5 px-1.5 py-0.5 cursor-pointer"
+              onClick={onClose}
+              aria-label="Close library"
+              className="btn-secondary w-9 h-9 flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              {backLabel}
+              <X className="w-4 h-4" />
             </button>
-
-            {view === 'categories' && (
-              <>
-                <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
-                  The library
-                </h2>
-                <p className="text-sm text-muted">
-                  Find a pack for any group. Mix and match, or start from scratch.
-                </p>
-                <p className="text-xs text-faint tabular-nums">
-                  {LIVE_PACK_COUNT} packs live. More on the way.
-                </p>
-              </>
-            )}
-
-            {view === 'packs' && selectedCategory && (
-              <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
-                {selectedCategory.name}
-              </h2>
-            )}
-
-            {view === 'preview' && selectedPack && (
-              <>
-                <h2 className="font-display font-semibold text-[24px] sm:text-[28px] leading-tight text-text truncate">
-                  {selectedPack.title}
-                </h2>
-                <p className="text-sm text-faint tabular-nums">
-                  {selectedPack.questionCount} questions · ~{selectedPack.estimated_minutes} min ·{' '}
-                  {getDifficultyLabel(selectedPack.difficulty)}
-                  {selectedPack.scoring === 'majority' ? ' · Majority rules' : ''}
-                </p>
-              </>
-            )}
-
-            {view === 'pick' && selectedPack && (
-              <>
-                <h2 className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-text">
-                  Pick questions
-                </h2>
-                <p className="text-sm text-muted tabular-nums">
-                  {selectedIndices.size} selected
-                </p>
-              </>
-            )}
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close library"
-            className="btn-secondary w-9 h-9 flex items-center justify-center shrink-0 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* FLOW 1: CATEGORY GRID */}
-        {view === 'categories' && (
-          <div className="overflow-y-auto flex-1 min-h-0 pr-0.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {LIBRARY_CATEGORIES.map((cat) => {
-                const stats = getCategoryPackStats(cat.slug);
-                const isSoon = cat.status === 'coming_soon';
-                return (
+          {/* Search + Category Filter Tabs (Browse View Only) */}
+          {!previewPack && (
+            <div className="space-y-2.5">
+              <div className="relative">
+                <Search
+                  className="w-4 h-4 text-faint absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search packs or topics…"
+                  aria-label="Search packs"
+                  className="w-full h-10 rounded-[12px] border border-border bg-bg pl-9 pr-9 text-sm text-text placeholder:text-faint focus:outline-none focus:border-accent transition-colors"
+                />
+                {searchQuery && (
                   <button
-                    key={cat.slug}
                     type="button"
-                    onClick={() => handleOpenCategory(cat)}
-                    className={`rounded-2xl border border-border bg-surface p-5 text-left flex flex-col gap-3 transition-colors cursor-pointer ${
-                      isSoon ? 'opacity-60' : 'card--interactive'
-                    }`}
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="w-7 h-7 flex items-center justify-center text-muted hover:text-text absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
                   >
-                    <div className="flex items-start justify-between gap-2 w-full">
-                      <span className="text-2xl leading-none" aria-hidden="true">
-                        {cat.emoji}
-                      </span>
-                      {isSoon && <span className="field-label">SOON</span>}
-                    </div>
-                    <div className="space-y-0.5">
-                      <p className="font-display font-semibold text-base text-text">
-                        {cat.name}
-                      </p>
-                      <p className="text-sm text-faint tabular-nums">
-                        {stats.total} {stats.total === 1 ? 'pack' : 'packs'}
-                      </p>
-                    </div>
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* FLOW 2: PACK LIST */}
-        {view === 'packs' && selectedCategory && (
-          <div className="overflow-y-auto flex-1 min-h-0">
-            {categoryPacks.length === 0 ? (
-              <div className="py-12 text-center">
-                <p className="text-sm text-muted">
-                  Nothing live here yet. Try another category.
-                </p>
+                )}
               </div>
-            ) : (
-              <div className="divide-y divide-border border-t border-b border-border">
-                {categoryPacks.map((pack) => {
-                  const isSoon = pack.status === 'coming_soon';
+
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1"
+                role="tablist"
+                aria-label="Filter by category"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!trimmedQuery && activeCategory === 'all'}
+                  onClick={() => {
+                    setActiveCategory('all');
+                    setSearchQuery('');
+                  }}
+                  className={`px-3 h-8 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    !trimmedQuery && activeCategory === 'all'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-surface-2 text-muted hover:text-text'
+                  }`}
+                >
+                  All
+                </button>
+                {liveCategories.map((cat) => {
+                  const selected = !trimmedQuery && activeCategory === cat.slug;
                   return (
                     <button
-                      key={pack.slug}
+                      key={cat.slug}
                       type="button"
-                      onClick={() => handleOpenPack(pack)}
-                      className="w-full min-h-[72px] py-3.5 px-1 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-surface-2/40 transition-colors"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => {
+                        setActiveCategory(cat.slug);
+                        setSearchQuery('');
+                      }}
+                      className={`px-3 h-8 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-accent text-on-accent'
+                          : 'bg-surface-2 text-muted hover:text-text'
+                      }`}
                     >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p
-                          className={`font-display font-medium text-base text-text truncate ${
-                            isSoon ? 'opacity-40' : ''
-                          }`}
-                        >
-                          {pack.title}
-                        </p>
-                        <p className="text-sm text-faint tabular-nums truncate">
-                          {pack.questionCount} questions · ~{pack.estimated_minutes} min ·{' '}
-                          {getDifficultyLabel(pack.difficulty)}
-                          {pack.scoring === 'majority' ? ' · Majority' : ''}
-                        </p>
-                      </div>
-                      {isSoon && <span className="field-label shrink-0">SOON</span>}
+                      {cat.name}
                     </button>
                   );
                 })}
               </div>
+            </div>
+          )}
+        </div>
+
+        {/* Body */}
+        {!previewPack ? (
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 space-y-6">
+            {filteredPacks.length === 0 ? (
+              <div className="py-14 text-center space-y-2">
+                <p className="text-sm font-medium text-text">No packs match “{searchQuery}”</p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs font-medium text-accent hover:underline underline-offset-4 cursor-pointer"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : (
+              groupedPacks.map((group) => (
+                <section key={group.slug} className="space-y-1">
+                  {group.label && (
+                    <h3 className="field-label px-0.5 pb-1">{group.label}</h3>
+                  )}
+                  <div className="divide-y divide-border border-y border-border">
+                    {group.packs.map((pack) => {
+                      const entry = staged[pack.slug];
+                      const isStaged = Boolean(entry);
+                      const isPartial =
+                        isStaged && entry.indices.length < pack.questionCount;
+                      const inRound = countInRound(pack);
+                      const allInRound = inRound === pack.questionCount;
+                      const tooLarge = !isStaged && pack.questionCount > remainingSlots;
+                      const catName = categoryMap.get(pack.category)?.name;
+
+                      return (
+                        <div
+                          key={pack.slug}
+                          className="min-h-[68px] py-3 flex items-center justify-between gap-3"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPreview(pack)}
+                            className="flex-1 min-w-0 text-left group cursor-pointer py-0.5"
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="font-display font-medium text-base text-text group-hover:text-accent transition-colors truncate">
+                                {pack.title}
+                              </span>
+                              <ChevronRight
+                                className="w-3.5 h-3.5 text-faint group-hover:text-accent transition-colors shrink-0"
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <p className="text-xs text-muted tabular-nums truncate mt-0.5">
+                              {pack.questionCount} questions · ~{pack.estimated_minutes} min ·{' '}
+                              {getDifficultyLabel(pack.difficulty)}
+                              {pack.scoring === 'majority' ? ' · Majority' : ''}
+                              {trimmedQuery && catName ? ` · ${catName}` : ''}
+                              {inRound > 0 && !isStaged
+                                ? allInRound
+                                  ? ' · In round'
+                                  : ` · ${inRound} in round`
+                                : ''}
+                            </p>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={(tooLarge || allInRound) && !isStaged}
+                            onClick={() => handleToggleQuickPack(pack)}
+                            aria-label={
+                              isStaged
+                                ? `Remove ${pack.title} from selection`
+                                : `Add ${pack.title} (${pack.questionCount} questions)`
+                            }
+                            className={`h-10 px-3.5 rounded-[11px] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 tabular-nums transition-colors cursor-pointer ${
+                              isStaged
+                                ? 'bg-accent text-on-accent'
+                                : allInRound
+                                  ? 'bg-surface-2 text-faint cursor-default'
+                                  : tooLarge
+                                    ? 'bg-surface-2 text-faint cursor-not-allowed'
+                                    : 'btn-secondary hover:border-accent hover:text-accent'
+                            }`}
+                          >
+                            {isStaged ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                {isPartial ? `${entry.indices.length} picked` : 'Added'}
+                              </>
+                            ) : allInRound ? (
+                              'In round'
+                            ) : tooLarge ? (
+                              remainingSlots > 0 ? `Max ${remainingSlots}` : 'Full'
+                            ) : (
+                              <>
+                                <Plus className="w-3.5 h-3.5" />
+                                {pack.questionCount}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))
+            )}
+
+            {!trimmedQuery && activeCategory === 'all' && comingSoonCategoryNames.length > 0 && (
+              <p className="text-xs text-faint pt-1 pb-2 leading-relaxed">
+                Coming soon · {comingSoonCategoryNames.join(' · ')}
+              </p>
             )}
           </div>
-        )}
+        ) : (
+          /* Unified Preview + Cherry-Pick View */
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
+            {previewPack.description && (
+              <p className="text-sm text-muted leading-relaxed">{previewPack.description}</p>
+            )}
 
-        {/* FLOW 3: PACK PREVIEW */}
-        {view === 'preview' && selectedPack && (
-          <>
-            <div className="overflow-y-auto flex-1 min-h-0 space-y-4 pr-1">
-              {selectedPack.description && (
-                <p className="text-sm text-muted leading-relaxed">{selectedPack.description}</p>
-              )}
-
-              {/* Compact Timer for pack bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-surface-2 border border-border px-3.5 py-3 min-w-0">
-                <div className="min-w-0">
-                  <p className="field-label">Timer</p>
-                  <p className="text-xs text-muted">
-                    {presetTimeSec === 'default'
-                      ? 'Built-in pace'
-                      : `All set to ${presetTimeSec}s`}
-                  </p>
-                </div>
-                <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-[12px] bg-surface border border-border min-w-0">
+            {/* Timer override bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 border-y border-border min-w-0">
+              <div className="min-w-0">
+                <p className="field-label">Timer</p>
+                <p className="text-xs text-muted">
+                  {previewTimer === 'default'
+                    ? 'Built-in pack pace'
+                    : `Override all to ${previewTimer}s`}
+                </p>
+              </div>
+              <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-[12px] bg-surface-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setPreviewTimer('default')}
+                  className={`px-2.5 py-1.5 sm:py-1 rounded-[8px] text-xs font-medium text-center transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
+                    previewTimer === 'default'
+                      ? 'bg-accent text-on-accent'
+                      : 'text-muted hover:text-text'
+                  }`}
+                >
+                  Pack pace
+                </button>
+                {TIMER_OPTIONS.map((sec) => (
                   <button
+                    key={sec}
                     type="button"
-                    onClick={() => setPresetTimeSec('default')}
-                    className={`px-2.5 py-1.5 sm:py-1 rounded-[8px] text-xs font-medium text-center transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
-                      presetTimeSec === 'default'
+                    onClick={() => setPreviewTimer(sec)}
+                    className={`px-2 py-1.5 sm:py-1 rounded-[8px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
+                      previewTimer === sec
                         ? 'bg-accent text-on-accent'
                         : 'text-muted hover:text-text'
                     }`}
                   >
-                    Pack pace
+                    {sec}s
                   </button>
-                  {[5, 10, 15, 20, 30].map((sec) => (
-                    <button
-                      key={sec}
-                      type="button"
-                      onClick={() => setPresetTimeSec(sec)}
-                      className={`px-2 py-1.5 sm:py-1 rounded-[8px] text-xs font-mono font-medium text-center tabular-nums transition-colors cursor-pointer whitespace-nowrap min-w-0 ${
-                        presetTimeSec === sec
-                          ? 'bg-accent text-on-accent'
-                          : 'text-muted hover:text-text'
-                      }`}
-                    >
-                      {sec}s
-                    </button>
-                  ))}
-                </div>
+                ))}
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="field-label">PREVIEW</span>
-                  {isAtMax && (
-                    <span className="text-xs text-danger tabular-nums">
-                      Draft full ({currentQuestionCount} / {maxQuestions})
-                    </span>
+            {/* Question checklist */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="field-label tabular-nums">
+                  {previewIndices.size > 0
+                    ? `${previewIndices.size} of ${previewPack.questionCount} selected`
+                    : `Tap questions to pick individually`}
+                </span>
+                <div className="flex items-center gap-3 text-xs font-medium">
+                  {previewIndices.size > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewIndices(new Set())}
+                      className="text-muted hover:text-text cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  ) : (
+                    maxPickableForPreview > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewIndices(
+                            new Set(
+                              previewPack.questions
+                                .map((_, i) => i)
+                                .slice(0, maxPickableForPreview),
+                            ),
+                          )
+                        }
+                        className="text-accent hover:underline underline-offset-4 cursor-pointer tabular-nums"
+                      >
+                        Select{' '}
+                        {Math.min(previewPack.questionCount, maxPickableForPreview)}
+                      </button>
+                    )
                   )}
                 </div>
+              </div>
 
-                <div className="divide-y divide-border border-t border-b border-border">
-                  {selectedPack.questions.map((q, idx) => (
-                    <div key={idx} className="py-3 flex items-baseline gap-3 text-sm">
-                      <span className="font-mono text-xs text-faint tabular-nums w-6 shrink-0">
+              {maxPickableForPreview === 0 && (
+                <p className="text-xs text-danger tabular-nums">
+                  Round is at {maxQuestions}/{maxQuestions}. Remove another pack to add questions
+                  here.
+                </p>
+              )}
+
+              <div className="divide-y divide-border border-y border-border">
+                {previewPack.questions.map((q, idx) => {
+                  const checked = previewIndices.has(idx);
+                  const alreadyInRound = existingPromptSet.has(q.prompt.trim().toLowerCase());
+                  const atCap = !checked && previewIndices.size >= maxPickableForPreview;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={atCap}
+                      onClick={() => togglePreviewIndex(idx)}
+                      className="w-full min-h-[52px] py-3 px-0.5 flex items-start gap-3 text-left cursor-pointer hover:bg-surface-2/40 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <span
+                        className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                          checked
+                            ? 'bg-accent border-accent text-on-accent'
+                            : 'border-border bg-surface'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                      </span>
+                      <span className="font-mono text-xs text-faint tabular-nums w-5 pt-0.5 shrink-0">
                         {idx + 1}
                       </span>
-                      <p className="text-text leading-snug">{q.prompt}</p>
-                    </div>
-                  ))}
-                </div>
+                      <span className="flex-1 min-w-0 text-sm text-text leading-snug">
+                        {q.prompt}
+                        {alreadyInRound && (
+                          <span className="text-xs text-faint ml-2 whitespace-nowrap">
+                            · In round
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-
-            <div className="shrink-0 flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t border-border">
-              <button
-                type="button"
-                disabled={selectedPack.status === 'coming_soon' || isAtMax}
-                onClick={() => {
-                  setSelectedIndices(new Set());
-                  setView('pick');
-                }}
-                className="btn-secondary sm:flex-1 h-[52px] text-base cursor-pointer"
-              >
-                Pick questions
-              </button>
-              <button
-                type="button"
-                disabled={selectedPack.status === 'coming_soon' || isAtMax}
-                onClick={() => requestMerge(selectedPack.questions, selectedPack.title)}
-                className="btn-primary sm:flex-1 h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Add all {selectedPack.questionCount}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </>
+          </div>
         )}
 
-        {/* FLOW 4: PICK QUESTIONS */}
-        {view === 'pick' && selectedPack && (
-          <>
-            <div className="overflow-y-auto flex-1 min-h-0 divide-y divide-border border-t border-b border-border">
-              {selectedPack.questions.map((q, idx) => {
-                const checked = selectedIndices.has(idx);
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => togglePickIndex(idx)}
-                    className="w-full min-h-[64px] py-3 px-1 flex items-center gap-3.5 text-left cursor-pointer hover:bg-surface-2/40 transition-colors"
-                  >
-                    <span
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                        checked
-                          ? 'bg-accent border-accent text-on-accent'
-                          : 'border-border bg-surface'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                    </span>
-                    <span className="font-mono text-xs text-faint tabular-nums w-5 shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="text-sm text-text leading-snug flex-1 min-w-0">
-                      {q.prompt}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="shrink-0 pt-2 border-t border-border">
+        {/* Footer */}
+        {previewPack ? (
+          <div className="px-5 sm:px-6 py-4 border-t border-border shrink-0 flex flex-wrap items-center justify-between gap-2.5 bg-surface">
+            {staged[previewPack.slug] ? (
               <button
                 type="button"
-                disabled={selectedIndices.size === 0 || isAtMax}
-                onClick={() => requestMerge(pickedQuestions, selectedPack.title)}
-                className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
+                onClick={() => handleApplyPreview('remove')}
+                className="btn-ghost px-3 h-11 text-sm text-danger cursor-pointer whitespace-nowrap"
               >
-                <span>Add {selectedIndices.size} selected</span>
-                <ArrowRight className="w-4 h-4" />
+                Remove pack
               </button>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Coming Soon Category Modal */}
-      {comingSoonCategory && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={comingSoonCategory.name}
-        >
-          <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
-            <p className="field-label">{comingSoonCategory.name}</p>
-            <h3 className="font-display font-semibold text-xl text-text">
-              Still in the works.
-            </h3>
-            <p className="text-sm text-muted leading-relaxed">
-              We&apos;re putting the finishing touches on this one. Check back soon — or browse
-              what&apos;s already live.
-            </p>
-            <button
-              type="button"
-              onClick={() => setComingSoonCategory(null)}
-              className="btn-primary w-full h-12 text-sm cursor-pointer"
-            >
-              Browse live categories
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Coming Soon Pack Modal */}
-      {comingSoonPack && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={comingSoonPack.title}
-        >
-          <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
-            <p className="field-label">{comingSoonPack.title}</p>
-            <h3 className="font-display font-semibold text-xl text-text">
-              Almost ready.
-            </h3>
-            <p className="text-sm text-muted leading-relaxed">
-              This pack is still being written. Check back soon.
-            </p>
-            <button
-              type="button"
-              onClick={() => setComingSoonPack(null)}
-              className="btn-primary w-full h-12 text-sm cursor-pointer"
-            >
-              Back to {selectedCategory?.name ?? 'library'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Merge Confirmation Modal */}
-      {pendingMerge && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm adding questions"
-        >
-          <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
-            <h3 className="font-display font-semibold text-xl text-text tabular-nums">
-              You&apos;ve got {currentQuestionCount} questions.
-            </h3>
-            <p className="text-sm text-muted leading-relaxed tabular-nums">
-              Adding {pendingMerge.questions.length} more makes{' '}
-              {currentQuestionCount + pendingMerge.questions.length}. Add them?
-            </p>
-            <div className="flex items-center gap-3 pt-1">
+            ) : (
               <button
                 type="button"
-                onClick={() => setPendingMerge(null)}
-                className="btn-secondary flex-1 h-11 text-sm cursor-pointer"
+                onClick={() => setPreviewPack(null)}
+                className="btn-ghost px-3 h-11 text-sm cursor-pointer whitespace-nowrap"
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const merge = pendingMerge;
-                  setPendingMerge(null);
-                  onMergeQuestions(merge.questions, merge.packTitle);
-                  onClose();
-                }}
-                className="btn-primary flex-1 h-11 text-sm cursor-pointer tabular-nums"
-              >
-                Add {pendingMerge.questions.length}
-              </button>
+            )}
+
+            <div className="flex items-center gap-2 ml-auto">
+              {previewIndices.size > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => handleApplyPreview('selected')}
+                  className="btn-primary px-5 h-11 text-sm inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums"
+                >
+                  <Check className="w-4 h-4" />
+                  Keep {previewIndices.size} selected
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={maxPickableForPreview === 0}
+                  onClick={() => handleApplyPreview('all')}
+                  className="btn-primary px-5 h-11 text-sm inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums"
+                >
+                  <Plus className="w-4 h-4" />
+                  {previewPack.questionCount <= maxPickableForPreview
+                    ? `Select all ${previewPack.questionCount}`
+                    : `Select first ${maxPickableForPreview}`}
+                </button>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="border-t border-border shrink-0 bg-surface">
+            <div className="w-full h-1 bg-surface-2 overflow-hidden" aria-hidden="true">
+              <div
+                className="h-full bg-progress-grad transition-all duration-200"
+                style={{ width: `${fillPct}%` }}
+              />
+            </div>
+            <div className="px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
+                <p className="text-sm text-text font-medium tabular-nums truncate">
+                  {stagedCount > 0 ? (
+                    <>
+                      +{stagedCount} selected{' '}
+                      <span className="text-muted font-normal">
+                        · {projectedTotal}/{maxQuestions} in round
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-muted font-normal">
+                      {currentQuestionCount}/{maxQuestions} in round
+                    </span>
+                  )}
+                </p>
+                {stagedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStaged({})}
+                    className="text-xs font-medium text-muted hover:text-text cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
 
-      {/* Cap Enforcement Modal (50 max) */}
-      {capErrorTotal !== null && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Maximum question cap reached"
-        >
-          <div className="bg-surface rounded-2xl border border-border max-w-sm w-full p-6 space-y-4">
-            <h3 className="font-display font-semibold text-xl text-text">Max reached</h3>
-            <p className="text-sm text-muted leading-relaxed tabular-nums">
-              That&apos;d take you to {capErrorTotal} — the max is {maxQuestions}. Pick fewer, or
-              clear your draft first.
-            </p>
-            <button
-              type="button"
-              onClick={() => setCapErrorTotal(null)}
-              className="btn-primary w-full h-11 text-sm cursor-pointer"
-            >
-              OK
-            </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {canShuffleOnAdd && (
+                  <button
+                    type="button"
+                    onClick={() => handleCommit(true)}
+                    className="btn-secondary flex-1 sm:flex-none px-4 h-11 text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    Add &amp; shuffle
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={stagedCount === 0}
+                  onClick={() => handleCommit(false)}
+                  className="btn-primary flex-1 sm:flex-none px-5 h-11 text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums"
+                >
+                  {stagedCount > 0 ? `Add ${stagedCount}` : 'Select packs'}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

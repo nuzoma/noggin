@@ -9,7 +9,14 @@ import {
   type RoomCheckResult,
 } from '../lib/api';
 import { clearPlayerSession, getPlayerSession, savePlayerSession } from '../lib/storage';
-import { playFanfare, playLockIn, playReveal } from '../lib/sound';
+import {
+  nudgeVibrate,
+  playFanfare,
+  playLockIn,
+  playRematchChime,
+  playReveal,
+  playRoundStartChime,
+} from '../lib/sound';
 import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -67,9 +74,84 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
 
   const [view, setView] = useState<PlayerRoomView | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
-  const [terminatedMsg, setTerminatedMsg] = useState<string | null>(null);
+  const [terminatedInfo, setTerminatedInfo] = useState<{
+    message: string;
+    roomClosed: boolean;
+  } | null>(null);
+  const [checkInTeam, setCheckInTeam] = useState<TeamId | null>(null);
+  const [tabAlertLabels, setTabAlertLabels] = useState<[string, string] | null>(null);
+  const [rechecking, setRechecking] = useState(false);
   const [showFullScoreboard, setShowFullScoreboard] = useState(false);
-  const prevStatusRef = useRef<string | null>(null);
+  const prevStatusRef = useRef<RoomStatus | null>(null);
+  const prevRoundRef = useRef<number | null>(null);
+  const prevQuestionIdxRef = useRef<number | null>(null);
+  const defaultTitleRef = useRef<string>(
+    typeof document !== 'undefined' ? document.title : 'noggin',
+  );
+
+  // Flash browser tab title when an event happens while the player is in another tab
+  useEffect(() => {
+    if (typeof document === 'undefined' || !tabAlertLabels) return;
+    if (!document.hidden) {
+      document.title = defaultTitleRef.current;
+      setTabAlertLabels(null);
+      return;
+    }
+
+    let flip = false;
+    document.title = tabAlertLabels[0];
+    const interval = window.setInterval(() => {
+      if (!document.hidden) {
+        document.title = defaultTitleRef.current;
+        setTabAlertLabels(null);
+        return;
+      }
+      flip = !flip;
+      document.title = flip ? tabAlertLabels[1] : tabAlertLabels[0];
+    }, 1200);
+
+    const handleVisible = () => {
+      if (!document.hidden) {
+        document.title = defaultTitleRef.current;
+        setTabAlertLabels(null);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisible);
+    window.addEventListener('focus', handleVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisible);
+      window.removeEventListener('focus', handleVisible);
+      document.title = defaultTitleRef.current;
+    };
+  }, [tabAlertLabels]);
+
+  const runRoomCheck = useCallback(async () => {
+    setRechecking(true);
+    setJoinError(null);
+    const res = await checkRoom(normalizedCode);
+    setRechecking(false);
+    if (res.ok) {
+      setQuickRoomInfo(res.room);
+      if (!res.room.canJoin) {
+        setUnderwayInfo({
+          code: res.room.code,
+          roomTitle: res.room.title,
+          roomStatus: res.room.status,
+          currentQuestionNumber: res.room.currentQuestionNumber,
+          totalQuestions: res.room.totalQuestions,
+          playersCount: res.room.playersCount,
+          lobbyEntryLocked: res.room.lobbyEntryLocked,
+        });
+      } else {
+        setUnderwayInfo(null);
+      }
+    } else if (res.error) {
+      setUnderwayInfo(null);
+      setJoinError(res.error);
+    }
+  }, [normalizedCode]);
 
   useEffect(() => {
     if (session) return;
@@ -88,6 +170,8 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
             playersCount: res.room.playersCount,
             lobbyEntryLocked: res.room.lobbyEntryLocked,
           });
+        } else {
+          setUnderwayInfo(null);
         }
       } else if (res.error) {
         setJoinError(res.error);
@@ -101,22 +185,75 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
   const handleWSMessage = useCallback(
     (msg: WSServerMessage) => {
       if (msg.type === 'player:state') {
-        setView(msg.payload);
+        const next = msg.payload;
+        setView(next);
         setErrorBanner(null);
 
-        if (prevStatusRef.current !== msg.payload.status) {
-          if (msg.payload.status === 'reveal') {
-            playReveal(msg.payload.myAnswer?.isCorrect ?? null);
-          } else if (msg.payload.status === 'finished') {
+        const prevStatus = prevStatusRef.current;
+        const prevRound = prevRoundRef.current;
+        const prevQIdx = prevQuestionIdxRef.current;
+
+        // Sync team choice whenever check-in opens
+        if ((next.status === 'setup' || next.status === 'lobby') && !next.me.readyForRound) {
+          setCheckInTeam((curr) => curr ?? next.me.team);
+        }
+
+        // Next round check-in wake-up cue
+        const isNewRematchCheckIn =
+          (next.status === 'setup' || next.status === 'lobby') &&
+          !next.me.readyForRound &&
+          ((prevRound !== null && next.roundNumber > prevRound) || prevStatus === 'finished');
+
+        if (isNewRematchCheckIn) {
+          setShowFullScoreboard(false);
+          setCheckInTeam(next.me.team);
+          playRematchChime();
+          nudgeVibrate([80, 50, 80]);
+          if (typeof document !== 'undefined' && document.hidden) {
+            setTabAlertLabels([`Round ${next.roundNumber} open · noggin`, "Tap I'm in · noggin"]);
+          }
+        }
+
+        if (prevStatus !== next.status) {
+          if (
+            next.status === 'question' &&
+            (prevStatus === 'lobby' || prevStatus === 'setup')
+          ) {
+            // Wake-up cue right when Question 1 begins (no 3-2-1 delay)
+            playRoundStartChime();
+            nudgeVibrate([120, 60, 120]);
+            if (typeof document !== 'undefined' && document.hidden) {
+              setTabAlertLabels(['Live now! · noggin', 'Question 1 · noggin']);
+            }
+          } else if (next.status === 'reveal') {
+            playReveal(next.myAnswer?.isCorrect ?? null);
+          } else if (next.status === 'finished') {
             playFanfare();
           }
-          prevStatusRef.current = msg.payload.status;
+          prevStatusRef.current = next.status;
+        } else if (
+          next.status === 'question' &&
+          prevQIdx !== null &&
+          next.currentQuestionIndex !== prevQIdx &&
+          typeof document !== 'undefined' &&
+          document.hidden
+        ) {
+          setTabAlertLabels([
+            `Question ${next.currentQuestionIndex + 1} · noggin`,
+            'Your turn · noggin',
+          ]);
         }
+
+        prevRoundRef.current = next.roundNumber;
+        prevQuestionIdxRef.current = next.currentQuestionIndex;
       } else if (msg.type === 'error') {
         setErrorBanner(msg.message);
       } else if (msg.type === 'kicked' || msg.type === 'room:closed') {
         clearPlayerSession(normalizedCode);
-        setTerminatedMsg(msg.message);
+        setTerminatedInfo({
+          message: msg.message,
+          roomClosed: msg.type === 'room:closed',
+        });
       }
     },
     [normalizedCode],
@@ -192,32 +329,54 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
     }
   };
 
-  if (terminatedMsg) {
+  if (terminatedInfo) {
+    const canRecheckSameLink = !terminatedInfo.roomClosed;
     return (
       <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-5">
         <div className="bg-surface rounded-3xl border border-border max-w-sm w-full p-7 text-center space-y-4">
           <MascotIllustration className="w-24 h-24 mx-auto" />
           <h1 className="font-display font-semibold text-xl text-text">
-            This room&apos;s closed.
+            {terminatedInfo.roomClosed ? "This room's closed." : 'Missed this round.'}
           </h1>
-          <p className="text-sm text-muted">{terminatedMsg}</p>
-          <button
-            type="button"
-            onClick={onExitHome}
-            className="btn-primary w-full h-12 text-sm cursor-pointer"
-          >
-            Back to home
-          </button>
+          <p className="text-sm text-muted leading-relaxed">{terminatedInfo.message}</p>
+          <div className="space-y-2 pt-1">
+            {canRecheckSameLink && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTerminatedInfo(null);
+                  setView(null);
+                  setSession(null);
+                  prevStatusRef.current = null;
+                  prevRoundRef.current = null;
+                  prevQuestionIdxRef.current = null;
+                  void runRoomCheck();
+                }}
+                className="btn-primary w-full h-12 text-sm cursor-pointer"
+              >
+                Check same link
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onExitHome}
+              className={`${canRecheckSameLink ? 'btn-secondary' : 'btn-primary'} w-full h-12 text-sm cursor-pointer`}
+            >
+              Back to home
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Stylish Game Underway / Doors Closed gate for new joiners
+  // Stylish Game Underway gate for new joiners once a round has started
   if (!session && underwayInfo) {
     return (
       <GameUnderwayView
         info={underwayInfo}
+        onRetryCheck={runRoomCheck}
+        rechecking={rechecking}
         onTryAnotherCode={onNavigateJoin}
         onExitHome={onExitHome}
       />
@@ -366,8 +525,21 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
   };
 
   const leaveRoom = () => {
+    send({ type: 'player:leave' });
     clearPlayerSession(normalizedCode);
     onExitHome();
+  };
+
+  const handleConfirmRound = () => {
+    const selectedTeam =
+      view.playMode === 'team' ? (checkInTeam ?? view.me.team ?? undefined) : undefined;
+    if (view.playMode === 'team' && !selectedTeam) {
+      setErrorBanner('Pick a team first.');
+      return;
+    }
+    setErrorBanner(null);
+    playLockIn();
+    send({ type: 'player:confirm_round', team: selectedTeam });
   };
 
   const myTeamName =
@@ -433,8 +605,115 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
 
   return (
     <div className={`min-h-screen text-text flex flex-col ${getPlayerStateClasses(view.status)}`}>
-      {/* SETUP / LOBBY */}
-      {(view.status === 'setup' || view.status === 'lobby') && (
+      {/* OPT-IN CHECK-IN FOR NEXT ROUND (REMATCH) */}
+      {(view.status === 'setup' || view.status === 'lobby') && !view.me.readyForRound && (
+        <main className="flex-1 max-w-md w-full mx-auto px-6 py-8 flex flex-col justify-between gap-6 min-w-0">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="field-label font-mono">Room {view.code}</span>
+            <span className="font-mono text-xs text-faint tabular-nums">
+              Round {view.roundNumber}
+            </span>
+          </div>
+
+          <div className="bg-surface rounded-3xl border border-border overflow-hidden">
+            <div className="h-1.5 w-full bg-accent-grad" aria-hidden="true" />
+            <div className="p-6 sm:p-7 space-y-6 text-center">
+              <div className="space-y-2">
+                <p className="field-label text-accent tabular-nums">
+                  Round {view.roundNumber} opening
+                </p>
+                <h1 className="font-display font-semibold text-[28px] text-text leading-tight text-balance">
+                  Still playing, {view.me.name}?
+                </h1>
+                <p className="text-sm text-muted leading-relaxed">
+                  {view.status === 'setup'
+                    ? 'The host is picking questions for the next round. Check in to hold your spot.'
+                    : 'Tap below to join the next round. Only checked-in players will start.'}
+                </p>
+              </div>
+
+              {view.status === 'lobby' && view.lobbyClosesAt && (
+                <div className="rounded-2xl border border-border bg-surface-2 p-3.5 space-y-2 text-left">
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <span>Starting in</span>
+                    </span>
+                    <span className="font-mono font-bold text-sm text-text tabular-nums">
+                      {activeLobbyCountdown.formattedMMSS}
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                    <div
+                      className="h-full bg-progress-grad rounded-full transition-all duration-300"
+                      style={{ width: `${Math.round(activeLobbyCountdown.progress * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {view.playMode === 'team' && (
+                <div className="space-y-2 text-left">
+                  <span className="field-label block">Your team</span>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(['A', 'B'] as const).map((t) => {
+                      const active = (checkInTeam ?? view.me.team) === t;
+                      const label =
+                        t === 'A' ? view.teamAName || 'Team 1' : view.teamBName || 'Team 2';
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setCheckInTeam(t)}
+                          className={`h-11 rounded-[12px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-accent border-accent text-on-accent'
+                              : 'border-border bg-bg text-text hover:border-accent'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {errorBanner && (
+                <p className="text-xs font-medium text-danger" role="alert">
+                  {errorBanner}
+                </p>
+              )}
+
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleConfirmRound}
+                  disabled={view.playMode === 'team' && !(checkInTeam ?? view.me.team)}
+                  className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <span>I&apos;m in</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={leaveRoom}
+                  className="btn-ghost w-full h-10 text-sm cursor-pointer"
+                >
+                  Sit this one out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-faint tabular-nums">
+            {view.playersCount} {view.playersCount === 1 ? 'player' : 'players'} checked in so far
+          </p>
+        </main>
+      )}
+
+      {/* SETUP / LOBBY (CHECKED IN) */}
+      {(view.status === 'setup' || view.status === 'lobby') && view.me.readyForRound && (
         <main className="flex-1 max-w-lg w-full mx-auto px-6 py-6 flex flex-col justify-between gap-6 min-w-0">
           <div className="space-y-6">
             <div className="flex items-center justify-between text-xs text-muted">
@@ -458,12 +737,10 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
               </h1>
               <p className="text-sm text-muted">
                 {view.status === 'setup'
-                  ? 'Host is finishing the questions — hang tight.'
+                  ? 'Host is picking the questions — hang tight.'
                   : view.lobbyClosesAt
-                    ? 'Starting as soon as the waiting timer hits zero.'
-                    : view.lobbyEntryLocked
-                      ? 'Doors locked — starting any second.'
-                      : 'Waiting for the host to start.'}
+                    ? 'Starting when the waiting timer hits zero.'
+                    : 'Waiting for the host to start. We’ll chime when it kicks off.'}
               </p>
             </div>
 

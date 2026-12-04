@@ -1,0 +1,123 @@
+{
+  "slug": "built-to-stand",
+  "category": "everyday-knowledge",
+  "title": "Built to Stand",
+  "description": "Bridges, foundations, roads, dams, and everyday structures.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 5,
+  "questions": [
+    {
+      "prompt": "Why do bridges have arches?",
+      "options": [
+        "To spread the weight and support the load",
+        "To make them look nice",
+        "To save money",
+        "To block traffic"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do tall buildings need deep foundations?",
+      "options": [
+        "To look taller",
+        "To save space",
+        "To block water",
+        "To stay stable and support the weight"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do buildings use steel?",
+      "options": [
+        "It's cheap only",
+        "It's strong and durable",
+        "It's light only",
+        "It's decorative"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Why do buildings have expansion joints?",
+      "options": [
+        "To save money",
+        "To look modern",
+        "To allow for movement without cracking",
+        "To block noise"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the purpose of a foundation?",
+      "options": [
+        "To make it look nice",
+        "To keep it warm",
+        "To block water",
+        "To hold the building up"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Why do we use concrete and steel together in buildings?",
+      "options": [
+        "They're the same",
+        "Concrete is stronger",
+        "Concrete is strong in compression, steel in tension",
+        "Steel is cheaper"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does a dam do?",
+      "options": [
+        "Makes roads",
+        "Holds back water and often generates power",
+        "Connects networks",
+        "Stores food"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do roads have drainage?",
+      "options": [
+        "To look better",
+        "To save money",
+        "To slow traffic",
+        "To prevent flooding and damage"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Why do we have traffic lights?",
+      "options": [
+        "To make roads pretty",
+        "To control the flow of traffic safely",
+        "To slow everyone down",
+        "To save fuel"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Why do we need water treatment?",
+      "options": [
+        "To make water safe to drink",
+        "To make it taste better only",
+        "To make it colder",
+        "To make it cheaper"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    }
+  ]
+}

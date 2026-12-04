@@ -1,0 +1,123 @@
+{
+  "slug": "power-and-machines",
+  "category": "everyday-knowledge",
+  "title": "Power & Machines",
+  "description": "Circuits, gears, wings, fuses, batteries, and everyday forces.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 6,
+  "questions": [
+    {
+      "prompt": "What happens if you overload an electrical socket?",
+      "options": [
+        "It just stops working",
+        "Overheating and fire risk",
+        "Nothing happens",
+        "It gets faster"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do cars have gears?",
+      "options": [
+        "To save fuel only",
+        "To make noise",
+        "To control speed and power",
+        "To look good"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does a fuse do?",
+      "options": [
+        "Safety — breaks the circuit if too much current flows",
+        "Makes electricity faster",
+        "Stores electricity",
+        "Makes lights brighter"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do aeroplanes have wings shaped the way they do?",
+      "options": [
+        "To look fast",
+        "To save fuel only",
+        "To carry luggage",
+        "To create lift"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do we insulate wires?",
+      "options": [
+        "To make them look nice",
+        "To make them heavier",
+        "To prevent shock and short circuits",
+        "To save money"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does a lever do?",
+      "options": [
+        "Makes lifting easier by multiplying force",
+        "Makes things heavier",
+        "Stores energy",
+        "Cools machines"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does a transformer do?",
+      "options": [
+        "Makes electricity",
+        "Stores electricity",
+        "Cools machines",
+        "Changes voltage"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the purpose of a battery?",
+      "options": [
+        "To make electricity from nothing",
+        "To store and provide electrical energy",
+        "To cool machines",
+        "To clean wires"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "Why do machines need lubrication?",
+      "options": [
+        "To make them heavier",
+        "To make them faster only",
+        "To reduce friction and wear",
+        "To make them louder"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"circuit\"?",
+      "options": [
+        "A path for electricity to flow",
+        "A type of engine",
+        "A building material",
+        "A type of bridge"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    }
+  ]
+}

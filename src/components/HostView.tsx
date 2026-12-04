@@ -233,12 +233,19 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const totalQuestions = room.questions.length;
   const isLastQuestion = room.currentQuestionIndex >= totalQuestions - 1;
   const totalAnswersCurrent = room.answeredPlayerIds.length;
-  const totalPlayers = room.players.length;
+  const isPreGame = room.status === 'setup' || room.status === 'lobby';
+  const activePlayers = isPreGame
+    ? room.players.filter((p) => p.readyForRound)
+    : room.players;
+  const pendingPlayers = isPreGame
+    ? room.players.filter((p) => !p.readyForRound)
+    : [];
+  const totalPlayers = activePlayers.length;
   const answeredPct = totalPlayers > 0 ? Math.round((totalAnswersCurrent / totalPlayers) * 100) : 0;
 
-  const teamAPlayers = room.players.filter((p) => p.team === 'A');
-  const teamBPlayers = room.players.filter((p) => p.team === 'B');
-  const unassignedPlayers = room.players.filter((p) => p.team === null);
+  const teamAPlayers = activePlayers.filter((p) => p.team === 'A');
+  const teamBPlayers = activePlayers.filter((p) => p.team === 'B');
+  const unassignedPlayers = activePlayers.filter((p) => p.team === null);
   const teamLabelA = room.teamAName || 'Team 1';
   const teamLabelB = room.teamBName || 'Team 2';
   const hasSoloTeam =
@@ -259,15 +266,21 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const lobbyStartLabel =
     room.playMode === 'team' && (teamAPlayers.length === 0 || teamBPlayers.length === 0)
       ? totalPlayers === 0
-        ? 'Needs 1+ player'
+        ? pendingPlayers.length > 0
+          ? 'Waiting for check-ins'
+          : 'Needs 1+ player'
         : 'Start round (needs both teams)'
       : totalPlayers === 0
-        ? 'Needs 1+ player'
+        ? pendingPlayers.length > 0
+          ? 'Waiting for check-ins'
+          : 'Needs 1+ player'
         : 'Start round';
 
   const lobbyCountMessage =
     totalPlayers === 0
-      ? 'Waiting for players'
+      ? pendingPlayers.length > 0
+        ? 'Waiting for players to tap I’m in'
+        : 'Waiting for players'
       : totalPlayers <= 2
         ? 'More coming?'
         : 'Ready when you are.';
@@ -528,10 +541,8 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 </div>
                 <p className="text-xs text-muted">
                   {room.lobbyClosesAt
-                    ? 'Auto-starts when time hits zero · Late joins lock'
-                    : room.lobbyEntryLocked
-                      ? 'Doors closed — late joins are locked.'
-                      : 'Set a join window for people joining via link.'}
+                    ? 'Auto-starts when time hits zero · Open for joins until start'
+                    : 'Optional countdown — anyone with the link can join until you start.'}
                 </p>
               </div>
 
@@ -553,23 +564,6 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     className="btn-ghost px-2.5 h-8 text-xs cursor-pointer whitespace-nowrap"
                   >
                     Stop
-                  </button>
-                </div>
-              ) : room.lobbyEntryLocked ? (
-                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => send({ type: 'host:extend_lobby_timer', addSec: 60 })}
-                    className="btn-secondary px-3 h-8 text-xs cursor-pointer whitespace-nowrap"
-                  >
-                    +1m &amp; reopen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => send({ type: 'host:set_lobby_timer', durationSec: null })}
-                    className="btn-ghost px-2.5 h-8 text-xs cursor-pointer whitespace-nowrap"
-                  >
-                    Open doors
                   </button>
                 </div>
               ) : null}
@@ -766,7 +760,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               </div>
 
               <LobbyCanvas
-                players={room.players}
+                players={activePlayers}
                 canKick
                 onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
                 heightClassName={
@@ -775,6 +769,16 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 subtitle={`Share ${room.code} — tap any player to manage.`}
               />
             </div>
+          )}
+
+          {pendingPlayers.length > 0 && (
+            <p className="text-xs text-muted leading-relaxed tabular-nums">
+              <span className="font-medium text-text">
+                Not checked in yet ({pendingPlayers.length}):
+              </span>{' '}
+              {pendingPlayers.map((p) => p.name).join(', ')} · Only checked-in players start this
+              round.
+            </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-border">
@@ -1213,32 +1217,38 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  playTap();
-                  send({ type: 'host:play_again' });
-                }}
-                className="btn-primary inline-flex items-center justify-center gap-2 px-7 h-[52px] text-base cursor-pointer max-w-full"
-              >
-                <RotateCcw className="w-4 h-4 shrink-0" />
-                <span>Play again</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => send({ type: 'host:edit_questions' })}
-                className="btn-secondary px-6 h-[52px] text-base cursor-pointer max-w-full"
-              >
-                Edit questions
-              </button>
-              <button
-                type="button"
-                onClick={handleCreateAnother}
-                className="btn-ghost px-5 h-[52px] text-sm cursor-pointer whitespace-nowrap"
-              >
-                New round
-              </button>
+            <div className="space-y-2.5 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTap();
+                    send({ type: 'host:play_again' });
+                  }}
+                  className="btn-primary inline-flex items-center justify-center gap-2 px-7 h-[52px] text-base cursor-pointer max-w-full"
+                >
+                  <RotateCcw className="w-4 h-4 shrink-0" />
+                  <span>Rematch</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => send({ type: 'host:edit_questions' })}
+                  className="btn-secondary px-6 h-[52px] text-base cursor-pointer max-w-full"
+                >
+                  Pick new questions
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCreateAnother}
+                  className="btn-ghost px-5 h-[52px] text-sm cursor-pointer whitespace-nowrap"
+                >
+                  New room link
+                </button>
+              </div>
+              <p className="text-xs text-faint text-center">
+                Rematch &amp; Pick new questions keep the same link and ask players to tap I&apos;m
+                in.
+              </p>
             </div>
           </div>
         </main>

@@ -5,40 +5,35 @@ interface GameUnderwayViewProps {
   info: GameUnderwayInfo;
   onTryAnotherCode: () => void;
   onExitHome: () => void;
+  onRetryCheck?: () => void;
+  rechecking?: boolean;
 }
 
 export function GameUnderwayView({
   info,
   onTryAnotherCode,
   onExitHome,
+  onRetryCheck,
+  rechecking = false,
 }: GameUnderwayViewProps) {
   const isFinished = info.roomStatus === 'finished';
-  const isLockedLobby = info.roomStatus === 'lobby' || info.lobbyEntryLocked;
   const totalQ = Math.max(0, info.totalQuestions);
   const currentQ = totalQ > 0 ? Math.min(totalQ, Math.max(1, info.currentQuestionNumber)) : 1;
   const progressPct = isFinished
     ? 100
-    : isLockedLobby || totalQ === 0
+    : totalQ === 0
       ? 0
       : Math.round((currentQ / totalQ) * 100);
 
-  const statusTag = isFinished
-    ? 'Round wrapped'
-    : isLockedLobby
-      ? 'Doors locked'
-      : 'Live · Underway';
+  const statusTag = isFinished ? 'Round wrapped' : 'Live · Underway';
 
   const headline = isFinished
     ? 'This round just wrapped.'
-    : isLockedLobby
-      ? 'Doors just closed.'
-      : 'This round is already rolling.';
+    : 'This round is already rolling.';
 
   const description = isFinished
-    ? 'Final scores are already on the board. Grab the new room code when the host opens another round.'
-    : isLockedLobby
-      ? 'The waiting timer ran out and entry is closed for this round. Hang tight for the next one.'
-      : 'Everyone else is already answering. Late joins stay locked so scores stay fair.';
+    ? 'Final scores are on the board. If the host opens another round on this same link, tap below to jump in.'
+    : 'Everyone else is already answering. Once this round wraps and a new one opens, you can join with this link.';
 
   return (
     <div className="min-h-screen bg-gate text-text flex flex-col">
@@ -50,8 +45,8 @@ export function GameUnderwayView({
         >
           noggin<span className="text-accent">.</span>
         </button>
-        <span className="font-mono text-xs text-muted tabular-nums px-2.5 py-1 rounded-full border border-border bg-surface">
-          {info.code}
+        <span className="font-mono text-xs text-muted tabular-nums">
+          Room {info.code}
         </span>
       </header>
 
@@ -62,7 +57,7 @@ export function GameUnderwayView({
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-                {(isFinished || isLockedLobby) && <Lock className="w-3.5 h-3.5 shrink-0" />}
+                {isFinished && <Lock className="w-3.5 h-3.5 shrink-0" />}
                 <span>{statusTag}</span>
               </span>
 
@@ -85,11 +80,9 @@ export function GameUnderwayView({
                 <span className="font-medium text-text tabular-nums">
                   {isFinished
                     ? 'Final podium'
-                    : isLockedLobby
-                      ? 'Lobby locked'
-                      : totalQ > 0
-                        ? `Question ${currentQ} of ${totalQ}`
-                        : 'Question in progress'}
+                    : totalQ > 0
+                      ? `Question ${currentQ} of ${totalQ}`
+                      : 'Question in progress'}
                 </span>
                 <span className="font-mono text-muted tabular-nums">
                   {info.playersCount} {info.playersCount === 1 ? 'player' : 'players'} in
@@ -99,26 +92,37 @@ export function GameUnderwayView({
               <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
                 <div
                   className="h-full bg-progress-grad rounded-full transition-all duration-300"
-                  style={{ width: `${Math.max(isLockedLobby ? 8 : 12, progressPct)}%` }}
+                  style={{ width: `${Math.max(12, progressPct)}%` }}
                 />
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              {onRetryCheck ? (
+                <button
+                  type="button"
+                  disabled={rechecking}
+                  onClick={onRetryCheck}
+                  className="btn-primary flex-1 h-[50px] text-sm sm:text-base px-5 cursor-pointer"
+                >
+                  {rechecking ? 'Checking…' : 'Check again'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onTryAnotherCode}
+                  className="btn-primary flex-1 h-[50px] text-sm sm:text-base px-5 cursor-pointer"
+                >
+                  Try another code
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onTryAnotherCode}
-                className="btn-primary flex-1 h-[50px] text-sm sm:text-base px-5 cursor-pointer"
-              >
-                Try another code
-              </button>
-              <button
-                type="button"
-                onClick={onExitHome}
+                onClick={onRetryCheck ? onTryAnotherCode : onExitHome}
                 className="btn-secondary flex-1 h-[50px] text-sm sm:text-base px-5 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4 shrink-0" />
-                <span>Back to home</span>
+                {!onRetryCheck && <ArrowLeft className="w-4 h-4 shrink-0" />}
+                <span>{onRetryCheck ? 'Try another code' : 'Back to home'}</span>
               </button>
             </div>
           </div>

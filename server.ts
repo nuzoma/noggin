@@ -57,13 +57,13 @@ async function startServer() {
       res.status(404).json({ ok: false, error: 'Room not found or expired.' });
       return;
     }
-    const canJoin = (room.status === 'setup' || room.status === 'lobby') && !room.lobbyEntryLocked;
+    const canJoin = room.status === 'setup' || room.status === 'lobby';
     res.json({
       ok: true,
       code: room.code,
       title: room.title,
       status: room.status,
-      playersCount: room.players.size,
+      playersCount: roomManager.getReadyPlayerCount(room),
       totalQuestions: room.questions.length,
       currentQuestionNumber: room.currentQuestionIndex + 1,
       playMode: room.playMode,
@@ -71,7 +71,7 @@ async function startServer() {
       teamBName: room.teamBName,
       lobbyClosesAt: room.lobbyClosesAt,
       lobbyTimerDurationSec: room.lobbyTimerDurationSec,
-      lobbyEntryLocked: room.lobbyEntryLocked,
+      lobbyEntryLocked: false,
       serverNow: Date.now(),
       canJoin,
     });
@@ -275,6 +275,17 @@ async function startServer() {
           if (!result.ok && result.error) {
             ws.send(JSON.stringify({ type: 'error', message: result.error }));
           }
+          return;
+        }
+        if (msg.type === 'player:confirm_round') {
+          const result = roomManager.confirmPlayerForRound(meta.code, meta.playerId, msg.team);
+          if (!result.ok && result.error) {
+            ws.send(JSON.stringify({ type: 'error', message: result.error }));
+          }
+          return;
+        }
+        if (msg.type === 'player:leave') {
+          roomManager.removePlayerVoluntarily(meta.code, meta.playerId);
           return;
         }
         if (msg.type === 'player:submit_answer') {

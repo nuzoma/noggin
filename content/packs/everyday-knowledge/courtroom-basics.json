@@ -1,0 +1,123 @@
+{
+  "slug": "courtroom-basics",
+  "category": "everyday-knowledge",
+  "title": "Courtroom Basics",
+  "description": "Rights, trials, arrests, warrants, and how criminal cases work.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 1,
+  "questions": [
+    {
+      "prompt": "If someone breaks into your house and steals your TV, what kind of case is that?",
+      "options": [
+        "Civil",
+        "Criminal",
+        "Family",
+        "Contract"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the difference between a lawyer and a judge?",
+      "options": [
+        "They do the same job",
+        "The lawyer decides",
+        "The judge decides the case; the lawyer argues it",
+        "The judge argues"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If you're arrested, what are you usually allowed to do first?",
+      "options": [
+        "Call a lawyer",
+        "Go home",
+        "Keep your phone",
+        "Leave the country"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does it mean when a case is \"dismissed\"?",
+      "options": [
+        "It's won",
+        "It's postponed",
+        "It's appealed",
+        "It's thrown out — no trial"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"self-defence\"?",
+      "options": [
+        "Protecting yourself from harm",
+        "Attacking first",
+        "Running away",
+        "Calling the police"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"witness\"?",
+      "options": [
+        "The accused",
+        "The judge",
+        "Someone who saw what happened",
+        "The lawyer"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "Can you usually be tried twice for the same crime?",
+      "options": [
+        "Yes",
+        "No",
+        "Only if you're guilty",
+        "Only if you're innocent"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"freedom of speech\"?",
+      "options": [
+        "The right to say anything with no consequences",
+        "A type of contract",
+        "A court order",
+        "The right to express opinions without government punishment"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"warrant\"?",
+      "options": [
+        "A type of arrest",
+        "A fine",
+        "A court order allowing police to do something",
+        "A contract"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"guilty\" mean in a criminal case?",
+      "options": [
+        "The court has found you responsible for the crime",
+        "You've been arrested",
+        "You've been charged",
+        "You've been questioned"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    }
+  ]
+}

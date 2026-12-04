@@ -1,0 +1,123 @@
+{
+  "slug": "everyday-law",
+  "category": "everyday-knowledge",
+  "title": "Everyday Law",
+  "description": "Contracts, renting, fraud, wills, fines, and civil disputes.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 2,
+  "questions": [
+    {
+      "prompt": "If someone owes you money and won't pay, where do you go?",
+      "options": [
+        "Police station",
+        "Bank",
+        "Court",
+        "Embassy"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"contract\"?",
+      "options": [
+        "A handwritten note",
+        "An agreement the law can enforce",
+        "A verbal promise only",
+        "A receipt"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the difference between renting and owning a house?",
+      "options": [
+        "They're the same",
+        "Renting means you own it",
+        "Owning means you rent it",
+        "Renting = paying to use it; owning = it's yours"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does it mean to \"sue\" someone?",
+      "options": [
+        "Arrest them",
+        "Take them to civil court for damages",
+        "Report them to police",
+        "Ignore them"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's the difference between theft and borrowing?",
+      "options": [
+        "They're the same",
+        "Borrowing is worse",
+        "Theft is legal",
+        "Theft = no intention to return; borrowing = intention to return"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"fraud\"?",
+      "options": [
+        "Deception for financial gain",
+        "A type of loan",
+        "A contract",
+        "A court order"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"will\"?",
+      "options": [
+        "A type of arrest",
+        "A court hearing",
+        "A document saying who gets your things when you die",
+        "A fine"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"child support\"?",
+      "options": [
+        "Money paid to support a child after separation",
+        "A type of school fee",
+        "A government loan",
+        "A tax"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's a \"fine\"?",
+      "options": [
+        "A type of loan",
+        "Money paid as punishment for an offence",
+        "A court fee",
+        "A contract"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"alimony\"?",
+      "options": [
+        "A type of tax",
+        "A loan",
+        "A fine",
+        "Money paid to a spouse after divorce"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    }
+  ]
+}

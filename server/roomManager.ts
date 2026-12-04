@@ -42,6 +42,7 @@ interface InternalPlayer {
   lastPoints: number;
   lastCorrect: boolean | null;
   team: TeamId | null;
+  readyForRound: boolean;
 }
 
 interface InternalRoom {
@@ -87,7 +88,7 @@ interface SerializedRoom {
   questionStartedAt: number | null;
   isPaused: boolean;
   pausedRemainingMs: number | null;
-  players: Array<InternalPlayer & { team?: TeamId | null }>;
+  players: Array<InternalPlayer & { team?: TeamId | null; readyForRound?: boolean }>;
   answers: AnswerEntry[];
   revealedWinningIndices?: Record<number, number[]>;
   createdAt: number;
@@ -246,7 +247,7 @@ export class RoomManager {
           teamBName: item.teamBName ?? null,
           lobbyClosesAt: item.lobbyClosesAt ?? null,
           lobbyTimerDurationSec: item.lobbyTimerDurationSec ?? null,
-          lobbyEntryLocked: Boolean(item.lobbyEntryLocked),
+          lobbyEntryLocked: false,
           questions: (item.questions ?? []).map((q) => ({
             ...q,
             scoring: q.scoring === 'majority' ? 'majority' : 'correct',
@@ -268,6 +269,7 @@ export class RoomManager {
               {
                 ...p,
                 team: p.team === 'A' || p.team === 'B' ? p.team : null,
+                readyForRound: p.readyForRound !== false,
               },
             ]),
           ),
@@ -368,14 +370,15 @@ export class RoomManager {
 
     if (room.status !== 'lobby') return;
 
-    let canAutoStart = room.questions.length >= MIN_QUESTIONS && room.players.size > 0;
+    const readyPlayers = this.getReadyPlayers(room);
+    let canAutoStart = room.questions.length >= MIN_QUESTIONS && readyPlayers.length > 0;
     if (canAutoStart && this.validateTeamSetup(room)) {
       canAutoStart = false;
     }
     if (canAutoStart && room.playMode === 'team') {
       let countA = 0;
       let countB = 0;
-      for (const p of room.players.values()) {
+      for (const p of readyPlayers) {
         if (p.team === 'A') countA++;
         else if (p.team === 'B') countB++;
       }
@@ -384,15 +387,27 @@ export class RoomManager {
       }
     }
 
+    room.lobbyEntryLocked = false;
+    room.lobbyTimerDurationSec = null;
+
     if (canAutoStart) {
-      room.lobbyTimerDurationSec = null;
-      room.lobbyEntryLocked = false;
       this.startGame(room.hostToken);
     } else {
-      room.lobbyEntryLocked = true;
+      // Keep the room open so players can still join with the same link until the host starts
       this.touch(room);
       this.broadcastRoomState(room);
     }
+  }
+
+  private getReadyPlayers(room: InternalRoom): InternalPlayer[] {
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return Array.from(room.players.values());
+    }
+    return Array.from(room.players.values()).filter((p) => p.readyForRound);
+  }
+
+  public getReadyPlayerCount(room: InternalRoom): number {
+    return this.getReadyPlayers(room).length;
   }
 
   private clearQuestionTimer(code: string) {
@@ -516,6 +531,9 @@ export class RoomManager {
       const existing = room.players.get(existingPlayerId);
       if (existing) {
         existing.lastSeen = Date.now();
+        if (room.status === 'setup' || room.status === 'lobby') {
+          existing.readyForRound = true;
+        }
         if (room.playMode === 'team' && existing.team === null && validTeam) {
           existing.team = validTeam;
         }
@@ -531,20 +549,21 @@ export class RoomManager {
       }
     }
 
-    const isOpenForNewPlayers =
-      (room.status === 'setup' || room.status === 'lobby') && !room.lobbyEntryLocked;
+    // Keep joining open for everyone while the round has not started yet
+    const isOpenForNewPlayers = room.status === 'setup' || room.status === 'lobby';
     if (!isOpenForNewPlayers) {
       return {
         ok: false,
-        error: room.lobbyEntryLocked
-          ? 'Doors closed — the waiting timer ended.'
-          : 'This round is already underway.',
+        error:
+          room.status === 'finished'
+            ? 'This round just wrapped — check back when the host opens the next one.'
+            : 'This round is already underway.',
         gameStarted: true,
         roomTitle: room.title,
         roomStatus: room.status,
         currentQuestionNumber: room.currentQuestionIndex + 1,
         totalQuestions: room.questions.length,
-        playersCount: room.players.size,
+        playersCount: this.getReadyPlayerCount(room),
       };
     }
 
@@ -567,6 +586,7 @@ export class RoomManager {
       lastPoints: 0,
       lastCorrect: null,
       team: room.playMode === 'team' ? validTeam : null,
+      readyForRound: true,
     };
 
     room.players.set(player.id, player);
@@ -848,16 +868,34 @@ export class RoomManager {
   public editQuestions(hostToken: string): { ok: boolean; error?: string } {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
+    const comingFromFinished = room.status === 'finished';
     this.clearQuestionTimer(room.code);
     this.clearLobbyTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyEntryLocked = false;
+    if (comingFromFinished) {
+      this.prepareNextRoundCheckIn(room);
+    }
     room.status = 'setup';
     room.isPaused = false;
     room.pausedRemainingMs = null;
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };
+  }
+
+  private prepareNextRoundCheckIn(room: InternalRoom) {
+    room.roundNumber += 1;
+    room.answers = [];
+    room.revealedWinningIndices = {};
+    room.currentQuestionIndex = 0;
+    room.questionStartedAt = null;
+    for (const player of room.players.values()) {
+      player.score = 0;
+      player.lastPoints = 0;
+      player.lastCorrect = null;
+      player.readyForRound = false;
+    }
   }
 
   public startGame(hostToken: string): { ok: boolean; error?: string } {
@@ -875,10 +913,18 @@ export class RoomManager {
       return { ok: false, error: teamErr };
     }
 
+    const readyPlayers = this.getReadyPlayers(room);
+    if (readyPlayers.length === 0) {
+      return {
+        ok: false,
+        error: 'Waiting for at least 1 player to check in before starting.',
+      };
+    }
+
     if (room.playMode === 'team') {
       let countA = 0;
       let countB = 0;
-      for (const p of room.players.values()) {
+      for (const p of readyPlayers) {
         if (p.team === 'A') countA++;
         else if (p.team === 'B') countB++;
       }
@@ -886,8 +932,38 @@ export class RoomManager {
         return {
           ok: false,
           error:
-            'Only one team has players. Add someone to the other side, or switch to Individual.',
+            'Only one team has checked-in players. Add someone to the other side, or switch to Individual.',
         };
+      }
+    }
+
+    // Drop previous-round players who did not confirm check-in so AFK players don't drag the round
+    const unconfirmedIds: string[] = [];
+    for (const player of room.players.values()) {
+      if (!player.readyForRound) {
+        unconfirmedIds.push(player.id);
+      }
+    }
+    if (unconfirmedIds.length > 0) {
+      const codeMap = this.playerSockets.get(room.code);
+      const notice = JSON.stringify({
+        type: 'kicked',
+        message: `Round ${room.roundNumber} started while you were away. Use the same link to jump in next round.`,
+      });
+      for (const pid of unconfirmedIds) {
+        room.players.delete(pid);
+        const sockets = codeMap?.get(pid);
+        if (sockets) {
+          for (const ws of sockets) {
+            if (ws.readyState === 1) ws.send(notice);
+            try {
+              ws.close(1000, 'Did not check in for round');
+            } catch {
+              // ignore close error
+            }
+          }
+          codeMap?.delete(pid);
+        }
       }
     }
 
@@ -903,6 +979,7 @@ export class RoomManager {
       player.score = 0;
       player.lastPoints = 0;
       player.lastCorrect = null;
+      player.readyForRound = true;
     }
 
     room.currentQuestionIndex = 0;
@@ -1041,22 +1118,53 @@ export class RoomManager {
     room.lobbyClosesAt = null;
     room.lobbyTimerDurationSec = null;
     room.lobbyEntryLocked = false;
-    room.roundNumber += 1;
-    room.answers = [];
-    room.revealedWinningIndices = {};
-    for (const player of room.players.values()) {
-      player.score = 0;
-      player.lastPoints = 0;
-      player.lastCorrect = null;
-    }
-    room.currentQuestionIndex = 0;
-    room.questionStartedAt = null;
+    this.prepareNextRoundCheckIn(room);
     room.isPaused = false;
     room.pausedRemainingMs = null;
     room.status = 'lobby';
     this.touch(room);
     this.broadcastRoomState(room);
     return { ok: true };
+  }
+
+  public confirmPlayerForRound(
+    code: string,
+    playerId: string,
+    rawTeam?: TeamId,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    const player = room.players.get(playerId);
+    if (!player) return { ok: false, error: 'Player not in room.' };
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: true };
+    }
+    if (room.playMode === 'team') {
+      const nextTeam: TeamId | null =
+        rawTeam === 'A' || rawTeam === 'B' ? rawTeam : player.team;
+      if (!nextTeam) {
+        return { ok: false, error: 'Pick a team first.' };
+      }
+      player.team = nextTeam;
+    }
+    player.readyForRound = true;
+    player.lastSeen = Date.now();
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public removePlayerVoluntarily(code: string, playerId: string): void {
+    const room = this.getRoomByCode(code);
+    if (!room) return;
+    if (room.status !== 'setup' && room.status !== 'lobby') return;
+    if (!room.players.has(playerId)) return;
+
+    room.players.delete(playerId);
+    const codeMap = this.playerSockets.get(room.code);
+    codeMap?.delete(playerId);
+    this.touch(room);
+    this.broadcastRoomState(room);
   }
 
   public kickPlayer(hostToken: string, playerId: string): { ok: boolean; error?: string } {
@@ -1292,6 +1400,7 @@ export class RoomManager {
       lastPoints: p.lastPoints,
       lastCorrect: p.lastCorrect,
       team: room.playMode === 'team' ? p.team : null,
+      readyForRound: p.readyForRound,
     }));
 
     const currentQ = room.questions[room.currentQuestionIndex];
@@ -1391,6 +1500,7 @@ export class RoomManager {
         lastPoints: player.lastPoints,
         lastCorrect: player.lastCorrect,
         team: room.playMode === 'team' ? player.team : null,
+        readyForRound: player.readyForRound,
         rank: myRank,
       },
       currentQuestionIndex: room.currentQuestionIndex,
@@ -1422,9 +1532,9 @@ export class RoomManager {
               currentCorrectAnswers.length > 1,
           }
         : null,
-      playersCount: room.players.size,
+      playersCount: this.getReadyPlayerCount(room),
       answeredCount,
-      players: Array.from(room.players.values()).map((p) => ({
+      players: this.getReadyPlayers(room).map((p) => ({
         id: p.id,
         name: p.name,
         score: isFinished ? p.score : 0,
@@ -1505,7 +1615,7 @@ export class RoomManager {
       serverNow: Date.now(),
       isPaused: room.isPaused,
       pausedRemainingMs: room.pausedRemainingMs,
-      players: Array.from(room.players.values()).map((p) => ({
+      players: this.getReadyPlayers(room).map((p) => ({
         id: p.id,
         name: p.name,
         score: p.score,

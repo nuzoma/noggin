@@ -1,0 +1,123 @@
+{
+  "slug": "how-markets-work",
+  "category": "everyday-knowledge",
+  "title": "How Markets Work",
+  "description": "Prices, inflation, banking, taxes, company shares, and profit.",
+  "difficulty": "easy",
+  "scoring": "correct",
+  "status": "live",
+  "estimated_minutes": 3,
+  "sort_order": 4,
+  "questions": [
+    {
+      "prompt": "If everyone wants the new phone and there are only 5 in the shop, what usually happens?",
+      "options": [
+        "The price goes down",
+        "The price stays the same",
+        "The price goes up",
+        "The shop closes"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What happens to your money when inflation is high?",
+      "options": [
+        "It buys more",
+        "It stays the same",
+        "It doubles",
+        "It buys less"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If a country imports more than it exports, what's that called?",
+      "options": [
+        "A trade surplus",
+        "A trade deficit",
+        "A balanced trade",
+        "A budget"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does \"supply and demand\" describe?",
+      "options": [
+        "How prices are set by what's available and what people want",
+        "How governments set wages",
+        "How banks lend money",
+        "How taxes work"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What does a bank do with the money you deposit?",
+      "options": [
+        "Keeps it in a vault",
+        "Gives it to charity",
+        "Lends it out and pays you interest",
+        "Burns it"
+      ],
+      "correctIndex": 2,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"tax\"?",
+      "options": [
+        "A type of loan",
+        "Money paid to government for public services",
+        "A bank fee",
+        "A salary"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "If you buy shares in a company, what do you own?",
+      "options": [
+        "A loan to the company",
+        "A product",
+        "A receipt",
+        "A small part of the company"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"profit\"?",
+      "options": [
+        "Money left after costs",
+        "Total sales",
+        "Total costs",
+        "A loan"
+      ],
+      "correctIndex": 0,
+      "timeLimit": 15
+    },
+    {
+      "prompt": "What's \"interest\" on a loan?",
+      "options": [
+        "The loan amount",
+        "The cost of borrowing money",
+        "A late fee",
+        "A tax"
+      ],
+      "correctIndex": 1,
+      "timeLimit": 20
+    },
+    {
+      "prompt": "What's \"scarcity\"?",
+      "options": [
+        "Too much of something",
+        "A type of tax",
+        "A type of loan",
+        "Not enough of something to meet demand"
+      ],
+      "correctIndex": 3,
+      "timeLimit": 20
+    }
+  ]
+}

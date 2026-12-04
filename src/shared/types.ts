@@ -31,6 +31,7 @@ export interface PlayerPublic {
   lastPoints: number;
   lastCorrect: boolean | null;
   team: TeamId | null;
+  readyForRound: boolean;
 }
 
 export interface LeaderboardEntry {
@@ -194,5 +195,7 @@ export type WSClientMessage =
   | { type: 'host:swap_player_team'; playerId: string }
   | { type: 'host:cancel_room' }
   | { type: 'player:set_team'; team: TeamId }
+  | { type: 'player:confirm_round'; team?: TeamId }
+  | { type: 'player:leave' }
   | { type: 'player:submit_answer'; questionIndex: number; choiceIndex: number }
   | { type: 'ping' };
