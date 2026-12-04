@@ -1,61 +1,111 @@
 @import "tailwindcss";
 
+/* ============================================================
+   NOGGIN — COLOR TOKENS
+   One accent at a time. Uncomment the one you want.
+   ============================================================ */
+
 :root {
-  /* Canvas — crisp studio porcelain */
-  --bg:         #FAFAFC;
-  --surface:    #FFFFFF;
-  --surface-2:  #F1F2F6;
+  /* ---------------------------------------------------------
+     CANVAS — fixed warm paper
+     --------------------------------------------------------- */
+  --bg:            #FBF9F6;   /* warm off-white page background */
+  --surface:       #FFFFFF;   /* cards, inputs, panels */
+  --surface-2:     #F4F1EC;   /* subtle fills, disabled states */
 
-  /* Text — sharp obsidian ink hierarchy */
-  --text:       #11131A;
-  --text-muted: #555969;
-  --text-faint: #8C90A0;
-  --cast-text:  #11131A;
+  /* ---------------------------------------------------------
+     TEXT — fixed, three steps only
+     --------------------------------------------------------- */
+  --text:          #1A1713;   /* primary text, near-black warm */
+  --text-muted:    #6B6259;   /* secondary text */
+  --text-faint:    #A39A90;   /* labels, meta, helpers */
+  --cast-text:     #1A1713;
 
-  /* Border — whisper hairline */
-  --border:     #E3E5EC;
+  /* ---------------------------------------------------------
+     BORDER — one hairline
+     --------------------------------------------------------- */
+  --border:        #EAE5DE;
 
-  /* Accent — Iris Violet (crisp editorial highlight) + Satin Obsidian CTAs */
-  --accent:           #6D4AFF;
-  --accent-hover:     #5A36EC;
-  --accent-soft:      #F1EEFF;
+  /* ---------------------------------------------------------
+     ACCENT — uncomment exactly ONE block below
+     --------------------------------------------------------- */
+
+  /* A. ELECTRIC CORAL — warmest, loudest
+  --accent:        #FF5A36;
+  --accent-hover:  #E84A28;
+  --accent-shadow: #B83418;
+  --accent-soft:   #FFE8E0;
+  */
+
+  /* B. COBALT BLUE — sporty, crisp, confident (active) */
+  --accent:        #2563EB;
+  --accent-hover:  #1D4ED8;
+  --accent-shadow: #1E3A8A;
+  --accent-soft:   #E0EBFF;
+
+  /* C. VIVID PURPLE — modern, editorial
+  --accent:        #7C3AED;
+  --accent-hover:  #6D28D9;
+  --accent-shadow: #4C1D95;
+  --accent-soft:   #EDE4FF;
+  */
+
+  /* D. SUNSET ORANGE — warm, friendly, competitive
+  --accent:        #F97316;
+  --accent-hover:  #EA580C;
+  --accent-shadow: #9A3412;
+  --accent-soft:   #FFEDD5;
+  */
+
   --btn-primary-text: #FFFFFF;
-  --btn-grad:         linear-gradient(135deg, #232634 0%, #11131A 100%);
-  --btn-grad-hover:   linear-gradient(135deg, #2E3244 0%, #191C26 100%);
-  --btn-ink:          #FFFFFF;
 
-  /* Studio Prism Gradients — Mint Teal -> Iris Violet -> Satin Rose */
-  --accent-grad:       linear-gradient(135deg, #14B8A6 0%, #6D4AFF 50%, #EC4899 100%);
-  --progress-grad:     linear-gradient(90deg, #14B8A6 0%, #6D4AFF 50%, #EC4899 100%);
+  /* ---------------------------------------------------------
+     SEMANTIC — reveal screen & low-timer cues
+     --------------------------------------------------------- */
+  --success:       #1F9D6B;   /* correct answer */
+  --success-soft:  #E6F6EF;
+  --danger:        #C94040;   /* wrong answer, time up */
+  --danger-soft:   #FDECEC;
+  --warning:       #B58600;   /* timer under 10s */
+  --warning-soft:  #FBF4DF;
 
-  /* Airy Jewel Option Badges (A Iris, B Mint-Teal, C Rose, D Orchid) */
-  --opt-a:      #5A36EC;
-  --opt-a-soft: #F1EEFF;
-  --opt-a-grad: #F1EEFF;
-  --opt-a-ink:  #5A36EC;
+  /* ---------------------------------------------------------
+     TEAMS — two equal-weight neutrals, no gendered defaults
+     --------------------------------------------------------- */
+  --team-a:        #C2562E;   /* burnt orange */
+  --team-a-soft:   #FAEAE3;
+  --team-b:        #3D5A80;   /* slate blue */
+  --team-b-soft:   #E7EEF5;
 
-  --opt-b:      #0F766E;
-  --opt-b-soft: #ECFEFF;
-  --opt-b-grad: #EBFBF9;
-  --opt-b-ink:  #0F766E;
+  /* ---------------------------------------------------------
+     OPTION BADGES — harmonized with warm paper
+     --------------------------------------------------------- */
+  --opt-a:         #2563EB;
+  --opt-a-soft:    #E0EBFF;
+  --opt-a-ink:     #1D4ED8;
 
-  --opt-c:      #BE123C;
-  --opt-c-soft: #FFF1F3;
-  --opt-c-grad: #FFF1F3;
-  --opt-c-ink:  #BE123C;
+  --opt-b:         #0F766E;
+  --opt-b-soft:    #E4F4F2;
+  --opt-b-ink:     #0F766E;
 
-  --opt-d:      #7E22CE;
-  --opt-d-soft: #FAF5FF;
-  --opt-d-grad: #FAF5FF;
-  --opt-d-ink:  #7E22CE;
+  --opt-c:         #C2562E;
+  --opt-c-soft:    #FAEAE3;
+  --opt-c-ink:     #A64420;
 
-  /* Semantic */
-  --success:      #15803D;
-  --success-soft: #ECFDF3;
-  --danger:       #C81E3A;
-  --danger-soft:  #FEF1F3;
-  --warning:      #9A6700;
-  --warning-soft: #FBF6E8;
+  --opt-d:         #7C3AED;
+  --opt-d-soft:    #EDE4FF;
+  --opt-d-ink:     #6D28D9;
+
+  /* ---------------------------------------------------------
+     SHADOWS — crisp tactile ledges, minimal card lift
+     --------------------------------------------------------- */
+  --shadow-btn:              0 4px 0 var(--accent-shadow);
+  --shadow-btn-active:       0 0 0 var(--accent-shadow);
+  --shadow-secondary:        0 2px 0 var(--border);
+  --shadow-secondary-active: 0 0 0 var(--border);
+  --shadow-answer:           0 3px 0 var(--border);
+  --shadow-answer-active:    0 0 0 var(--border);
+  --shadow-card:             0 1px 2px rgba(26, 23, 19, 0.04);
 
   /* Typography scale */
   --text-display: 44px;
@@ -77,56 +127,97 @@
   --space-12: 48px;
 }
 
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #0B0C10;
-    --surface:    #13151C;
-    --surface-2:  #1C1F2A;
+    /* Canvas */
+    --bg:            #12100D;
+    --surface:       #1C1915;
+    --surface-2:     #262219;
 
-    --text:       #F4F5F8;
-    --text-muted: #9EA3B5;
-    --text-faint: #676C7E;
-    --cast-text:  #F4F5F8;
+    /* Text */
+    --text:          #F5F1EA;
+    --text-muted:    #A8A096;
+    --text-faint:    #6E665D;
+    --cast-text:     #F5F1EA;
 
-    --border:     #252936;
+    /* Border */
+    --border:        #2E2A23;
 
-    --accent:           #B6A4FF;
-    --accent-hover:     #CEC2FF;
-    --accent-soft:      #211B3D;
-    --btn-primary-text: #111322;
-    --btn-grad:         linear-gradient(135deg, #FFFFFF 0%, #E7E9F2 100%);
-    --btn-grad-hover:   linear-gradient(135deg, #F5F6FA 0%, #D9DCE8 100%);
-    --btn-ink:          #11131A;
+    /* Accent — pick the matching dark variant of your light choice */
 
-    --accent-grad:       linear-gradient(135deg, #2DD4BF 0%, #9D85FF 50%, #F472B6 100%);
-    --progress-grad:     linear-gradient(90deg, #2DD4BF 0%, #9D85FF 50%, #F472B6 100%);
+    /* A. Electric Coral (dark)
+    --accent:        #FF7A5C;
+    --accent-hover:  #FF8F75;
+    --accent-shadow: #7A2410;
+    --accent-soft:   #3A1810;
+    */
 
-    --opt-a:      #B6A4FF;
-    --opt-a-soft: #211B3D;
-    --opt-a-grad: #211B3D;
-    --opt-a-ink:  #B6A4FF;
+    /* B. Cobalt Blue (dark — active) */
+    --accent:        #5B8DEF;
+    --accent-hover:  #7BA3F5;
+    --accent-shadow: #0F2557;
+    --accent-soft:   #10203D;
 
-    --opt-b:      #5EEAD4;
-    --opt-b-soft: #112A27;
-    --opt-b-grad: #112A27;
-    --opt-b-ink:  #5EEAD4;
+    /* C. Vivid Purple (dark)
+    --accent:        #A78BFA;
+    --accent-hover:  #B9A3FF;
+    --accent-shadow: #2E1065;
+    --accent-soft:   #1E1235;
+    */
 
-    --opt-c:      #FDA4AF;
-    --opt-c-soft: #2E151C;
-    --opt-c-grad: #2E151C;
-    --opt-c-ink:  #FDA4AF;
+    /* D. Sunset Orange (dark)
+    --accent:        #FB923C;
+    --accent-hover:  #FDBA74;
+    --accent-shadow: #5C2008;
+    --accent-soft:   #2E1608;
+    */
 
-    --opt-d:      #D8B4FE;
-    --opt-d-soft: #251936;
-    --opt-d-grad: #251936;
-    --opt-d-ink:  #D8B4FE;
+    /* High-contrast warm dark ink on bright dark-mode accents (6.0:1 on #5B8DEF) */
+    --btn-primary-text: #12100D;
 
-    --success:      #34D399;
-    --success-soft: #102B22;
-    --danger:       #FB7185;
-    --danger-soft:  #2D161C;
-    --warning:      #E3B341;
-    --warning-soft: #2A2210;
+    /* Semantic */
+    --success:       #34C48A;
+    --success-soft:  #102A1F;
+    --danger:        #FF6B6B;
+    --danger-soft:   #301515;
+    --warning:       #E8B33A;
+    --warning-soft:  #2E240E;
+
+    /* Teams */
+    --team-a:        #E07A4E;
+    --team-a-soft:   #331B12;
+    --team-b:        #6B8AB8;
+    --team-b-soft:   #152131;
+
+    /* Option badges */
+    --opt-a:         #5B8DEF;
+    --opt-a-soft:    #10203D;
+    --opt-a-ink:     #8DB3F7;
+
+    --opt-b:         #4FD1C5;
+    --opt-b-soft:    #102927;
+    --opt-b-ink:     #5EEAD4;
+
+    --opt-c:         #E07A4E;
+    --opt-c-soft:    #331B12;
+    --opt-c-ink:     #F09872;
+
+    --opt-d:         #A78BFA;
+    --opt-d-soft:    #1E1235;
+    --opt-d-ink:     #C4B5FD;
+
+    /* Shadows */
+    --shadow-btn:              0 4px 0 var(--accent-shadow);
+    --shadow-btn-active:       0 0 0 var(--accent-shadow);
+    --shadow-secondary:        0 2px 0 var(--border);
+    --shadow-secondary-active: 0 0 0 var(--border);
+    --shadow-answer:           0 3px 0 var(--border);
+    --shadow-answer-active:    0 0 0 var(--border);
+    --shadow-card:             0 1px 2px rgba(0, 0, 0, 0.20);
   }
 }
 
@@ -152,6 +243,17 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-team-a: var(--team-a);
+  --color-team-a-soft: var(--team-a-soft);
+  --color-team-b: var(--team-b);
+  --color-team-b-soft: var(--team-b-soft);
+
+  --shadow-btn: var(--shadow-btn);
+  --shadow-btn-active: var(--shadow-btn-active);
+  --shadow-card: var(--shadow-card);
+
+  --radius-btn: 14px;
+  --radius-card: 16px;
 }
 
 @layer base {
@@ -176,75 +278,31 @@
   }
 }
 
-/* Soft studio aurora ambient wash — airy Mint, Iris Violet, and Rose */
+/* Warm paper backdrops — subtle single-accent breath */
 .bg-ambient {
   background:
-    radial-gradient(880px 440px at 8% -10%, rgba(20, 184, 166, 0.06) 0%, transparent 62%),
-    radial-gradient(860px 440px at 52% -14%, rgba(109, 74, 255, 0.065) 0%, transparent 64%),
-    radial-gradient(860px 420px at 94% -8%, rgba(236, 72, 153, 0.05) 0%, transparent 60%),
+    radial-gradient(900px 420px at 50% -14%, color-mix(in srgb, var(--accent) 4.5%, transparent) 0%, transparent 66%),
     var(--bg);
 }
 
-/* Celebratory gradient aura on final podium */
 .bg-podium {
   background:
-    radial-gradient(920px 440px at 50% -12%, rgba(109, 74, 255, 0.11) 0%, transparent 68%),
-    radial-gradient(760px 380px at 14% 4%, rgba(20, 184, 166, 0.085) 0%, transparent 62%),
-    radial-gradient(760px 380px at 88% 4%, rgba(236, 72, 153, 0.08) 0%, transparent 62%),
+    radial-gradient(960px 480px at 50% -12%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 68%),
     var(--bg);
 }
 
-/* Gate screen gradient backdrop */
 .bg-gate {
   background:
-    radial-gradient(860px 440px at 20% -8%, rgba(20, 184, 166, 0.08) 0%, transparent 64%),
-    radial-gradient(860px 440px at 80% -6%, rgba(109, 74, 255, 0.09) 0%, transparent 66%),
-    radial-gradient(700px 380px at 85% 95%, rgba(236, 72, 153, 0.06) 0%, transparent 60%),
+    radial-gradient(880px 440px at 50% -10%, color-mix(in srgb, var(--accent) 6.5%, transparent) 0%, transparent 66%),
     var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  .bg-ambient {
-    background:
-      radial-gradient(880px 440px at 8% -10%, rgba(45, 212, 191, 0.085) 0%, transparent 62%),
-      radial-gradient(860px 440px at 52% -14%, rgba(157, 133, 255, 0.095) 0%, transparent 64%),
-      radial-gradient(860px 420px at 94% -8%, rgba(244, 114, 182, 0.07) 0%, transparent 60%),
-      var(--bg);
-  }
-  .bg-podium {
-    background:
-      radial-gradient(920px 460px at 50% -12%, rgba(157, 133, 255, 0.14) 0%, transparent 68%),
-      radial-gradient(760px 380px at 14% 4%, rgba(45, 212, 191, 0.1) 0%, transparent 62%),
-      radial-gradient(760px 380px at 88% 4%, rgba(244, 114, 182, 0.095) 0%, transparent 62%),
-      var(--bg);
-  }
-  .bg-gate {
-    background:
-      radial-gradient(860px 440px at 20% -8%, rgba(45, 212, 191, 0.1) 0%, transparent 64%),
-      radial-gradient(860px 440px at 80% -6%, rgba(157, 133, 255, 0.12) 0%, transparent 66%),
-      radial-gradient(700px 380px at 85% 95%, rgba(244, 114, 182, 0.085) 0%, transparent 60%),
-      var(--bg);
-  }
 }
 
 .cast-mode {
   background:
-    radial-gradient(880px 440px at 8% -10%, rgba(20, 184, 166, 0.06) 0%, transparent 62%),
-    radial-gradient(860px 440px at 52% -14%, rgba(109, 74, 255, 0.065) 0%, transparent 64%),
-    radial-gradient(860px 420px at 94% -8%, rgba(236, 72, 153, 0.05) 0%, transparent 60%),
+    radial-gradient(900px 420px at 50% -14%, color-mix(in srgb, var(--accent) 4.5%, transparent) 0%, transparent 66%),
     var(--bg);
   color: var(--cast-text);
   --text: var(--cast-text);
-}
-
-@media (prefers-color-scheme: dark) {
-  .cast-mode {
-    background:
-      radial-gradient(880px 440px at 8% -10%, rgba(45, 212, 191, 0.085) 0%, transparent 62%),
-      radial-gradient(860px 440px at 52% -14%, rgba(157, 133, 255, 0.095) 0%, transparent 64%),
-      radial-gradient(860px 420px at 94% -8%, rgba(244, 114, 182, 0.07) 0%, transparent 60%),
-      var(--bg);
-  }
 }
 
 /* Typography helpers */
@@ -256,12 +314,13 @@
   color: var(--text-faint);
 }
 
-/* Surfaces — airy, whisper hairline, zero shadows */
+/* Surfaces — clean card with whisper lift */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: var(--space-5);
+  box-shadow: var(--shadow-card);
 }
 
 .card--interactive {
@@ -278,30 +337,36 @@
   border-bottom: none;
 }
 
-/* Prism gradient bar utility */
+/* Solid single-accent bar utilities */
 .bg-accent-grad {
-  background: var(--accent-grad);
-  color: #FFFFFF;
+  background: var(--accent);
+  color: var(--btn-primary-text);
 }
 .bg-progress-grad {
-  background: var(--progress-grad);
+  background: var(--accent);
 }
 
-/* Buttons — zero shadows, confident Satin Obsidian primary */
+/* Buttons — tactile push-down hard shadows */
 .btn-primary {
-  background: var(--btn-grad);
-  color: var(--btn-ink);
+  background: var(--accent);
+  color: var(--btn-primary-text);
   border-radius: 14px;
   font-weight: 600;
   border: none;
-  transition: filter 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, transform 120ms ease;
+  box-shadow: var(--shadow-btn);
+  transition: background-color 140ms ease, transform 90ms ease, box-shadow 90ms ease, opacity 140ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--btn-grad-hover);
+  background: var(--accent-hover);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--shadow-btn-active);
 }
 .btn-primary:disabled {
   background: var(--surface-2);
   color: var(--text-faint);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -311,13 +376,19 @@
   color: var(--text);
   border-radius: 14px;
   font-weight: 500;
-  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease, background 150ms ease;
+  box-shadow: var(--shadow-secondary);
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease, transform 90ms ease, box-shadow 90ms ease;
 }
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--text-faint);
 }
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-secondary-active);
+}
 .btn-secondary:disabled {
-  opacity: 0.45;
+  opacity: 0.48;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -326,35 +397,45 @@
   color: var(--text-muted);
   border-radius: 12px;
   font-weight: 500;
-  transition: color 150ms ease;
+  transition: color 140ms ease;
 }
 .btn-ghost:hover:not(:disabled) {
   color: var(--text);
 }
 
-/* Airy tinted option index badges */
+/* Team badges — burnt orange & slate blue */
+.team-badge-a {
+  background: var(--team-a-soft);
+  color: var(--team-a);
+}
+.team-badge-b {
+  background: var(--team-b-soft);
+  color: var(--team-b);
+}
+
+/* Harmonized option index badges */
 .opt-badge-0 {
-  background: var(--opt-a-grad);
+  background: var(--opt-a-soft);
   color: var(--opt-a-ink);
 }
 .opt-badge-1 {
-  background: var(--opt-b-grad);
+  background: var(--opt-b-soft);
   color: var(--opt-b-ink);
 }
 .opt-badge-2 {
-  background: var(--opt-c-grad);
+  background: var(--opt-c-soft);
   color: var(--opt-c-ink);
 }
 .opt-badge-3 {
-  background: var(--opt-d-grad);
+  background: var(--opt-d-soft);
   color: var(--opt-d-ink);
 }
 
-/* Player answer buttons */
+/* Player answer buttons — crisp tactile tap feel */
 .answer-btn {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
   padding: var(--space-4) var(--space-5);
   font-size: var(--text-body);
   font-weight: 500;
@@ -362,30 +443,42 @@
   text-align: left;
   max-width: 100%;
   overflow-wrap: anywhere;
-  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), background 150ms ease, color 150ms ease, transform 120ms ease;
+  box-shadow: var(--shadow-answer);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 90ms ease, box-shadow 90ms ease;
 }
 .answer-btn:hover:not(:disabled) {
   border-color: var(--accent);
+}
+.answer-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-answer-active);
+}
+.answer-btn:disabled {
+  box-shadow: none;
 }
 .answer-btn--locked {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--text);
   font-weight: 600;
+  box-shadow: none;
+  transform: translateY(2px);
 }
 .answer-btn--correct {
   border-color: var(--success);
   color: var(--success);
   background: var(--success-soft);
+  box-shadow: none;
 }
 .answer-btn--wrong {
   border-color: var(--danger);
   color: var(--danger);
   background: var(--danger-soft);
-  opacity: 0.7;
+  opacity: 0.72;
+  box-shadow: none;
 }
 
-/* Room code — clean, crisp, solid */
+/* Room code — crisp, solid card */
 .room-code {
   font-family: var(--font-mono);
   font-size: var(--text-display);
@@ -395,7 +488,8 @@
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
   text-align: center;
   max-width: 100%;
 }
@@ -414,7 +508,7 @@
   color: var(--danger);
 }
 
-/* Leaderboard rows — whisper hairline list */
+/* Leaderboard rows — hairline list */
 .lb-row {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -435,19 +529,19 @@
   outline-offset: -1.5px;
 }
 
-/* Podium blocks — luminous gradient medals */
+/* Podium blocks */
 .medal--gold {
   color: var(--accent);
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
   border-color: var(--accent);
 }
 .medal--silver {
-  color: var(--opt-b);
-  background: linear-gradient(180deg, var(--opt-b-soft) 0%, var(--surface) 100%);
+  color: var(--team-b);
+  background: linear-gradient(180deg, var(--team-b-soft) 0%, var(--surface) 100%);
 }
 .medal--bronze {
-  color: var(--opt-c);
-  background: linear-gradient(180deg, var(--opt-c-soft) 0%, var(--surface) 100%);
+  color: var(--team-a);
+  background: linear-gradient(180deg, var(--team-a-soft) 0%, var(--surface) 100%);
 }
 
 .tabular-nums {

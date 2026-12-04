@@ -246,8 +246,8 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
             ) : view.playMode === 'team' ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {[
-                  { teamId: 'A', badgeClass: 'opt-badge-0', label: teamLabelA, members: teamAPlayers },
-                  { teamId: 'B', badgeClass: 'opt-badge-1', label: teamLabelB, members: teamBPlayers },
+                  { teamId: 'A', badgeClass: 'team-badge-a', label: teamLabelA, members: teamAPlayers },
+                  { teamId: 'B', badgeClass: 'team-badge-b', label: teamLabelB, members: teamBPlayers },
                 ].map((group) => (
                   <div key={group.label} className="space-y-3">
                     <div className="flex items-center gap-2.5">

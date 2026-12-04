@@ -636,14 +636,14 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 {[
                   {
                     teamId: 'A' as const,
-                    badgeClass: 'opt-badge-0',
+                    badgeClass: 'team-badge-a',
                     label: teamLabelA,
                     otherLabel: teamLabelB,
                     members: teamAPlayers,
                   },
                   {
                     teamId: 'B' as const,
-                    badgeClass: 'opt-badge-1',
+                    badgeClass: 'team-badge-b',
                     label: teamLabelB,
                     otherLabel: teamLabelA,
                     members: teamBPlayers,
