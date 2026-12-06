@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Clock, Lock, PauseCircle, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, Clock, Lock, PauseCircle, Share2, X } from 'lucide-react';
 import type { PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
 import {
   ApiRequestError,
@@ -27,6 +27,8 @@ import {
   MascotIllustration,
   PodiumDisplay,
 } from './QuizGraphics';
+import { ShareResultModal } from './ShareResultModal';
+import type { PlayerSharePayload } from '../lib/shareCard';
 
 interface PlayerViewProps {
   code: string;
@@ -82,12 +84,34 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
   const [tabAlertLabels, setTabAlertLabels] = useState<[string, string] | null>(null);
   const [rechecking, setRechecking] = useState(false);
   const [showFullScoreboard, setShowFullScoreboard] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const prevStatusRef = useRef<RoomStatus | null>(null);
   const prevRoundRef = useRef<number | null>(null);
   const prevQuestionIdxRef = useRef<number | null>(null);
   const defaultTitleRef = useRef<string>(
     typeof document !== 'undefined' ? document.title : 'noggin',
   );
+
+  const playerSharePayload = useMemo<PlayerSharePayload | null>(() => {
+    if (!view || view.status !== 'finished') return null;
+    const totalPlayers = Math.max(view.fullLeaderboard.length, view.playersCount, 1);
+    return {
+      kind: 'player',
+      roundTitle: view.title,
+      roundNumber: view.roundNumber,
+      roomCode: view.code,
+      playMode: view.playMode,
+      playerId: view.me.id,
+      playerName: view.me.name,
+      score: view.me.score,
+      rank: view.me.rank ?? 1,
+      totalPlayers,
+      myTeam: view.me.team,
+      leaderboard: view.fullLeaderboard,
+      teamScores: view.teamScores,
+      summary: view.mySummary ?? null,
+    };
+  }, [view]);
 
   // Flash browser tab title when an event happens while the player is in another tab
   useEffect(() => {
@@ -212,6 +236,10 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
           if (typeof document !== 'undefined' && document.hidden) {
             setTabAlertLabels([`Round ${next.roundNumber} open · noggin`, "Tap I'm in · noggin"]);
           }
+        }
+
+        if (next.status !== 'finished') {
+          setShowShareModal(false);
         }
 
         if (prevStatus !== next.status) {
@@ -1121,6 +1149,17 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
                 <p className="font-mono font-medium text-base text-accent mt-1.5 tabular-nums">
                   {view.me.score} pts
                 </p>
+                {view.mySummary && view.mySummary.questionsPlayed > 0 && (
+                  <p className="text-xs text-muted mt-1 tabular-nums">
+                    {view.mySummary.correctCount}/{view.mySummary.questionsPlayed} right
+                    {view.mySummary.bestStreak >= 2
+                      ? ` · ${view.mySummary.bestStreak} best streak`
+                      : ''}
+                    {view.mySummary.fastestCount >= 1
+                      ? ` · ${view.mySummary.fastestCount}× fastest`
+                      : ''}
+                  </p>
+                )}
               </>
             )}
           </header>
@@ -1188,14 +1227,37 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={leaveRoom}
-              className="btn-secondary w-full h-[52px] text-sm cursor-pointer"
-            >
-              Leave room
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className="btn-primary w-full h-[52px] text-base inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {view.playMode === 'team' && teamLeader && !isTeamTie && view.me.team === teamLeader.team
+                    ? 'Share team win'
+                    : (view.me.rank ?? 0) === 1
+                      ? 'Share my win'
+                      : 'Share my result'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={leaveRoom}
+                className="btn-secondary w-full h-12 text-sm cursor-pointer"
+              >
+                Leave room
+              </button>
+            </div>
           </main>
+
+          {showShareModal && playerSharePayload && (
+            <ShareResultModal
+              payload={playerSharePayload}
+              onClose={() => setShowShareModal(false)}
+            />
+          )}
         </>
       )}
     </div>

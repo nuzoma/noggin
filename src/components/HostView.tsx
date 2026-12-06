@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Check,
@@ -7,6 +7,7 @@ import {
   Lock,
   Play,
   RotateCcw,
+  Share2,
   SkipForward,
   Users,
   Volume2,
@@ -33,6 +34,8 @@ import {
   PodiumDisplay,
   SegmentedProgress,
 } from './QuizGraphics';
+import { ShareResultModal } from './ShareResultModal';
+import type { HostSharePayload } from '../lib/shareCard';
 
 interface HostViewProps {
   hostToken: string;
@@ -74,6 +77,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const [shareUrlInput, setShareUrlInput] = useState('');
   const [shareUrlError, setShareUrlError] = useState<string | null>(null);
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [showShareModal, setShowShareModal] = useState(false);
   const prevStatusRef = useRef<string | null>(null);
 
   const handleWSMessage = useCallback((msg: WSServerMessage) => {
@@ -81,6 +85,10 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
       setRoom(msg.payload);
       setErrorMsg(null);
       saveHostSession({ code: msg.payload.code, hostToken: msg.payload.hostToken });
+
+      if (msg.payload.status !== 'finished') {
+        setShowShareModal(false);
+      }
 
       if (prevStatusRef.current !== msg.payload.status) {
         if (msg.payload.status === 'reveal') playReveal(true);
@@ -137,6 +145,24 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   useEffect(() => {
     setConfirmCancel(false);
   }, [room?.status]);
+
+  const hostSharePayload = useMemo<HostSharePayload | null>(() => {
+    if (!room || room.status !== 'finished') return null;
+    const questionsPlayed = Math.min(
+      room.questions.length,
+      Math.max(1, room.currentQuestionIndex + 1),
+    );
+    return {
+      kind: 'host',
+      roundTitle: room.title,
+      roundNumber: room.roundNumber,
+      roomCode: room.code,
+      playMode: room.playMode,
+      questionsPlayed,
+      leaderboard: room.leaderboard,
+      teamScores: room.teamScores,
+    };
+  }, [room]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -1232,6 +1258,14 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setShowShareModal(true)}
+                  className="btn-secondary inline-flex items-center justify-center gap-2 px-6 h-[52px] text-base cursor-pointer max-w-full"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span>Share results</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => send({ type: 'host:edit_questions' })}
                   className="btn-secondary px-6 h-[52px] text-base cursor-pointer max-w-full"
                 >
@@ -1251,6 +1285,13 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               </p>
             </div>
           </div>
+
+          {showShareModal && hostSharePayload && (
+            <ShareResultModal
+              payload={hostSharePayload}
+              onClose={() => setShowShareModal(false)}
+            />
+          )}
         </main>
       )}
     </div>

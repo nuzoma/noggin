@@ -8,8 +8,10 @@ import type {
   PlayMode,
   PlayerPublic,
   PlayerRoomView,
+  PlayerRoundSummary,
   Question,
   QuestionInput,
+  QuestionOutcome,
   QuestionScoring,
   RoomStatus,
   ScreenRoomView,
@@ -1449,6 +1451,60 @@ export class RoomManager {
     };
   }
 
+  private buildPlayerSummary(room: InternalRoom, playerId: string): PlayerRoundSummary {
+    const highestAnsweredIdx = room.answers.reduce(
+      (max, a) => (a.questionIndex > max ? a.questionIndex : max),
+      -1,
+    );
+    const questionsPlayed = Math.min(
+      room.questions.length,
+      Math.max(0, room.currentQuestionIndex + 1, highestAnsweredIdx + 1),
+    );
+
+    const outcomes: QuestionOutcome[] = [];
+    let correctCount = 0;
+    let currentStreak = 0;
+    let bestStreak = 0;
+    let fastestCount = 0;
+
+    for (let qIdx = 0; qIdx < questionsPlayed; qIdx += 1) {
+      const qAnswers = room.answers.filter((a) => a.questionIndex === qIdx);
+      const myAns = qAnswers.find((a) => a.playerId === playerId);
+
+      if (!myAns) {
+        outcomes.push('skipped');
+        currentStreak = 0;
+        continue;
+      }
+
+      if (myAns.isCorrect) {
+        outcomes.push('correct');
+        correctCount += 1;
+        currentStreak += 1;
+        if (currentStreak > bestStreak) bestStreak = currentStreak;
+
+        const correctAnswers = qAnswers.filter((a) => a.isCorrect);
+        if (correctAnswers.length > 1) {
+          const earliest = Math.min(...correctAnswers.map((a) => a.answeredAt));
+          if (myAns.answeredAt === earliest) {
+            fastestCount += 1;
+          }
+        }
+      } else {
+        outcomes.push('wrong');
+        currentStreak = 0;
+      }
+    }
+
+    return {
+      questionsPlayed,
+      correctCount,
+      bestStreak,
+      fastestCount,
+      outcomes,
+    };
+  }
+
   public getPlayerView(room: InternalRoom, playerId: string): PlayerRoomView | null {
     const player = room.players.get(playerId);
     if (!player) return null;
@@ -1544,6 +1600,7 @@ export class RoomManager {
       topLeaderboard: isFinished ? leaderboard.slice(0, 5) : [],
       fullLeaderboard: isFinished ? leaderboard : [],
       teamScores: this.buildTeamScores(room),
+      mySummary: isFinished ? this.buildPlayerSummary(room, playerId) : null,
     };
   }
 

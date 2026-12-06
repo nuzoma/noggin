@@ -131,6 +131,16 @@ export interface PlayerAnswerPublic {
   isFastest: boolean;
 }
 
+export type QuestionOutcome = 'correct' | 'wrong' | 'skipped';
+
+export interface PlayerRoundSummary {
+  questionsPlayed: number;
+  correctCount: number;
+  bestStreak: number;
+  fastestCount: number;
+  outcomes: QuestionOutcome[];
+}
+
 export interface PlayerRoomView {
   code: string;
   title: string;
@@ -156,6 +166,7 @@ export interface PlayerRoomView {
   topLeaderboard: LeaderboardEntry[];
   fullLeaderboard: LeaderboardEntry[];
   teamScores: TeamScoreEntry[];
+  mySummary: PlayerRoundSummary | null;
 }
 
 export type WSServerMessage =
