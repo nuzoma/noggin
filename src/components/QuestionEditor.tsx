@@ -3,14 +3,31 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  ArrowUpDown,
+  BookOpen,
   Check,
   Pencil,
   Plus,
   Shuffle,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
-import { LIVE_PACK_COUNT } from '../shared/library';
+import {
+  LIBRARY_CATEGORIES,
+  LIBRARY_PACKS,
+  LIVE_PACK_COUNT,
+  type LibraryPack,
+} from '../shared/library';
+import {
+  buildDrawnRound,
+  getDrawnTotal,
+  materializeDrawnQuestions,
+  removeAndRedrawQuestion,
+  type DrawnGroup,
+  type DrawnRoundState,
+  type MixEntry,
+} from '../lib/mixBuilder';
 import { TEXT_FORMAT_SPEC_EXAMPLE, parseQuestionsInput } from '../shared/presets';
 import type { PlayMode, Question, QuestionInput, QuestionScoring } from '../shared/types';
 import { LibraryModal } from './LibraryModal';
@@ -88,15 +105,121 @@ export function QuestionEditor({
   const [startError, setStartError] = useState<string | null>(null);
 
   const [showLibraryModal, setShowLibraryModal] = useState(false);
+  const [libraryInitialView, setLibraryInitialView] = useState<'browse' | 'mix' | 'drawn'>(
+    'browse',
+  );
+  const [mixEntries, setMixEntries] = useState<MixEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(`noggin_mix_${roomCode}`);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as { mix?: MixEntry[] };
+      return Array.isArray(parsed.mix) ? parsed.mix.filter((e) => e.count > 0) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [drawnGroups, setDrawnGroups] = useState<DrawnGroup[]>(() => {
+    try {
+      const raw = localStorage.getItem(`noggin_mix_${roomCode}`);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as { groups?: DrawnGroup[] };
+      return Array.isArray(parsed.groups) ? parsed.groups : [];
+    } catch {
+      return [];
+    }
+  });
+  const [mixTimerOverride, setMixTimerOverride] = useState<number | null>(() => {
+    try {
+      const raw = localStorage.getItem(`noggin_mix_${roomCode}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { timerOverride?: number | null };
+      return typeof parsed.timerOverride === 'number' ? parsed.timerOverride : null;
+    } catch {
+      return null;
+    }
+  });
+  const [undoDrawnSnapshot, setUndoDrawnSnapshot] = useState<DrawnGroup[] | null>(null);
+  const [swappedKey, setSwappedKey] = useState<string | null>(null);
+
   const [justShuffled, setJustShuffled] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toastCanUndo, setToastCanUndo] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
 
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const packsBySlug = useMemo(() => {
+    const map = new Map<string, LibraryPack>();
+    LIBRARY_PACKS.forEach((p) => map.set(p.slug, p));
+    return map;
+  }, []);
+
+  const categoryNames = useMemo(() => {
+    const map = new Map<string, string>();
+    LIBRARY_CATEGORIES.forEach((c) => map.set(c.slug, c.name));
+    return map;
+  }, []);
+
+  const persistMixState = (
+    nextMix: MixEntry[],
+    nextGroups: DrawnGroup[],
+    nextTimer: number | null,
+  ) => {
+    try {
+      if (nextMix.length === 0 && nextGroups.length === 0) {
+        localStorage.removeItem(`noggin_mix_${roomCode}`);
+      } else {
+        localStorage.setItem(
+          `noggin_mix_${roomCode}`,
+          JSON.stringify({ mix: nextMix, groups: nextGroups, timerOverride: nextTimer }),
+        );
+      }
+    } catch {
+      // Ignore quota errors
+    }
+  };
+
+  const showToast = (msg: string, options?: { canUndo?: boolean; durationMs?: number }) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToastMsg(msg);
+    setToastCanUndo(Boolean(options?.canUndo));
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      setToastCanUndo(false);
+      setUndoDrawnSnapshot(null);
+      toastTimerRef.current = null;
+    }, options?.durationMs ?? 3500);
+  };
+
+  const dismissToast = () => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToastMsg(null);
+    setToastCanUndo(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!swappedKey) return;
+    const t = window.setTimeout(() => setSwappedKey(null), 900);
+    return () => window.clearTimeout(t);
+  }, [swappedKey]);
 
   useEffect(() => {
     setRoundTitle(title);
@@ -111,12 +234,6 @@ export function QuestionEditor({
   }, [teamBName]);
 
   useEffect(() => {
-    if (!toastMsg) return;
-    const t = window.setTimeout(() => setToastMsg(null), 3200);
-    return () => window.clearTimeout(t);
-  }, [toastMsg]);
-
-  useEffect(() => {
     if (!justShuffled) return;
     const t = window.setTimeout(() => setJustShuffled(false), 1200);
     return () => window.clearTimeout(t);
@@ -127,6 +244,52 @@ export function QuestionEditor({
     const t = window.setTimeout(() => setConfirmClear(false), 3500);
     return () => window.clearTimeout(t);
   }, [confirmClear]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`noggin_mix_${roomCode}`);
+      if (!raw) {
+        setMixEntries([]);
+        setDrawnGroups([]);
+        setMixTimerOverride(null);
+      } else {
+        const parsed = JSON.parse(raw) as {
+          mix?: MixEntry[];
+          groups?: DrawnGroup[];
+          timerOverride?: number | null;
+        };
+        setMixEntries(Array.isArray(parsed.mix) ? parsed.mix.filter((e) => e.count > 0) : []);
+        setDrawnGroups(Array.isArray(parsed.groups) ? parsed.groups : []);
+        setMixTimerOverride(
+          typeof parsed.timerOverride === 'number' ? parsed.timerOverride : null,
+        );
+      }
+    } catch {
+      setMixEntries([]);
+      setDrawnGroups([]);
+      setMixTimerOverride(null);
+    }
+    setUndoDrawnSnapshot(null);
+  }, [roomCode]);
+
+  // If the underlying question list came from manual editing and no longer matches drawnGroups,
+  // exit grouped mix display cleanly while preserving mixEntries for easy re-opening.
+  const isDrawnMixActive = useMemo(() => {
+    if (drawnGroups.length === 0 || questions.length === 0) return false;
+    if (getDrawnTotal(drawnGroups) !== questions.length) return false;
+    let cursor = 0;
+    for (const group of drawnGroups) {
+      const pack = packsBySlug.get(group.packSlug);
+      if (!pack) return false;
+      for (const qIdx of group.indices) {
+        const expected = pack.questions[qIdx];
+        const actual = questions[cursor];
+        if (!expected || !actual || expected.prompt !== actual.prompt) return false;
+        cursor += 1;
+      }
+    }
+    return true;
+  }, [drawnGroups, questions, packsBySlug]);
 
   const toInputs = (list: Question[]): QuestionInput[] =>
     list.map((q) => ({
@@ -245,6 +408,8 @@ export function QuestionEditor({
     }
 
     commitQuestions(current);
+    setDrawnGroups([]);
+    persistMixState(mixEntries, [], mixTimerOverride);
     resetForm();
     setShowComposerModal(false);
   };
@@ -282,6 +447,12 @@ export function QuestionEditor({
       return;
     }
     commitQuestions([]);
+    setDrawnGroups([]);
+    setMixEntries([]);
+    setMixTimerOverride(null);
+    setUndoDrawnSnapshot(null);
+    persistMixState([], [], null);
+    dismissToast();
     setConfirmClear(false);
     setStartError(null);
   };
@@ -305,22 +476,27 @@ export function QuestionEditor({
     }
 
     commitQuestions(combined);
+    setDrawnGroups([]);
+    persistMixState(mixEntries, [], mixTimerOverride);
     setImportText('');
     setImportErrors([]);
     setStartError(null);
     setShowImportModal(false);
-    setToastMsg(`${result.questions.length} added · ${combined.length} total`);
+    showToast(`${result.questions.length} added · ${combined.length} total`);
   };
 
-  const handleMergeFromLibrary = (
-    incoming: QuestionInput[],
-    meta: { packTitles: string[]; shuffleAfter: boolean },
-  ) => {
-    const current = toInputs(questions);
-    const merged = [...current, ...incoming];
-    if (merged.length > MAX_QUESTIONS) return;
+  const handleSyncMix = (nextMix: MixEntry[]) => {
+    setMixEntries(nextMix);
+    persistMixState(nextMix, drawnGroups, mixTimerOverride);
+  };
 
-    const finalList = meta.shuffleAfter ? shuffleList(merged) : merged;
+  const handleApplyDrawnRound = (state: DrawnRoundState, mode: 'start' | 'save') => {
+    const nextQuestions = materializeDrawnQuestions(
+      state.groups,
+      packsBySlug,
+      mixTimerOverride,
+    );
+    if (nextQuestions.length === 0) return;
 
     let nextTitle = roundTitle;
     const normalizedTitle = roundTitle.trim().toLowerCase();
@@ -329,26 +505,107 @@ export function QuestionEditor({
       normalizedTitle === 'untitled round' ||
       normalizedTitle === 'untitled house round';
 
-    if (current.length === 0 && isUntitled) {
-      nextTitle = meta.packTitles.length === 1 ? meta.packTitles[0] : 'Mixed Round';
+    if (isUntitled) {
+      nextTitle = state.groups.length === 1 ? state.groups[0].packTitle : 'Mixed Round';
       setRoundTitle(nextTitle);
       onTitleChange(nextTitle);
     }
 
-    commitQuestions(finalList, nextTitle);
+    setMixEntries(state.mix);
+    setDrawnGroups(state.groups);
+    setUndoDrawnSnapshot(null);
+    persistMixState(state.mix, state.groups, mixTimerOverride);
+    commitQuestions(nextQuestions, nextTitle);
     resetForm();
-    setStartError(null);
     setConfirmClear(false);
-    if (meta.shuffleAfter) setJustShuffled(true);
-    setToastMsg(
-      meta.shuffleAfter
-        ? `${incoming.length} added & shuffled · ${finalList.length} total`
-        : `${incoming.length} added · ${finalList.length} total`,
+
+    if (mode === 'start') {
+      if (teamsIncomplete) {
+        setStartError(
+          teamsIdentical ? 'Give the teams different names.' : 'Name both teams first.',
+        );
+        showToast(`Saved ${nextQuestions.length} drawn questions — name both teams to start.`);
+        return;
+      }
+      if (nextQuestions.length < MIN_QUESTIONS) {
+        setStartError(
+          `Add at least ${MIN_QUESTIONS - nextQuestions.length} more to start (${nextQuestions.length}/${MIN_QUESTIONS}).`,
+        );
+        return;
+      }
+      setStartError(null);
+      onOpenLobby();
+      return;
+    }
+
+    setStartError(null);
+    showToast(`Drew ${nextQuestions.length} questions from ${state.groups.length} ${state.groups.length === 1 ? 'pack' : 'packs'}.`);
+  };
+
+  const handleReshuffleDrawn = () => {
+    if (!isDrawnMixActive || drawnGroups.length === 0) return;
+    const prevSnapshot = drawnGroups.map((g) => ({
+      ...g,
+      indices: g.indices.slice(),
+      dismissed: g.dismissed.slice(),
+    }));
+    const activeMix: MixEntry[] = drawnGroups.map((g) => ({
+      packSlug: g.packSlug,
+      count: g.indices.length,
+    }));
+    const nextGroups = buildDrawnRound(activeMix, packsBySlug, categoryNames, drawnGroups);
+    const nextQuestions = materializeDrawnQuestions(nextGroups, packsBySlug, mixTimerOverride);
+
+    setUndoDrawnSnapshot(prevSnapshot);
+    setDrawnGroups(nextGroups);
+    persistMixState(mixEntries, nextGroups, mixTimerOverride);
+    commitQuestions(nextQuestions);
+    showToast('Questions reshuffled.', { canUndo: true, durationMs: 5000 });
+  };
+
+  const handleUndoReshuffle = () => {
+    if (!undoDrawnSnapshot) return;
+    const restoredQuestions = materializeDrawnQuestions(
+      undoDrawnSnapshot,
+      packsBySlug,
+      mixTimerOverride,
     );
+    setDrawnGroups(undoDrawnSnapshot);
+    persistMixState(mixEntries, undoDrawnSnapshot, mixTimerOverride);
+    commitQuestions(restoredQuestions);
+    setUndoDrawnSnapshot(null);
+    dismissToast();
+  };
+
+  const handleRemoveDrawnQuestion = (packSlug: string, posInGroup: number) => {
+    const result = removeAndRedrawQuestion(drawnGroups, mixEntries, packSlug, posInGroup);
+    const nextQuestions = materializeDrawnQuestions(result.groups, packsBySlug, mixTimerOverride);
+    setDrawnGroups(result.groups);
+    setMixEntries(result.mix);
+    setUndoDrawnSnapshot(null);
+    persistMixState(result.mix, result.groups, mixTimerOverride);
+    commitQuestions(nextQuestions);
+    setStartError(null);
+
+    if (result.status === 'swapped') {
+      setSwappedKey(`${packSlug}:${posInGroup}`);
+      showToast(`Swapped 1 question in ${result.packTitle}.`, { durationMs: 2600 });
+    } else if (result.status === 'removed_pack') {
+      showToast(`Removed ${result.packTitle} from your round.`, { durationMs: 3200 });
+    } else {
+      showToast(
+        `No unused questions left in ${result.packTitle} — now ${result.nextPackCount}.`,
+        { durationMs: 3400 },
+      );
+    }
   };
 
   const handleApplyAllTimers = (sec: number) => {
     if (questions.length === 0) return;
+    if (isDrawnMixActive) {
+      setMixTimerOverride(sec);
+      persistMixState(mixEntries, drawnGroups, sec);
+    }
     commitQuestions(
       toInputs(questions).map((q) => ({
         ...q,
@@ -357,7 +614,10 @@ export function QuestionEditor({
     );
   };
 
-  const existingPrompts = useMemo(() => questions.map((q) => q.prompt), [questions]);
+  const openLibrary = (initial: 'browse' | 'mix' | 'drawn' = 'browse') => {
+    setLibraryInitialView(initial);
+    setShowLibraryModal(true);
+  };
 
   const estimatedMinutes = useMemo(() => {
     if (questions.length === 0) return 0;
@@ -397,7 +657,7 @@ export function QuestionEditor({
     ? 'Name both teams'
     : questions.length < MIN_QUESTIONS
       ? `Start (${questions.length}/${MIN_QUESTIONS})`
-      : 'Start round';
+      : 'Start room';
 
   const firstTimer = questions[0]?.timeLimitSec;
   const allSameTimer =
@@ -557,35 +817,57 @@ export function QuestionEditor({
           className="rounded-xl bg-accent-soft px-4 py-2.5 flex items-center justify-between gap-3 text-sm"
         >
           <span className="font-medium text-accent tabular-nums">{toastMsg}</span>
-          <button
-            type="button"
-            onClick={() => setToastMsg(null)}
-            aria-label="Dismiss message"
-            className="text-accent/70 hover:text-accent cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {toastCanUndo && undoDrawnSnapshot && (
+              <button
+                type="button"
+                onClick={handleUndoReshuffle}
+                className="px-2.5 py-1 rounded-lg bg-surface text-text border border-border text-xs font-semibold hover:border-accent cursor-pointer"
+              >
+                Undo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={dismissToast}
+              aria-label="Dismiss message"
+              className="text-accent/70 hover:text-accent cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
       {/* Question Queue */}
       {questions.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-surface px-6 py-14 text-center space-y-5">
+        <div className="card px-6 py-14 text-center space-y-5">
           <div className="space-y-1.5">
             <h2 className="font-display font-semibold text-xl text-text">Build your round</h2>
             <p className="text-sm text-muted max-w-sm mx-auto leading-relaxed">
-              Mix packs from the {LIVE_PACK_COUNT} in the library, shuffle them together, or add your
-              own.
+              Mix packs from the {LIVE_PACK_COUNT} in the library, pick how many from each, and draw
+              a fresh round.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
-              onClick={() => setShowLibraryModal(true)}
-              className="btn-primary px-6 h-11 text-sm cursor-pointer whitespace-nowrap"
+              onClick={() => openLibrary('browse')}
+              className="btn-primary px-6 h-11 text-sm inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              Pick from library
+              <BookOpen className="w-4 h-4" />
+              Browse the library
             </button>
+            {mixEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => openLibrary('mix')}
+                className="btn-secondary px-4 h-11 text-sm inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Your mix ({mixEntries.length})
+              </button>
+            )}
             <button
               type="button"
               onClick={handleOpenComposer}
@@ -605,6 +887,127 @@ export function QuestionEditor({
             </button>
           </div>
         </div>
+      ) : isDrawnMixActive ? (
+        /* Drawn Mix Round View — grouped by pack, prompts only (no options/answers) */
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+            <p className="text-xs text-muted tabular-nums">
+              <span className="font-semibold text-text">
+                Your round · {questions.length}{' '}
+                {questions.length === 1 ? 'question' : 'questions'}
+              </span>{' '}
+              · ~{estimatedMinutes} min
+            </p>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleReshuffleDrawn}
+                className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
+              >
+                <ArrowUpDown className="w-3.5 h-3.5" />
+                Reshuffle
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openLibrary('mix')}
+                className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Edit mix
+              </button>
+
+              <select
+                aria-label="Set timer for all questions"
+                value={allSameTimer ? String(firstTimer) : ''}
+                onChange={(e) => {
+                  const sec = Number(e.target.value);
+                  if (sec) handleApplyAllTimers(sec);
+                }}
+                className="h-9 rounded-[14px] border border-border bg-surface px-2.5 text-xs font-mono font-medium text-text tabular-nums cursor-pointer focus:outline-none focus:border-accent"
+              >
+                {!allSameTimer && <option value="">Mixed pace</option>}
+                {[5, 10, 15, 20, 30].map((sec) => (
+                  <option key={sec} value={sec}>
+                    {sec}s each
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={handleClearQueue}
+                className={`px-2.5 h-9 rounded-[12px] text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
+                  confirmClear
+                    ? 'bg-danger-soft text-danger'
+                    : 'btn-ghost hover:text-danger'
+                }`}
+              >
+                {confirmClear ? 'Clear all?' : 'Clear'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            {(() => {
+              let runningNum = 0;
+              return drawnGroups.map((group) => {
+                const pack = packsBySlug.get(group.packSlug);
+                if (!pack) return null;
+                return (
+                  <section key={group.packSlug} className="space-y-1.5">
+                    <h3 className="font-display font-semibold text-sm text-text tabular-nums px-0.5">
+                      {group.packTitle}{' '}
+                      <span className="text-muted font-normal">
+                        · {group.indices.length} drawn
+                      </span>
+                    </h3>
+                    <div className="bg-surface rounded-2xl border border-border overflow-hidden divide-y divide-border">
+                      {group.indices.map((qIdx, pos) => {
+                        runningNum += 1;
+                        const q = pack.questions[qIdx];
+                        if (!q) return null;
+                        const isSwapped = swappedKey === `${group.packSlug}:${pos}`;
+                        return (
+                          <div
+                            key={`${group.packSlug}-${pos}-${qIdx}`}
+                            className={`px-4 sm:px-5 py-3 flex items-start justify-between gap-3 min-w-0 transition-colors ${
+                              isSwapped ? 'bg-accent-soft/70' : 'hover:bg-surface-2/40'
+                            }`}
+                          >
+                            <div className="flex items-baseline gap-3 min-w-0 flex-1">
+                              <span className="font-mono text-xs text-faint tabular-nums w-5 shrink-0">
+                                {runningNum}
+                              </span>
+                              <p className="font-display font-medium text-sm text-text leading-snug break-words">
+                                {q.prompt}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveDrawnQuestion(group.packSlug, pos)}
+                              title="Remove and re-draw"
+                              aria-label="Remove and re-draw"
+                              className="w-7 h-7 -my-0.5 rounded-lg flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft/60 shrink-0 transition-colors cursor-pointer"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              });
+            })()}
+          </div>
+
+          <p className="text-xs text-faint px-0.5">
+            Prompts only — options and answers stay hidden until play. Tap ✕ on any question to
+            swap it from the same pack.
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {/* Focused Queue Action Bar */}
@@ -620,11 +1023,11 @@ export function QuestionEditor({
               {questions.length < MAX_QUESTIONS && (
                 <button
                   type="button"
-                  onClick={() => setShowLibraryModal(true)}
+                  onClick={() => openLibrary('browse')}
                   className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add packs
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Mix builder
                 </button>
               )}
 
@@ -929,13 +1332,15 @@ export function QuestionEditor({
         </div>
       )}
 
-      {/* The Library Modal */}
+      {/* The Library / Mix Builder Modal */}
       {showLibraryModal && (
         <LibraryModal
-          currentQuestionCount={questions.length}
-          maxQuestions={MAX_QUESTIONS}
-          existingPrompts={existingPrompts}
-          onMergeQuestions={handleMergeFromLibrary}
+          initialView={libraryInitialView}
+          initialMix={mixEntries}
+          initialDrawnGroups={isDrawnMixActive ? drawnGroups : []}
+          draftAtMax={!isDrawnMixActive && questions.length >= MAX_QUESTIONS}
+          onSyncMix={handleSyncMix}
+          onApplyDrawnRound={handleApplyDrawnRound}
           onClose={() => setShowLibraryModal(false)}
         />
       )}
