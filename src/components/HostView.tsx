@@ -790,7 +790,11 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 canKick
                 onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
                 heightClassName={
-                  totalPlayers > 30 ? 'h-[260px] sm:h-[340px]' : 'h-[220px] sm:h-[280px]'
+                  activePlayers.length > 15
+                    ? 'h-[320px] sm:h-[380px]'
+                    : activePlayers.length > 6
+                      ? 'h-[280px] sm:h-[320px]'
+                      : 'h-[220px] sm:h-[260px]'
                 }
                 subtitle={`Share ${room.code} — tap any player to manage.`}
               />

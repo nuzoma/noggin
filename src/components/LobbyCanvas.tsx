@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minus, Plus, Trash2, X } from 'lucide-react';
+import { LayoutGrid, List, Maximize2, Minus, Plus, Trash2, X } from 'lucide-react';
 
 export interface LobbyAvatarPlayer {
   id: string;
@@ -25,6 +25,7 @@ interface AvatarNode {
   targetX: number;
   targetY: number;
   radius: number;
+  labelHalfW: number;
   phase: number;
   bobSpeed: number;
   scale: number;
@@ -144,28 +145,363 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
   return `${clipped}…`;
 }
 
-function computeWorldLayout(count: number, viewW: number, viewH: number) {
-  if (count <= 12) {
-    return { worldW: viewW, worldH: viewH, cols: Math.max(1, Math.ceil(Math.sqrt(Math.max(1, count) * (viewW / Math.max(1, viewH))))) };
-  }
-  const aspect = Math.max(1.15, viewW / Math.max(200, viewH));
-  const cols = Math.max(4, Math.ceil(Math.sqrt(count * aspect)));
-  const rows = Math.max(3, Math.ceil(count / cols));
-  const cellW = 104;
-  const cellH = 88;
-  const worldW = Math.max(viewW, cols * cellW + 96);
-  const worldH = Math.max(viewH, rows * cellH + 84);
-  return { worldW, worldH, cols };
+const LABEL_FONT_SIZE = 10.5;
+const LABEL_SPOTLIT_FONT_SIZE = 11.5;
+const LABEL_PAD_H = 12;
+const LABEL_MAX_TEXT_W = 90;
+const LABEL_SPOTLIT_MAX_TEXT_W = 200;
+const LABEL_FONT_FAMILY = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+function seededUnit(seed: number, salt: number): number {
+  let x = (seed ^ Math.imul(salt + 1, 2246822519)) >>> 0;
+  x = Math.imul(x ^ (x >>> 15), 3266489917) >>> 0;
+  x = (x ^ (x >>> 13)) >>> 0;
+  return x / 4294967296;
 }
 
-function drawCharacterToken(
+function getBaseRadius(count: number): number {
+  if (count <= 3) return 21;
+  if (count <= 6) return 19;
+  if (count <= 16) return 17;
+  return 16;
+}
+
+function getTokenVerticalMetrics(radius: number) {
+  // Top covers outer halo / tallest accessory (sprout, beanie pom, cat ears)
+  const topExtent = radius * 1.28 + 3;
+  // Bottom covers gap + 18px horizontal nameplate + hairline border
+  const bottomExtent = radius * 1.16 + 24;
+  return { topExtent, bottomExtent };
+}
+
+function formatYouLabel(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  maxWidth: number,
+): string {
+  const full = `${name} (You)`;
+  if (ctx.measureText(full).width <= maxWidth) return full;
+  const suffix = ' (You)';
+  const suffixW = ctx.measureText(suffix).width;
+  if (maxWidth - suffixW >= 24) {
+    return `${fitText(ctx, name, maxWidth - suffixW)}${suffix}`;
+  }
+  return fitText(ctx, name, maxWidth);
+}
+
+function measureNameplateWidth(
+  ctx: CanvasRenderingContext2D | null,
+  name: string,
+  isMe: boolean,
+): number {
+  if (!ctx) {
+    const rawLen = isMe ? name.length + 6 : name.length;
+    return Math.min(LABEL_MAX_TEXT_W, Math.max(24, rawLen * 6.9)) + LABEL_PAD_H;
+  }
+  ctx.font = `700 ${LABEL_FONT_SIZE}px ${LABEL_FONT_FAMILY}`;
+  const display = isMe
+    ? formatYouLabel(ctx, name, LABEL_MAX_TEXT_W)
+    : fitText(ctx, name, LABEL_MAX_TEXT_W);
+  return Math.ceil(ctx.measureText(display).width) + LABEL_PAD_H;
+}
+
+interface ScatterSeat {
+  x: number;
+  y: number;
+  seed: number;
+  labelHalfW: number;
+}
+
+interface ScatterLayout {
+  worldW: number;
+  worldH: number;
+  radius: number;
+  overflows: boolean;
+  seats: ScatterSeat[];
+}
+
+function computeScatterLayout(
+  players: LobbyAvatarPlayer[],
+  myPlayerId: string | undefined,
+  viewW: number,
+  viewH: number,
+  ctx: CanvasRenderingContext2D | null,
+): ScatterLayout {
+  const n = players.length;
+  const radius = getBaseRadius(Math.max(1, n));
+  if (n === 0) {
+    return { worldW: viewW, worldH: viewH, radius, overflows: false, seats: [] };
+  }
+
+  const { topExtent, bottomExtent } = getTokenVerticalMetrics(radius);
+  // Generous cushions absorb worst-case opposing idle drift (±2px X, ±3.1px Y) with crisp air left over
+  const gapHalfX = 10;
+  const gapY = 17;
+  const boxH = topExtent + bottomExtent + gapY;
+  const outerPadX = 14;
+  const outerPadY = 12;
+  const driftPadY = 4;
+
+  const items = players.map((p) => {
+    const seed = hashString(`${p.id}:${p.name}`);
+    const isMe = p.id === myPlayerId;
+    const plateW = measureNameplateWidth(ctx, p.name, isMe);
+    const visualHalfW = Math.max(radius * 1.28 + 2, plateW / 2);
+    return {
+      seed,
+      x: 0,
+      y: 0,
+      labelHalfW: plateW / 2,
+      visualHalfW,
+      halfW: visualHalfW + gapHalfX,
+    };
+  });
+
+  if (n === 1) {
+    const opticalY = -(bottomExtent - topExtent) / 2;
+    const neededW = items[0].visualHalfW * 2 + outerPadX * 2;
+    const neededH = topExtent + bottomExtent + outerPadY * 2;
+    const worldW = Math.max(viewW, neededW);
+    const worldH = Math.max(viewH, neededH);
+    return {
+      worldW,
+      worldH,
+      radius,
+      overflows: neededW > viewW + 1 || neededH > viewH + 1,
+      seats: [
+        {
+          x: worldW / 2,
+          y: worldH / 2 + opticalY,
+          seed: items[0].seed,
+          labelHalfW: items[0].labelHalfW,
+        },
+      ],
+    };
+  }
+
+  const aspect = Math.max(0.78, Math.min(2.6, viewW / Math.max(160, viewH)));
+  const scaleX = Math.pow(aspect, 0.58);
+  const scaleY = 1 / scaleX;
+  // Tie constellation rotation to the first player so each lobby feels unique
+  // while staying calmly anchored when new players join.
+  const roomSeed = items[0].seed;
+  const baseAngle = seededUnit(roomSeed, 11) * Math.PI * 2;
+
+  const totalBoxArea = items.reduce((sum, it) => sum + it.halfW * 2 * boxH, 0);
+
+  if (n === 2) {
+    // Gently tilted diagonal pair — lively and never flat
+    const tiltSign = (roomSeed & 1) === 0 ? 1 : -1;
+    const angle = tiltSign * (0.2 + seededUnit(roomSeed, 17) * 0.28);
+    const minSpan = items[0].halfW + items[1].halfW + 18;
+    const cozySpan = Math.min(Math.max(minSpan, viewW * 0.34), Math.max(minSpan, 175));
+    items[0].x = -Math.cos(angle) * (cozySpan / 2);
+    items[0].y = -Math.sin(angle) * (cozySpan / 2);
+    items[1].x = Math.cos(angle) * (cozySpan / 2);
+    items[1].y = Math.sin(angle) * (cozySpan / 2);
+  } else if (n === 3) {
+    // Organic asymmetrical triangle
+    const baseR = Math.min(Math.max(76, Math.min(viewW, viewH) * 0.32), 118);
+    for (let i = 0; i < 3; i++) {
+      const a = baseAngle + (i * Math.PI * 2) / 3 + (seededUnit(items[i].seed, 23) - 0.5) * 0.38;
+      const dist = baseR * (0.88 + seededUnit(items[i].seed, 29) * 0.24);
+      items[i].x = Math.cos(a) * dist * scaleX;
+      items[i].y = Math.sin(a) * dist * scaleY;
+    }
+  } else {
+    // Golden-angle elliptical phyllotaxis scatter breaks all straight rows & columns
+    const spreadFactor = n <= 6 ? 1.36 : n <= 12 ? 1.28 : 1.2;
+    const areaRadius = Math.sqrt((totalBoxArea * spreadFactor) / Math.PI);
+    const roomRadius = Math.min((viewW - outerPadX * 2) / scaleX, (viewH - outerPadY * 2) / scaleY) * 0.36;
+    const cloudR = n <= 8 ? Math.max(areaRadius, Math.min(roomRadius, areaRadius * 1.18)) : areaRadius;
+
+    for (let i = 0; i < n; i++) {
+      const s = items[i].seed;
+      const jitterU = (seededUnit(s, 31) - 0.5) * 0.28;
+      const u = Math.max(0.03, (i + 0.42 + jitterU) / n);
+      const angle = baseAngle + i * GOLDEN_ANGLE + (seededUnit(s, 37) - 0.5) * 0.48;
+      const rDist = Math.sqrt(u) * cloudR * (0.9 + seededUnit(s, 41) * 0.2);
+      items[i].x = Math.cos(angle) * rDist * scaleX;
+      items[i].y = Math.sin(angle) * rDist * scaleY;
+    }
+  }
+
+  // Soft target envelope matching the canvas aspect ratio so scaling stays minimal
+  const envelopeArea = totalBoxArea * (n <= 8 ? 1.38 : n <= 18 ? 1.3 : 1.22);
+  const softHalfW = Math.max(
+    (viewW - outerPadX * 2) * 0.48,
+    Math.sqrt(envelopeArea * aspect) * 0.52,
+  );
+  const softHalfH = Math.max(
+    (viewH - outerPadY * 2) * 0.44,
+    softHalfW / (aspect * 1.06),
+  );
+
+  // Deterministic iterative separation with organic diagonal release (prevents row snapping)
+  const relaxIters = n <= 40 ? 90 : 65;
+  for (let iter = 0; iter < relaxIters; iter++) {
+    let anyOverlap = false;
+
+    for (let i = 0; i < n; i++) {
+      const a = items[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = items[j];
+        const reqX = a.halfW + b.halfW;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const ox = reqX - Math.abs(dx);
+        const oy = boxH - Math.abs(dy);
+
+        if (ox > 0 && oy > 0) {
+          anyOverlap = true;
+          const pairHash = a.seed ^ b.seed;
+          const sx = Math.abs(dx) < 0.01 ? ((pairHash & 1) === 0 ? 1 : -1) : Math.sign(dx);
+          const sy = Math.abs(dy) < 0.01 ? ((pairHash & 2) === 0 ? 1 : -1) : Math.sign(dy);
+          const relX = ox / reqX;
+          const relY = oy / boxH;
+
+          if (relX < relY) {
+            const pushX = ox * 0.52;
+            a.x -= sx * pushX;
+            b.x += sx * pushX;
+            // Subtle vertical slip keeps neighboring pairs playfully staggered, never lined up flat
+            if (Math.abs(relX - relY) < 0.28) {
+              const slipY = Math.min(oy, ox) * 0.14;
+              a.y -= sy * slipY;
+              b.y += sy * slipY;
+            }
+          } else {
+            const pushY = oy * 0.52;
+            a.y -= sy * pushY;
+            b.y += sy * pushY;
+            if (Math.abs(relX - relY) < 0.28) {
+              const slipX = Math.min(ox, oy) * 0.14;
+              a.x -= sx * slipX;
+              b.x += sx * slipX;
+            }
+          }
+        }
+      }
+    }
+
+    // Gentle center pull early on so the scatter stays cozy and cohesive
+    if (iter < 42) {
+      const pull = (1 - iter / 42) * (n <= 6 ? 0.018 : 0.032);
+      for (let i = 0; i < n; i++) {
+        items[i].x -= items[i].x * (pull / Math.max(0.85, scaleX));
+        items[i].y -= items[i].y * (pull / Math.max(0.85, scaleY));
+      }
+    }
+
+    // Soft aspect-matched containment (turned off in the final 25 passes so borders never force overlaps)
+    if (iter < relaxIters - 25) {
+      const contain = 0.24;
+      for (let i = 0; i < n; i++) {
+        const it = items[i];
+        const limX = Math.max(0, softHalfW - it.visualHalfW);
+        const limTop = Math.max(0, softHalfH - topExtent);
+        const limBot = Math.max(0, softHalfH - bottomExtent);
+        if (it.x > limX) it.x -= (it.x - limX) * contain;
+        else if (it.x < -limX) it.x += (-limX - it.x) * contain;
+        if (it.y > limBot) it.y -= (it.y - limBot) * contain;
+        else if (it.y < -limTop) it.y += (-limTop - it.y) * contain;
+      }
+    } else if (!anyOverlap) {
+      break;
+    }
+  }
+
+  // Final hard guarantee pass: strictly eliminate any residual overlap with zero wall clamping
+  for (let pass = 0; pass < 45; pass++) {
+    let hadOverlap = false;
+    for (let i = 0; i < n; i++) {
+      const a = items[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = items[j];
+        const reqX = a.halfW + b.halfW;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const ox = reqX - Math.abs(dx);
+        const oy = boxH - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          hadOverlap = true;
+          const pairHash = a.seed ^ b.seed;
+          const sx = Math.abs(dx) < 0.01 ? ((pairHash & 1) === 0 ? 1 : -1) : Math.sign(dx);
+          const sy = Math.abs(dy) < 0.01 ? ((pairHash & 2) === 0 ? 1 : -1) : Math.sign(dy);
+          if (ox <= oy) {
+            const p = ox / 2 + 0.75;
+            a.x -= sx * p;
+            b.x += sx * p;
+          } else {
+            const p = oy / 2 + 0.75;
+            a.y -= sy * p;
+            b.y += sy * p;
+          }
+        }
+      }
+    }
+    if (!hadOverlap) break;
+  }
+
+  // Wrap solved constellation in an exact centered world rectangle
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const it of items) {
+    if (it.x - it.visualHalfW - 3 < minX) minX = it.x - it.visualHalfW - 3;
+    if (it.x + it.visualHalfW + 3 > maxX) maxX = it.x + it.visualHalfW + 3;
+    if (it.y - topExtent - driftPadY < minY) minY = it.y - topExtent - driftPadY;
+    if (it.y + bottomExtent + driftPadY > maxY) maxY = it.y + bottomExtent + driftPadY;
+  }
+
+  const neededW = maxX - minX + outerPadX * 2;
+  const neededH = maxY - minY + outerPadY * 2;
+  const worldW = Math.max(viewW, neededW);
+  const worldH = Math.max(viewH, neededH);
+  const overflows = neededW > viewW + 1 || neededH > viewH + 1;
+
+  const shiftX = worldW / 2 - (minX + maxX) / 2;
+  const shiftY = worldH / 2 - (minY + maxY) / 2;
+
+  return {
+    worldW,
+    worldH,
+    radius,
+    overflows,
+    seats: items.map((it) => ({
+      x: it.x + shiftX,
+      y: it.y + shiftY,
+      seed: it.seed,
+      labelHalfW: it.labelHalfW,
+    })),
+  };
+}
+
+function getTokenMotion(node: AvatarNode, timeSec: number) {
+  // Lively bounded sway kept strictly inside each node's collision cushion
+  const driftX = Math.sin(timeSec * 0.68 + node.phase) * 2.0;
+  const driftY = Math.cos(timeSec * 0.86 + node.phase * 1.3) * 1.4;
+  const bob = Math.sin(timeSec * node.bobSpeed + node.phase) * 1.7;
+  const tilt =
+    Math.sin(timeSec * 1.1 + node.phase) * 0.032 +
+    (node.hopOffset < -1 ? Math.sin(node.phase) * 0.1 : 0);
+  return {
+    cx: node.x + driftX,
+    cy: node.y + driftY + bob + node.hopOffset,
+    bob,
+    tilt,
+  };
+}
+
+function drawCharacterBody(
   ctx: CanvasRenderingContext2D,
   node: AvatarNode,
   colors: ThemeColors,
   isMe: boolean,
   isSelected: boolean,
   isHovered: boolean,
-  showLabel: boolean,
   timeSec: number,
 ) {
   const paletteSlots = [
@@ -180,16 +516,7 @@ function drawCharacterToken(
   const hairTone = (node.seed >> 9) % 2 === 0 ? colors.text : colors.textMuted;
 
   const r = node.radius;
-  // Gentle calm neighborhood sway (no chaotic collisions)
-  const driftX = Math.sin(timeSec * 0.72 + node.phase) * 4.5;
-  const driftY = Math.cos(timeSec * 0.92 + node.phase * 1.3) * 3.5;
-  const bob = Math.sin(timeSec * node.bobSpeed + node.phase) * 2.2;
-  const tilt =
-    Math.sin(timeSec * 1.15 + node.phase) * 0.04 +
-    (node.hopOffset < -1 ? Math.sin(node.phase) * 0.14 : 0);
-
-  const cx = node.x + driftX;
-  const cy = node.y + driftY + bob + node.hopOffset;
+  const { cx, cy, bob, tilt } = getTokenMotion(node, timeSec);
   const inkWidth = Math.max(1.2, r * 0.085);
 
   ctx.save();
@@ -388,33 +715,78 @@ function drawCharacterToken(
     ctx.stroke();
   }
 
-  // Nameplate below token (semantic zoom: full labels when readable, or on highlight)
-  if (showLabel || isMe || isSelected || isHovered) {
-    const label = isMe ? `${node.name} (You)` : node.name;
-    const isHighlighted = isMe || isSelected || isHovered;
-    const fontSize = isHighlighted ? 11 : 10;
-    ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif`;
-    const displayLabel = fitText(ctx, label, isHighlighted ? 110 : 78);
-    const textWidth = ctx.measureText(displayLabel).width;
-    const plateW = textWidth + 12;
-    const plateH = fontSize + 6;
-    const plateX = -plateW / 2;
-    const plateY = r * 1.12;
+  ctx.restore();
+}
 
-    ctx.fillStyle = isMe || isSelected ? colors.accent : colors.surface;
-    ctx.strokeStyle = isMe || isSelected || isHovered ? colors.accent : colors.border;
-    ctx.lineWidth = isHighlighted ? 1.4 : 1.1;
-    roundRectPath(ctx, plateX, plateY, plateW, plateH, 6);
-    ctx.fill();
-    ctx.stroke();
+function drawCharacterLabel(
+  ctx: CanvasRenderingContext2D,
+  node: AvatarNode,
+  colors: ThemeColors,
+  isMe: boolean,
+  isSelected: boolean,
+  isHovered: boolean,
+  timeSec: number,
+) {
+  const r = node.radius;
+  const { cx, cy } = getTokenMotion(node, timeSec);
+  const isSpotlit = isSelected || isHovered;
+  const isAccent = isMe || isSelected;
+  const fontSize = isSpotlit ? LABEL_SPOTLIT_FONT_SIZE : LABEL_FONT_SIZE;
 
-    ctx.fillStyle = isMe || isSelected ? colors.onAccent : colors.text;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(displayLabel, 0, plateY + plateH / 2 + 0.5);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(node.scale, node.scale);
+  if (!node.connected && !isSpotlit) {
+    ctx.globalAlpha = 0.6;
   }
 
+  ctx.font = `700 ${fontSize}px ${LABEL_FONT_FAMILY}`;
+  // Matches the exact width reserved by computeScatterLayout; hovering or tapping expands the full name on top.
+  const maxTextW = isSpotlit ? LABEL_SPOTLIT_MAX_TEXT_W : LABEL_MAX_TEXT_W;
+  const displayLabel = isMe
+    ? formatYouLabel(ctx, node.name, maxTextW)
+    : fitText(ctx, node.name, maxTextW);
+
+  const textWidth = ctx.measureText(displayLabel).width;
+  const plateW = textWidth + LABEL_PAD_H;
+  const plateH = fontSize + 7;
+  const plateX = -plateW / 2;
+  const plateY = r * 1.16 + 3;
+
+  if (isSpotlit) {
+    ctx.shadowColor = 'rgba(26, 23, 19, 0.14)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+  }
+
+  ctx.fillStyle = isAccent ? colors.accent : colors.surface;
+  ctx.strokeStyle = isAccent || isHovered ? colors.accent : colors.border;
+  ctx.lineWidth = isSpotlit || isMe ? 1.35 : 1;
+  roundRectPath(ctx, plateX, plateY, plateW, plateH, 6);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.stroke();
+
+  ctx.fillStyle = isAccent ? colors.onAccent : colors.text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(displayLabel, 0, plateY + plateH / 2 + 0.4);
+
   ctx.restore();
+}
+
+const LIST_BADGE_STYLES = [
+  'opt-badge-0',
+  'opt-badge-1',
+  'team-badge-a',
+  'team-badge-b',
+] as const;
+
+function getPlayerInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function LobbyCanvas({
@@ -429,7 +801,12 @@ export function LobbyCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const nodesRef = useRef<Map<string, AvatarNode>>(new Map());
   const sizeRef = useRef<{ w: number; h: number }>({ w: 640, h: 300 });
-  const worldRef = useRef<{ w: number; h: number }>({ w: 640, h: 300 });
+  const worldRef = useRef<{ w: number; h: number; overflows: boolean }>({
+    w: 640,
+    h: 300,
+    overflows: false,
+  });
+  const layoutSigRef = useRef<string>('');
   const cameraRef = useRef<CameraState>({
     x: 320,
     y: 150,
@@ -440,7 +817,7 @@ export function LobbyCanvas({
     userMoved: false,
   });
   const playersRef = useRef<LobbyAvatarPlayer[]>(players);
-  const prevCountTierRef = useRef<number>(0);
+  const prevOverflowRef = useRef<boolean>(false);
   const selectedIdRef = useRef<string | null>(null);
   const hoveredIdRef = useRef<string | null>(null);
   const myPlayerIdRef = useRef<string | undefined>(myPlayerId);
@@ -470,6 +847,9 @@ export function LobbyCanvas({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmKick, setConfirmKick] = useState(false);
   const [zoomPct, setZoomPct] = useState(100);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [viewMode, setViewMode] = useState<'avatars' | 'list'>('avatars');
+  const [isHoveringNode, setIsHoveringNode] = useState(false);
 
   playersRef.current = players;
   selectedIdRef.current = selectedId;
@@ -480,20 +860,27 @@ export function LobbyCanvas({
       setSelectedId(null);
       setConfirmKick(false);
     }
-  }, [players, selectedId]);
+    if (players.length === 0 && viewMode !== 'avatars') {
+      setViewMode('avatars');
+    }
+  }, [players, selectedId, viewMode]);
 
   const getFitZoom = (viewW: number, viewH: number, worldW: number, worldH: number) => {
-    const raw = Math.min(1, (viewW - 24) / Math.max(1, worldW), (viewH - 24) / Math.max(1, worldH));
+    if (worldW <= viewW + 1 && worldH <= viewH + 1) return 1;
+    const raw = Math.min(1, (viewW - 4) / Math.max(1, worldW), (viewH - 4) / Math.max(1, worldH));
     return Math.max(0.28, Math.min(1, raw));
   };
 
   const clampCamera = (cam: CameraState, worldW: number, worldH: number, viewW: number, viewH: number) => {
-    const minZ = Math.min(0.25, getFitZoom(viewW, viewH, worldW, worldH) * 0.85);
+    const fitZ = getFitZoom(viewW, viewH, worldW, worldH);
+    const minZ = Math.min(fitZ, Math.max(0.25, fitZ * 0.85));
     cam.targetZoom = Math.max(minZ, Math.min(2.4, cam.targetZoom));
-    const marginX = Math.max(120, worldW * 0.55);
-    const marginY = Math.max(90, worldH * 0.55);
-    cam.targetX = Math.max(worldW / 2 - marginX, Math.min(worldW / 2 + marginX, cam.targetX));
-    cam.targetY = Math.max(worldH / 2 - marginY, Math.min(worldH / 2 + marginY, cam.targetY));
+    const halfVisibleW = viewW / (2 * cam.targetZoom);
+    const halfVisibleH = viewH / (2 * cam.targetZoom);
+    const maxOffsetX = Math.max(0, worldW / 2 - halfVisibleW + 24);
+    const maxOffsetY = Math.max(0, worldH / 2 - halfVisibleH + 24);
+    cam.targetX = Math.max(worldW / 2 - maxOffsetX, Math.min(worldW / 2 + maxOffsetX, cam.targetX));
+    cam.targetY = Math.max(worldH / 2 - maxOffsetY, Math.min(worldH / 2 + maxOffsetY, cam.targetY));
   };
 
   const applyZoom = (factor: number, anchorScreenX?: number, anchorScreenY?: number) => {
@@ -501,7 +888,8 @@ export function LobbyCanvas({
     const { w: worldW, h: worldH } = worldRef.current;
     const cam = cameraRef.current;
     const oldZoom = cam.targetZoom;
-    const minZ = Math.min(0.25, getFitZoom(w, h, worldW, worldH) * 0.85);
+    const fitZ = getFitZoom(w, h, worldW, worldH);
+    const minZ = Math.min(fitZ, Math.max(0.25, fitZ * 0.85));
     const nextZoom = Math.max(minZ, Math.min(2.4, oldZoom * factor));
 
     if (anchorScreenX !== undefined && anchorScreenY !== undefined) {
@@ -530,10 +918,12 @@ export function LobbyCanvas({
   };
 
   useEffect(() => {
+    if (viewMode !== 'avatars') return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
+    layoutSigRef.current = '';
     let animId = 0;
     let lastTime = performance.now();
     const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -544,91 +934,91 @@ export function LobbyCanvas({
       colors = readThemeColors(container);
     };
 
-    const syncNodes = (viewW: number, viewH: number) => {
+    let disposed = false;
+    document.fonts?.ready.then(() => {
+      if (!disposed) {
+        layoutSigRef.current = '';
+      }
+    });
+
+    const syncNodes = (viewW: number, viewH: number, force = false) => {
       const list = playersRef.current;
-      const count = list.length;
-      const { worldW, worldH, cols } = computeWorldLayout(count, viewW, viewH);
+      const meId = myPlayerIdRef.current ?? '';
+      const sig = `${viewW}x${viewH}|${meId}|${list.map((p) => `${p.id}:${p.name}:${p.connected ? 1 : 0}`).join(',')}`;
+      if (!force && sig === layoutSigRef.current) return;
+      layoutSigRef.current = sig;
+
+      const measureCtx = canvas.getContext('2d');
+      const { worldW, worldH, radius, overflows, seats } = computeScatterLayout(
+        list,
+        myPlayerIdRef.current,
+        viewW,
+        viewH,
+        measureCtx,
+      );
+
       const prevWorld = worldRef.current;
-      worldRef.current = { w: worldW, h: worldH };
+      worldRef.current = { w: worldW, h: worldH, overflows };
 
-      // Consistent comfortable avatar size in world space (larger rooms expand world instead of shrinking tokens)
-      const baseRadius = count <= 6 ? 18 : 16;
-
-      // Auto-fit camera cleanly when crossing between small room and large crowd
-      const tier = count <= 12 ? 0 : 1;
-      const tierChanged = prevCountTierRef.current !== tier;
-      if (
-        tierChanged ||
-        (!cameraRef.current.userMoved &&
-          (Math.abs(prevWorld.w - worldW) > 8 || Math.abs(prevWorld.h - worldH) > 8))
-      ) {
-        prevCountTierRef.current = tier;
-        const fitZ = getFitZoom(viewW, viewH, worldW, worldH);
-        const cam = cameraRef.current;
-        if (tierChanged) {
-          cam.userMoved = false;
-        }
-        cam.targetX = worldW / 2;
-        cam.targetY = worldH / 2;
-        cam.targetZoom = fitZ;
-        if (Math.abs(prevWorld.w - worldW) > 150) {
-          cam.x = worldW / 2;
-          cam.y = worldH / 2;
-        }
-        setZoomPct(Math.round(fitZ * 100));
+      const overflowChanged = prevOverflowRef.current !== overflows;
+      if (overflowChanged) {
+        prevOverflowRef.current = overflows;
+        setIsOverflowing(overflows);
       }
 
-      const padX = count <= 12 ? 56 : 64;
-      const padTop = 44;
-      const padBottom = 56;
-      const usableW = Math.max(80, worldW - padX * 2);
-      const usableH = Math.max(80, worldH - padTop - padBottom);
-      const rows = Math.max(1, Math.ceil(Math.max(1, count) / cols));
+      if (
+        force ||
+        overflowChanged ||
+        (!cameraRef.current.userMoved &&
+          (Math.abs(prevWorld.w - worldW) > 2 || Math.abs(prevWorld.h - worldH) > 2))
+      ) {
+        const fitZ = getFitZoom(viewW, viewH, worldW, worldH);
+        const cam = cameraRef.current;
+        if (!overflows && overflowChanged) {
+          cam.userMoved = false;
+        }
+        if (!cam.userMoved) {
+          cam.targetX = worldW / 2;
+          cam.targetY = worldH / 2;
+          cam.targetZoom = fitZ;
+          if (Math.abs(prevWorld.w - worldW) > 150) {
+            cam.x = worldW / 2;
+            cam.y = worldH / 2;
+          }
+          setZoomPct(Math.round(fitZ * 100));
+        }
+      }
 
       const nextMap = new Map<string, AvatarNode>();
       list.forEach((p, idx) => {
         const existing = nodesRef.current.get(p.id);
-        const seed = hashString(`${p.id}:${p.name}`);
-
-        const col = idx % cols;
-        const row = Math.floor(idx / cols);
-        // Subtle honeycomb stagger + deterministic organic offset so crowd feels warm & natural without overlapping
-        const stagger = count > 12 && row % 2 === 1 ? (usableW / cols) * 0.22 : 0;
-        const jitterX = (((seed % 100) / 100) - 0.5) * Math.min(20, (usableW / cols) * 0.3);
-        const jitterY = ((((seed >> 8) % 100) / 100) - 0.5) * Math.min(14, (usableH / rows) * 0.28);
-
-        const targetX =
-          count === 1
-            ? worldW / 2
-            : Math.max(padX, Math.min(worldW - padX, padX + ((col + 0.5) / cols) * usableW + stagger + jitterX));
-        const targetY =
-          count === 1
-            ? worldH / 2 - 6
-            : Math.max(padTop, Math.min(worldH - padBottom, padTop + ((row + 0.5) / rows) * usableH + jitterY));
+        const seat = seats[idx];
 
         if (existing) {
           existing.name = p.name;
           existing.connected = p.connected;
-          existing.radius = baseRadius;
-          existing.targetX = targetX;
-          existing.targetY = targetY;
+          existing.radius = radius;
+          existing.labelHalfW = seat.labelHalfW;
+          existing.targetX = seat.x;
+          existing.targetY = seat.y;
           nextMap.set(p.id, existing);
         } else {
           nextMap.set(p.id, {
             id: p.id,
             name: p.name,
             connected: p.connected,
-            x: targetX,
-            y: targetY,
-            targetX,
-            targetY,
-            radius: baseRadius,
-            phase: ((seed % 628) / 100),
-            bobSpeed: 1.2 + ((seed % 10) / 16),
-            scale: reduceMotionQuery.matches ? 1 : 0.2,
+            x: seat.x,
+            y: seat.y,
+            targetX: seat.x,
+            targetY: seat.y,
+            radius,
+            labelHalfW: seat.labelHalfW,
+            phase: (seat.seed % 628) / 100,
+            bobSpeed: 1.12 + (seat.seed % 10) / 18,
+            scale: reduceMotionQuery.matches ? 1 : 0.25,
             hopOffset: 0,
             hopVel: 0,
-            seed,
+            seed: seat.seed,
           });
         }
       });
@@ -645,7 +1035,7 @@ export function LobbyCanvas({
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       sizeRef.current = { w, h };
-      syncNodes(w, h);
+      syncNodes(w, h, true);
       if (!cameraRef.current.userMoved) {
         const { w: worldW, h: worldH } = worldRef.current;
         const fitZ = getFitZoom(w, h, worldW, worldH);
@@ -660,9 +1050,8 @@ export function LobbyCanvas({
     };
 
     const handleWheel = (e: WheelEvent) => {
-      const count = playersRef.current.length;
       const cam = cameraRef.current;
-      const isZoomedOrCrowded = count > 12 || Math.abs(cam.targetZoom - 1) > 0.03;
+      const isZoomedOrCrowded = worldRef.current.overflows || Math.abs(cam.targetZoom - 1) > 0.03;
       if (!isZoomedOrCrowded && !e.ctrlKey) return;
 
       e.preventDefault();
@@ -827,27 +1216,56 @@ export function LobbyCanvas({
           ctx.restore();
         }
 
-        // Semantic zoom for labels: show all names when zoomed in enough (or small room), otherwise highlight on hover/tap
-        const showAllLabels = nodes.length <= 18 || cam.zoom >= 0.65;
+        // Semantic zoom: keep every player's name readable whenever tokens aren't tiny dots
+        const showAllLabels = nodes.length <= 24 || cam.zoom >= 0.48;
 
-        nodes.sort((a, b) => {
-          const aPin = a.id === selectedIdRef.current || a.id === hoveredIdRef.current ? 1 : 0;
-          const bPin = b.id === selectedIdRef.current || b.id === hoveredIdRef.current ? 1 : 0;
-          if (aPin !== bPin) return aPin - bPin;
-          return a.y - b.y;
-        });
+        const regularNodes: AvatarNode[] = [];
+        const spotlitNodes: AvatarNode[] = [];
+        for (const n of nodes) {
+          if (n.id === selectedIdRef.current || n.id === hoveredIdRef.current) {
+            spotlitNodes.push(n);
+          } else {
+            regularNodes.push(n);
+          }
+        }
+        regularNodes.sort((a, b) => a.y - b.y || a.x - b.x);
 
-        for (const node of nodes) {
-          drawCharacterToken(
+        // Pass 1: all avatar medallions
+        for (const node of regularNodes) {
+          drawCharacterBody(
             ctx,
             node,
             colors,
             node.id === myPlayerIdRef.current,
-            node.id === selectedIdRef.current,
-            node.id === hoveredIdRef.current,
-            showAllLabels,
+            false,
+            false,
             timeSec,
           );
+        }
+
+        // Pass 2: crisp unrotated nameplates drawn above bodies so no avatar covers a name
+        for (const node of regularNodes) {
+          const isMe = node.id === myPlayerIdRef.current;
+          if (showAllLabels || isMe) {
+            drawCharacterLabel(
+              ctx,
+              node,
+              colors,
+              isMe,
+              false,
+              false,
+              timeSec,
+            );
+          }
+        }
+
+        // Pass 3: hovered or tapped player on top with full untruncated name
+        for (const node of spotlitNodes) {
+          const isMe = node.id === myPlayerIdRef.current;
+          const isSelected = node.id === selectedIdRef.current;
+          const isHovered = node.id === hoveredIdRef.current;
+          drawCharacterBody(ctx, node, colors, isMe, isSelected, isHovered, timeSec);
+          drawCharacterLabel(ctx, node, colors, isMe, isSelected, isHovered, timeSec);
         }
 
         // Cheerful tap sparkles
@@ -882,9 +1300,10 @@ export function LobbyCanvas({
       cancelAnimationFrame(animId);
       canvas.removeEventListener('wheel', handleWheel);
       ro.disconnect();
+      disposed = true;
       darkModeQuery.removeEventListener?.('change', refreshColors);
     };
-  }, []);
+  }, [viewMode]);
 
   const screenToWorld = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
@@ -904,16 +1323,22 @@ export function LobbyCanvas({
 
   const findHitNode = (clientX: number, clientY: number): AvatarNode | null => {
     const { wx, wy } = screenToWorld(clientX, clientY);
-    const cam = cameraRef.current;
-    const hitPad = Math.max(18 / cam.zoom, 0);
 
     let hit: AvatarNode | null = null;
     let bestDist = Infinity;
     for (const node of nodesRef.current.values()) {
-      const dist = Math.hypot(wx - node.x, wy - node.y);
-      if (dist <= Math.max(node.radius * 1.45, hitPad) && dist < bestDist) {
-        bestDist = dist;
-        hit = node;
+      const r = node.radius;
+      const inCircle = Math.hypot(wx - node.x, wy - node.y) <= r * 1.45;
+      const inLabel =
+        Math.abs(wx - node.x) <= node.labelHalfW + 4 &&
+        wy >= node.y + r * 0.9 &&
+        wy <= node.y + r * 1.16 + 24;
+      if (inCircle || inLabel) {
+        const dist = Math.hypot(wx - node.x, wy - (node.y + r * 0.35));
+        if (dist < bestDist) {
+          bestDist = dist;
+          hit = node;
+        }
       }
     }
     return hit;
@@ -973,6 +1398,8 @@ export function LobbyCanvas({
 
       if (ds.hasDragged) {
         const cam = cameraRef.current;
+        const canPan = worldRef.current.overflows || Math.abs(cam.targetZoom - 1) > 0.02;
+        if (!canPan) return;
         cam.targetX -= dx / cam.targetZoom;
         cam.targetY -= dy / cam.targetZoom;
         cam.x = cam.targetX;
@@ -984,7 +1411,11 @@ export function LobbyCanvas({
     }
 
     const hit = findHitNode(e.clientX, e.clientY);
-    hoveredIdRef.current = hit ? hit.id : null;
+    const nextHover = hit ? hit.id : null;
+    if (hoveredIdRef.current !== nextHover) {
+      hoveredIdRef.current = nextHover;
+      setIsHoveringNode(nextHover !== null);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -1026,14 +1457,12 @@ export function LobbyCanvas({
             });
           }
 
-          if (canKick) {
-            setSelectedId((prev) => (prev === hit.id ? null : hit.id));
-            setConfirmKick(false);
-          }
+          setSelectedId((prev) => (prev === hit.id ? null : hit.id));
+          setConfirmKick(false);
         } else {
           const { wx, wy } = screenToWorld(e.clientX, e.clientY);
           ripplesRef.current.push({ x: wx, y: wy, life: 0, maxLife: 0.45 });
-          if (canKick && selectedId) {
+          if (selectedId) {
             setSelectedId(null);
             setConfirmKick(false);
           }
@@ -1052,119 +1481,254 @@ export function LobbyCanvas({
 
   const handlePointerLeave = () => {
     hoveredIdRef.current = null;
+    setIsHoveringNode(false);
   };
 
   const selectedPlayer = selectedId ? players.find((p) => p.id === selectedId) ?? null : null;
-  const showZoomHud = players.length > 0;
+  const canPanOrZoom = isOverflowing || zoomPct !== 100;
+  const activeViewMode = players.length === 0 ? 'avatars' : viewMode;
+  const showToolbar =
+    players.length > 0 && (players.length >= 4 || canPanOrZoom || activeViewMode === 'list');
 
   return (
-    <div className="space-y-3 min-w-0">
-      <div
-        ref={containerRef}
-        className={`relative w-full ${heightClassName} rounded-2xl border border-border bg-surface overflow-hidden select-none`}
-      >
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerLeave={handlePointerLeave}
-          className="block w-full h-full cursor-grab active:cursor-grabbing touch-none"
-          aria-label={
-            players.length === 0
-              ? 'Waiting room canvas — no players yet'
-              : `Waiting room canvas with ${players.length} ${players.length === 1 ? 'player' : 'players'}`
-          }
-        />
+    <div className="min-w-0 rounded-2xl border border-border bg-surface overflow-hidden">
+      {showToolbar && (
+        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-surface-2/40">
+          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-surface-2">
+            <button
+              type="button"
+              onClick={() => setViewMode('avatars')}
+              className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                activeViewMode === 'avatars'
+                  ? 'bg-surface text-text shadow-xs'
+                  : 'text-muted hover:text-text'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Avatars</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('list');
+                setConfirmKick(false);
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                activeViewMode === 'list'
+                  ? 'bg-surface text-text shadow-xs'
+                  : 'text-muted hover:text-text'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Names</span>
+            </button>
+          </div>
 
-        {players.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <div className="max-w-sm space-y-1.5">
-              <p className="font-display font-semibold text-lg text-text">
-                Waiting for players
-              </p>
-              <p className="text-sm text-muted">
-                {subtitle ?? 'Avatars pop in as everyone joins.'}
-              </p>
+          {activeViewMode === 'avatars' && canPanOrZoom && (
+            <div className="inline-flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => applyZoom(1 / 1.25)}
+                aria-label="Zoom out"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text hover:bg-surface-2 cursor-pointer transition-colors"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleFitView}
+                title="Fit all players in view"
+                className="px-2 h-7 rounded-lg font-mono text-[11px] font-bold text-muted hover:text-text hover:bg-surface-2 tabular-nums inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>{zoomPct}%</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyZoom(1.25)}
+                aria-label="Zoom in"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text hover:bg-surface-2 cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+      )}
 
-        {/* Pan & Zoom Controls (only when crowded) */}
-        {players.length > 12 && (
-          <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-xl bg-surface border border-border p-1">
-            <button
-              type="button"
-              onClick={() => applyZoom(1 / 1.25)}
-              aria-label="Zoom out"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text hover:bg-surface-2 cursor-pointer transition-colors"
-            >
-              <Minus className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleFitView}
-              title="Fit all players in view"
-              className="px-2 h-7 rounded-lg font-mono text-[11px] font-bold text-muted hover:text-text hover:bg-surface-2 tabular-nums inline-flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <Maximize2 className="w-3 h-3" />
-              <span>{zoomPct}%</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => applyZoom(1.25)}
-              aria-label="Zoom in"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-text hover:bg-surface-2 cursor-pointer transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
+      {activeViewMode === 'avatars' ? (
+        <div
+          ref={containerRef}
+          className={`relative w-full ${heightClassName} bg-surface overflow-hidden select-none`}
+        >
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={handlePointerLeave}
+            className={`block w-full h-full ${
+              isHoveringNode
+                ? 'cursor-pointer'
+                : canPanOrZoom
+                  ? 'cursor-grab active:cursor-grabbing'
+                  : 'cursor-default'
+            } ${canPanOrZoom ? 'touch-none' : 'touch-pan-y'}`}
+            aria-label={
+              players.length === 0
+                ? 'Waiting room canvas — no players yet'
+                : `Waiting room canvas with ${players.length} ${players.length === 1 ? 'player' : 'players'}`
+            }
+          />
 
-        {canKick && selectedPlayer && onKickPlayer && (
-          <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 bg-surface rounded-2xl border border-border px-4 py-2.5 flex items-center justify-between gap-3">
-            <span className="font-display font-bold text-sm text-text truncate min-w-0">
-              {selectedPlayer.name}
-            </span>
-            <div className="flex items-center gap-2 shrink-0">
-              {confirmKick ? (
+          {players.length === 0 && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+              <div className="max-w-sm space-y-1.5">
+                <p className="font-display font-semibold text-lg text-text">
+                  Waiting for players
+                </p>
+                <p className="text-sm text-muted">
+                  {subtitle ?? 'Avatars pop in as everyone joins.'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {canKick && selectedPlayer && onKickPlayer && (
+            <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 bg-surface rounded-2xl border border-border px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm">
+              <span className="font-display font-bold text-sm text-text truncate min-w-0">
+                {selectedPlayer.name}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                {confirmKick ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onKickPlayer(selectedPlayer.id);
+                      setSelectedId(null);
+                      setConfirmKick(false);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                  >
+                    Confirm remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmKick(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-danger-soft text-danger text-xs font-bold cursor-pointer whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Remove
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    onKickPlayer(selectedPlayer.id);
                     setSelectedId(null);
                     setConfirmKick(false);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                  aria-label="Close player selection"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 cursor-pointer"
                 >
-                  Confirm remove
+                  <X className="w-4 h-4" />
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmKick(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-danger-soft text-danger text-xs font-bold cursor-pointer whitespace-nowrap"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Remove
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedId(null);
-                  setConfirmKick(false);
-                }}
-                aria-label="Close player selection"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      ) : (
+        <div className={`w-full ${heightClassName} overflow-y-auto p-3`}>
+          {players.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-sm text-muted">
+              Waiting for players…
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {players.map((p) => {
+                const isMe = p.id === myPlayerId;
+                const seed = hashString(`${p.id}:${p.name}`);
+                const badgeClass = isMe
+                  ? LIST_BADGE_STYLES[0]
+                  : LIST_BADGE_STYLES[seed % LIST_BADGE_STYLES.length];
+                const isConfirming = canKick && selectedId === p.id && confirmKick;
+
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border ${
+                      isMe ? 'border-accent/40 bg-accent-soft/25' : 'border-border bg-surface'
+                    } ${p.connected ? '' : 'opacity-55'}`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0 ${badgeClass}`}
+                        aria-hidden="true"
+                      >
+                        {getPlayerInitials(p.name)}
+                      </span>
+                      <span className="text-sm font-medium text-text break-words min-w-0">
+                        {p.name}
+                        {isMe && (
+                          <span className="ml-1.5 text-xs font-semibold text-accent">You</span>
+                        )}
+                        {!p.connected && (
+                          <span className="ml-1.5 text-xs text-faint">away</span>
+                        )}
+                      </span>
+                    </div>
+
+                    {canKick && onKickPlayer && (
+                      <div className="shrink-0 flex items-center gap-1">
+                        {isConfirming ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onKickPlayer(p.id);
+                                setSelectedId(null);
+                                setConfirmKick(false);
+                              }}
+                              className="px-2.5 h-7 rounded-lg bg-danger text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              Remove
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedId(null);
+                                setConfirmKick(false);
+                              }}
+                              aria-label={`Cancel removing ${p.name}`}
+                              className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedId(p.id);
+                              setConfirmKick(true);
+                            }}
+                            aria-label={`Remove ${p.name}`}
+                            title={`Remove ${p.name}`}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft/50 cursor-pointer transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -830,7 +830,13 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
               <LobbyCanvas
                 players={view.players}
                 myPlayerId={view.me.id}
-                heightClassName="h-[250px] sm:h-[300px]"
+                heightClassName={
+                  view.players.length > 15
+                    ? 'h-[320px] sm:h-[360px]'
+                    : view.players.length > 6
+                      ? 'h-[280px] sm:h-[320px]'
+                      : 'h-[240px] sm:h-[280px]'
+                }
                 subtitle="Everyone's avatars float here until the round starts."
               />
             </div>
