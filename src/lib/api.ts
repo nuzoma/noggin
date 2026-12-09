@@ -6,6 +6,7 @@ export interface GameUnderwayInfo {
   code: string;
   roomTitle: string;
   roomStatus: string;
+  playMode?: 'individual' | 'team';
   currentQuestionNumber: number;
   totalQuestions: number;
   playersCount: number;
@@ -335,7 +336,8 @@ export async function checkRoom(
             typeof data.canJoin === 'boolean'
               ? data.canJoin
               : (status === 'setup' || status === 'lobby') && !lobbyEntryLocked,
-          canWatch: typeof data.canWatch === 'boolean' ? data.canWatch : true,
+          canWatch:
+            typeof data.canWatch === 'boolean' ? data.canWatch : data.playMode === 'team',
         },
       };
     }
@@ -394,6 +396,7 @@ export async function joinRoom(
         gameStarted?: boolean;
         roomTitle?: string;
         roomStatus?: string;
+        playMode?: 'individual' | 'team';
         currentQuestionNumber?: number;
         totalQuestions?: number;
         playersCount?: number;
@@ -412,6 +415,7 @@ export async function joinRoom(
                 code: code.toUpperCase(),
                 roomTitle: data.roomTitle || 'Live round',
                 roomStatus: data.roomStatus || 'question',
+                playMode: data.playMode === 'team' ? 'team' : 'individual',
                 currentQuestionNumber: data.currentQuestionNumber ?? 1,
                 totalQuestions: data.totalQuestions ?? 0,
                 playersCount: data.playersCount ?? 0,

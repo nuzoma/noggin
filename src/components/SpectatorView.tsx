@@ -11,7 +11,7 @@ import {
 import { useCheerFeed } from '../lib/useCheerFeed';
 import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
-import type { SpectatorRoomView, WSServerMessage } from '../shared/types';
+import type { SpectatorRoomView, TeamId, WSServerMessage } from '../shared/types';
 import { CheerBadge } from './CheerBadge';
 import { ConfettiBurst } from './ConfettiBurst';
 import {
@@ -38,6 +38,7 @@ export function SpectatorView({
   const [session, setSession] = useState(() => getSpectatorSession(normalizedCode));
   const [nameInput, setNameInput] = useState('');
   const [roomInfo, setRoomInfo] = useState<RoomCheckResult | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<TeamId | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
 
@@ -49,7 +50,7 @@ export function SpectatorView({
   const lastCheerSendRef = useRef(0);
   const prevStatusRef = useRef<string | null>(null);
 
-  const { activeCheers, recentCheers, pushCheer } = useCheerFeed();
+  const { activeCheers, activeTeamCheers, recentCheers, pushCheer } = useCheerFeed();
 
   useEffect(() => {
     if (session) return;
@@ -120,9 +121,17 @@ export function SpectatorView({
 
   const handleJoinAsSpectator = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (roomInfo && roomInfo.playMode !== 'team') {
+      setJoinError('Cheering is only available in Team Mode.');
+      return;
+    }
     const cleanName = nameInput.trim();
     if (!cleanName) {
-      setJoinError('Enter your name so players see who’s cheering.');
+      setJoinError('Enter your name so your team sees who’s cheering.');
+      return;
+    }
+    if (!selectedTeam) {
+      setJoinError('Pick which team you are cheering for.');
       return;
     }
 
@@ -132,9 +141,10 @@ export function SpectatorView({
       const data = await joinRoom(normalizedCode, {
         name: cleanName.slice(0, 16),
         role: 'spectator',
+        team: selectedTeam,
       });
       if (!data.spectatorId) {
-        setJoinError('Could not join as spectator. Try again.');
+        setJoinError('Could not join to cheer. Try again.');
         setJoining(false);
         return;
       }
@@ -178,6 +188,40 @@ export function SpectatorView({
   }
 
   if (!session) {
+    if (roomInfo && roomInfo.playMode !== 'team') {
+      return (
+        <div className="min-h-screen bg-ambient text-text flex items-center justify-center p-5">
+          <div className="bg-surface rounded-3xl border border-border max-w-sm w-full p-7 text-center space-y-4">
+            <MascotIllustration className="w-24 h-24 mx-auto" />
+            <h1 className="font-display font-semibold text-xl text-text">
+              Cheering is only for Team Mode.
+            </h1>
+            <p className="text-sm text-muted leading-relaxed">
+              This round is individual play, so everyone plays for themselves.
+            </p>
+            <div className="space-y-2 pt-1">
+              {roomInfo.canJoin && (
+                <button
+                  type="button"
+                  onClick={onSwitchToPlay}
+                  className="btn-primary w-full h-12 text-sm cursor-pointer"
+                >
+                  Join as player
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onExitHome}
+                className={`${roomInfo.canJoin ? 'btn-secondary' : 'btn-primary'} w-full h-12 text-sm cursor-pointer`}
+              >
+                Back to home
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-ambient text-text flex flex-col">
         <div className="flex-1 max-w-md w-full mx-auto px-6 pt-12 pb-8 flex flex-col justify-between">
@@ -185,15 +229,15 @@ export function SpectatorView({
             <div className="space-y-1">
               <p className="field-label font-mono inline-flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5 text-accent" />
-                <span>Watching Room {normalizedCode}</span>
+                <span>Cheering Room {normalizedCode}</span>
               </p>
               <h1 className="font-display font-semibold text-[28px] text-text leading-tight">
                 {roomInfo?.title && roomInfo.title !== 'Untitled round'
                   ? roomInfo.title
-                  : 'Watch & cheer live'}
+                  : 'Cheer for your team'}
               </h1>
               <p className="text-sm text-muted">
-                Pick a player to back and send live cheers during the round.
+                Pick your team and hype up the teammate playing for you.
               </p>
             </div>
 
@@ -217,6 +261,43 @@ export function SpectatorView({
                 />
               </div>
 
+              {roomInfo && (
+                <div className="space-y-2 pt-1">
+                  <span className="field-label block">Which team?</span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTeam('A');
+                        setJoinError(null);
+                      }}
+                      className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                        selectedTeam === 'A'
+                          ? 'bg-accent border-accent text-on-accent'
+                          : 'bg-bg border-border text-text hover:border-text-faint'
+                      }`}
+                    >
+                      {roomInfo.teamAName || 'Team 1'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTeam('B');
+                        setJoinError(null);
+                      }}
+                      className={`h-12 rounded-[14px] border px-3 text-sm font-medium truncate transition-colors cursor-pointer ${
+                        selectedTeam === 'B'
+                          ? 'bg-accent border-accent text-on-accent'
+                          : 'bg-bg border-border text-text hover:border-text-faint'
+                      }`}
+                    >
+                      {roomInfo.teamBName || 'Team 2'}
+                    </button>
+                  </div>
+                  {!selectedTeam && <p className="text-xs text-faint">pick a team first</p>}
+                </div>
+              )}
+
               {joinError && (
                 <p className="text-sm font-medium text-danger" role="alert">
                   {joinError}
@@ -225,10 +306,10 @@ export function SpectatorView({
 
               <button
                 type="submit"
-                disabled={joining}
+                disabled={joining || (Boolean(roomInfo) && !selectedTeam)}
                 className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
               >
-                {joining ? 'Joining sidelines…' : 'Watch & cheer'}
+                {joining ? 'Joining sidelines…' : 'Join & cheer'}
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -238,7 +319,7 @@ export function SpectatorView({
                   onClick={onSwitchToPlay}
                   className="btn-ghost w-full h-10 text-xs underline underline-offset-4 cursor-pointer"
                 >
-                  Want to play instead?
+                  Want to play for a team instead?
                 </button>
               )}
             </form>
@@ -269,10 +350,32 @@ export function SpectatorView({
     );
   }
 
-  const backedPlayer = view.me.backingPlayerId
-    ? view.players.find((p) => p.id === view.me.backingPlayerId) ?? null
+  const myTeamName =
+    view.me.team === 'A'
+      ? view.teamAName || 'Team 1'
+      : view.me.team === 'B'
+        ? view.teamBName || 'Team 2'
+        : null;
+
+  const teamPlayers = view.me.team
+    ? view.players.filter((p) => p.team === view.me.team)
+    : view.players;
+
+  const explicitBacked = view.me.backingPlayerId
+    ? teamPlayers.find((p) => p.id === view.me.backingPlayerId) ?? null
     : null;
-  const showPicker = !backedPlayer || pickingPlayer;
+  const backedPlayer =
+    explicitBacked ?? (teamPlayers.length === 1 ? teamPlayers[0] : null);
+  const canSwitchTeammate = teamPlayers.length > 1;
+  const showPicker =
+    Boolean(view.me.team && !backedPlayer && teamPlayers.length > 0) ||
+    (pickingPlayer && canSwitchTeammate);
+
+  const handleSelectTeam = (team: TeamId) => {
+    send({ type: 'spectator:set_team', team });
+    setPickingPlayer(false);
+    setErrorBanner(null);
+  };
 
   const handleSelectBacking = (playerId: string) => {
     send({ type: 'spectator:set_backing', playerId });
@@ -346,7 +449,9 @@ export function SpectatorView({
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-muted truncate">
               <Eye className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span className="truncate">Watching</span>
+              <span className="truncate">
+                {myTeamName ? `${myTeamName}` : 'Cheering'}
+              </span>
             </span>
           </div>
           <button
@@ -372,13 +477,45 @@ export function SpectatorView({
           </div>
         )}
 
-        {/* Back a Player + Big Cheer Action Card */}
+        {/* Team Cheer Action Card */}
         <section className="card p-4 sm:p-5 space-y-4">
-          {backedPlayer && !showPicker ? (
+          {!view.me.team ? (
+            <div className="space-y-3">
+              <div>
+                <h2 className="font-display font-semibold text-base text-text">
+                  Which team are you cheering for?
+                </h2>
+                <p className="text-xs text-muted">
+                  Pick your side so your cheers hype up your team&apos;s player.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleSelectTeam('A')}
+                  className="btn-secondary h-12 text-sm px-3 truncate cursor-pointer"
+                >
+                  {view.teamAName || 'Team 1'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTeam('B')}
+                  className="btn-secondary h-12 text-sm px-3 truncate cursor-pointer"
+                >
+                  {view.teamBName || 'Team 2'}
+                </button>
+              </div>
+            </div>
+          ) : backedPlayer && !showPicker ? (
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0">
-                  <p className="field-label">Backing</p>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <p className="field-label truncate">
+                      Cheering for {myTeamName}
+                    </p>
+                    <CheerBadge burst={activeTeamCheers[view.me.team]} compact />
+                  </div>
                   <div className="flex items-center gap-2 min-w-0 mt-0.5">
                     <p className="font-display font-semibold text-lg text-text truncate">
                       {backedPlayer.name}
@@ -386,14 +523,16 @@ export function SpectatorView({
                     <CheerBadge burst={activeCheers[backedPlayer.id]} compact />
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPickingPlayer(true)}
-                  className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer shrink-0"
-                >
-                  <Repeat2 className="w-3.5 h-3.5" />
-                  Switch
-                </button>
+                {canSwitchTeammate && (
+                  <button
+                    type="button"
+                    onClick={() => setPickingPlayer(true)}
+                    className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer shrink-0"
+                  >
+                    <Repeat2 className="w-3.5 h-3.5" />
+                    Switch
+                  </button>
+                )}
               </div>
 
               <button
@@ -415,10 +554,12 @@ export function SpectatorView({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display font-semibold text-base text-text">
-                    Pick a player to back
+                    {teamPlayers.length === 0
+                      ? `Cheering for ${myTeamName}`
+                      : `Pick a teammate on ${myTeamName}`}
                   </h2>
                   <p className="text-xs text-muted">
-                    Your cheers pop up next to their name on the host screen.
+                    Your cheers pop up next to your team&apos;s player on the host screen.
                   </p>
                 </div>
                 {backedPlayer && (
@@ -432,22 +573,31 @@ export function SpectatorView({
                 )}
               </div>
 
-              {view.players.length === 0 ? (
-                <p className="text-sm text-muted py-3 text-center bg-surface-2 rounded-xl">
-                  Waiting for players to hop in…
-                </p>
+              {teamPlayers.length === 0 ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted py-3 text-center bg-surface-2 rounded-xl px-3">
+                    Waiting for a player on {myTeamName} to hop in…
+                  </p>
+                  {(view.status === 'setup' || view.status === 'lobby') && (
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted">
+                      <span>Wrong side?</span>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTeam(view.me.team === 'A' ? 'B' : 'A')}
+                        className="text-accent font-medium hover:underline underline-offset-4 cursor-pointer"
+                      >
+                        Switch to{' '}
+                        {view.me.team === 'A'
+                          ? view.teamBName || 'Team 2'
+                          : view.teamAName || 'Team 1'}
+                      </button>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {view.players.map((p) => {
+                  {teamPlayers.map((p) => {
                     const isBacked = p.id === view.me.backingPlayerId;
-                    const teamLabel =
-                      view.playMode === 'team'
-                        ? p.team === 'A'
-                          ? view.teamAName || 'Team 1'
-                          : p.team === 'B'
-                            ? view.teamBName || 'Team 2'
-                            : null
-                        : null;
                     return (
                       <button
                         key={p.id}
@@ -461,8 +611,8 @@ export function SpectatorView({
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium truncate">{p.name}</p>
-                          {teamLabel && (
-                            <p className="text-[11px] text-muted truncate">{teamLabel}</p>
+                          {myTeamName && (
+                            <p className="text-[11px] text-muted truncate">{myTeamName}</p>
                           )}
                         </div>
                         {isBacked && <Check className="w-4 h-4 text-accent shrink-0" />}
@@ -603,7 +753,10 @@ export function SpectatorView({
                       key={team.team}
                       className="px-4 py-3 flex items-center justify-between gap-3"
                     >
-                      <span className="font-medium text-sm text-text truncate">{team.name}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-medium text-sm text-text truncate">{team.name}</span>
+                        <CheerBadge burst={activeTeamCheers[team.team]} compact />
+                      </div>
                       <span className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
                         {team.total.toLocaleString()} · ({team.average} avg)
                       </span>

@@ -39,6 +39,7 @@ export interface PlayerPublic {
 export interface SpectatorPublic {
   id: string;
   name: string;
+  team: TeamId | null;
   backingPlayerId: string | null;
   connected: boolean;
 }
@@ -49,6 +50,7 @@ export interface CheerEvent {
   spectatorName: string;
   playerId: string;
   playerName: string;
+  playerTeam: TeamId | null;
   createdAt: number;
 }
 
@@ -89,6 +91,7 @@ export interface HostRoomView {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   players: PlayerPublic[];
+  spectators: SpectatorPublic[];
   spectatorCount: number;
   answeredPlayerIds: string[];
   answerDistribution: number[];
@@ -176,6 +179,7 @@ export interface SpectatorRoomView {
   me: {
     id: string;
     name: string;
+    team: TeamId | null;
     backingPlayerId: string | null;
   };
   players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
@@ -227,6 +231,7 @@ export type WSClientMessage =
   | { type: 'player:confirm_round'; team?: TeamId }
   | { type: 'player:leave' }
   | { type: 'player:submit_answer'; questionIndex: number; choiceIndex: number }
+  | { type: 'spectator:set_team'; team: TeamId }
   | { type: 'spectator:set_backing'; playerId: string | null }
   | { type: 'spectator:cheer' }
   | { type: 'spectator:leave' }

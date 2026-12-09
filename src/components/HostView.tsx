@@ -81,7 +81,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [showShareModal, setShowShareModal] = useState(false);
   const prevStatusRef = useRef<string | null>(null);
-  const { activeCheers, recentCheers, pushCheer } = useCheerFeed();
+  const { activeCheers, activeTeamCheers, recentCheers, pushCheer } = useCheerFeed();
 
   const handleWSMessage = useCallback(
     (msg: WSServerMessage) => {
@@ -678,6 +678,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     label: teamLabelA,
                     otherLabel: teamLabelB,
                     members: teamAPlayers,
+                    cheerers: room.spectators.filter((s) => s.team === 'A'),
                   },
                   {
                     teamId: 'B' as const,
@@ -685,18 +686,22 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     label: teamLabelB,
                     otherLabel: teamLabelA,
                     members: teamBPlayers,
+                    cheerers: room.spectators.filter((s) => s.team === 'B'),
                   },
                 ].map((group) => (
                   <div key={group.teamId} className="space-y-2.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold ${group.badgeClass}`}
-                      >
-                        {group.teamId}
-                      </span>
-                      <h2 className="font-display font-semibold text-base text-text tabular-nums">
-                        {group.label} · {group.members.length}
-                      </h2>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0 ${group.badgeClass}`}
+                        >
+                          {group.teamId}
+                        </span>
+                        <h2 className="font-display font-semibold text-base text-text tabular-nums truncate">
+                          {group.label} · {group.members.length}
+                        </h2>
+                      </div>
+                      <CheerBadge burst={activeTeamCheers[group.teamId]} compact />
                     </div>
                     <div className="divide-y divide-border border border-border bg-surface rounded-2xl overflow-hidden">
                       {group.members.length === 0 ? (
@@ -744,6 +749,15 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                             </div>
                           </div>
                         ))
+                      )}
+                      {group.cheerers.length > 0 && (
+                        <div className="px-4 py-2.5 bg-surface-2/60 flex items-center gap-2 text-xs text-muted min-w-0">
+                          <span aria-hidden="true">👏</span>
+                          <span className="truncate">
+                            Cheering ({group.cheerers.length}):{' '}
+                            {group.cheerers.map((s) => s.name).join(', ')}
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -912,17 +926,26 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
           <div className="space-y-4">
             {recentCheers.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-xs text-accent font-medium">
-                {recentCheers.slice(0, 3).map((c) => (
-                  <span
-                    key={c.id}
-                    className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-1 animate-bounce"
-                  >
-                    <span aria-hidden="true">👏</span>
-                    <span>
-                      {c.spectatorName} cheered for {c.playerName}
+                {recentCheers.slice(0, 3).map((c) => {
+                  const cheerTeamName =
+                    c.playerTeam === 'A'
+                      ? teamLabelA
+                      : c.playerTeam === 'B'
+                        ? teamLabelB
+                        : null;
+                  return (
+                    <span
+                      key={c.id}
+                      className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-1 animate-bounce"
+                    >
+                      <span aria-hidden="true">👏</span>
+                      <span>
+                        {c.spectatorName} cheered for {c.playerName}
+                        {cheerTeamName ? ` (${cheerTeamName})` : ''}
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -930,7 +953,9 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               <div className="flex items-center gap-3">
                 <span className="text-sm font-medium text-muted tabular-nums">
                   Answered · {totalAnswersCurrent} of {totalPlayers}
-                  {room.spectatorCount > 0 ? ` · ${room.spectatorCount} watching` : ''}
+                  {room.playMode === 'team' && room.spectatorCount > 0
+                    ? ` · ${room.spectatorCount} cheering`
+                    : ''}
                 </span>
               <div className="w-24 h-1.5 rounded-full bg-surface-2 overflow-hidden">
                 <div
@@ -1036,9 +1061,12 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                           key={team.team}
                           className="px-5 py-4 flex items-center justify-between gap-4"
                         >
-                          <span className="font-medium text-base text-text truncate">
-                            {team.name}
-                          </span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="font-medium text-base text-text truncate">
+                              {team.name}
+                            </span>
+                            <CheerBadge burst={activeTeamCheers[team.team]} compact />
+                          </div>
                           <span className="text-base font-normal text-muted tabular-nums whitespace-nowrap shrink-0">
                             {team.total.toLocaleString()} · ({team.average} avg)
                           </span>

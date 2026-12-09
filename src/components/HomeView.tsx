@@ -177,7 +177,7 @@ export function HomeView({
                   className="btn-ghost inline-flex items-center gap-1.5 text-sm text-muted hover:text-text hover:underline underline-offset-4 cursor-pointer max-w-full"
                 >
                   <span className="truncate">
-                    Keep watching {recentSpectator.code}
+                    Keep cheering {recentSpectator.code}
                   </span>
                 </button>
               )}

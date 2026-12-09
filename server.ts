@@ -66,7 +66,7 @@ async function startServer() {
       title: room.title,
       status: room.status,
       playersCount: roomManager.getReadyPlayerCount(room),
-      spectatorCount: room.spectators.size,
+      spectatorCount: room.playMode === 'team' ? room.spectators.size : 0,
       totalQuestions: room.questions.length,
       currentQuestionNumber: room.currentQuestionIndex + 1,
       playMode: room.playMode,
@@ -77,24 +77,38 @@ async function startServer() {
       lobbyEntryLocked: false,
       serverNow: Date.now(),
       canJoin,
-      canWatch: true,
+      canWatch: room.playMode === 'team',
     });
   });
 
   app.post('/api/rooms/:code/join', (req, res) => {
     const role = req.body?.role === 'spectator' ? 'spectator' : 'player';
     const name = typeof req.body?.name === 'string' ? req.body.name : '';
+    const team =
+      req.body?.team === 'A' || req.body?.team === 'B' ? req.body.team : undefined;
 
     if (role === 'spectator') {
       const existingSpectatorId =
         typeof req.body?.existingSpectatorId === 'string'
           ? req.body.existingSpectatorId
           : undefined;
-      const result = roomManager.joinSpectator(req.params.code, name, existingSpectatorId);
+      const result = roomManager.joinSpectator(
+        req.params.code,
+        name,
+        existingSpectatorId,
+        team,
+      );
       if (!result.ok) {
-        res.status(404).json({
+        const status =
+          'needsTeam' in result && result.needsTeam
+            ? 400
+            : 'teamModeOnly' in result && result.teamModeOnly
+              ? 403
+              : 404;
+        res.status(status).json({
           ok: false,
           error: 'error' in result ? result.error : 'Room not found.',
+          needsTeam: 'needsTeam' in result ? Boolean(result.needsTeam) : false,
         });
         return;
       }
@@ -104,7 +118,7 @@ async function startServer() {
         code: result.code,
         spectatorId: result.spectatorId,
         name: result.name,
-        team: null,
+        team: result.team,
         backingPlayerId: result.backingPlayerId,
       });
       return;
@@ -112,8 +126,6 @@ async function startServer() {
 
     const existingPlayerId =
       typeof req.body?.existingPlayerId === 'string' ? req.body.existingPlayerId : undefined;
-    const team =
-      req.body?.team === 'A' || req.body?.team === 'B' ? req.body.team : undefined;
 
     const result = roomManager.joinPlayer(req.params.code, name, existingPlayerId, team);
     if (!result.ok) {
@@ -130,6 +142,7 @@ async function startServer() {
         gameStarted: 'gameStarted' in result ? Boolean(result.gameStarted) : false,
         roomTitle: 'roomTitle' in result ? result.roomTitle : undefined,
         roomStatus: 'roomStatus' in result ? result.roomStatus : undefined,
+        playMode: 'playMode' in result ? result.playMode : undefined,
         currentQuestionNumber:
           'currentQuestionNumber' in result ? result.currentQuestionNumber : undefined,
         totalQuestions: 'totalQuestions' in result ? result.totalQuestions : undefined,
@@ -335,6 +348,17 @@ async function startServer() {
       }
 
       if (meta.role === 'spectator' && meta.spectatorId) {
+        if (msg.type === 'spectator:set_team') {
+          const result = roomManager.setSpectatorTeam(
+            meta.code,
+            meta.spectatorId,
+            msg.team,
+          );
+          if (!result.ok && result.error) {
+            ws.send(JSON.stringify({ type: 'error', message: result.error }));
+          }
+          return;
+        }
         if (msg.type === 'spectator:set_backing') {
           const result = roomManager.setSpectatorBacking(
             meta.code,

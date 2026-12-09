@@ -33,9 +33,15 @@ export function GameUnderwayView({
     ? 'This round just wrapped.'
     : 'This round is already rolling.';
 
+  const canCheerTeam = Boolean(onWatchLive && info.playMode === 'team');
+
   const description = isFinished
-    ? 'Final scores are on the board. Watch the scoreboard or jump in when the host opens the next round.'
-    : 'Everyone else is already answering — jump onto the sidelines to watch live and cheer for a player.';
+    ? canCheerTeam
+      ? 'Final scores are on the board. Cheer from the sidelines or jump in when the host opens the next round.'
+      : 'Final scores are on the board. Jump in when the host opens the next round.'
+    : canCheerTeam
+      ? 'Your team is already playing — hop onto the sidelines to cheer them on.'
+      : 'Everyone else is already answering — ask the host to unlock the lobby or catch the next round.';
 
   return (
     <div className="min-h-screen bg-gate text-text flex flex-col">
@@ -100,14 +106,14 @@ export function GameUnderwayView({
             </div>
 
             <div className="space-y-3 pt-1">
-              {onWatchLive && (
+              {canCheerTeam && (
                 <button
                   type="button"
                   onClick={onWatchLive}
                   className="btn-primary w-full h-[52px] text-base px-5 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Eye className="w-4 h-4 shrink-0" />
-                  <span>Watch &amp; cheer instead</span>
+                  <span>Cheer for your team</span>
                 </button>
               )}
 
@@ -117,7 +123,7 @@ export function GameUnderwayView({
                     type="button"
                     disabled={rechecking}
                     onClick={onRetryCheck}
-                    className={`${onWatchLive ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
+                    className={`${canCheerTeam ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
                   >
                     {rechecking ? 'Checking…' : 'Check again'}
                   </button>
@@ -125,7 +131,7 @@ export function GameUnderwayView({
                   <button
                     type="button"
                     onClick={onTryAnotherCode}
-                    className={`${onWatchLive ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
+                    className={`${canCheerTeam ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
                   >
                     Try another code
                   </button>
