@@ -4,7 +4,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { AiGeneratorError, generateQuestionsByTopic } from './server/aiGenerator.ts';
 import { RoomManager } from './server/roomManager.ts';
 import type { WSClientMessage } from './src/shared/types.ts';
 
@@ -12,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
 interface SocketMeta {
-  role: 'host' | 'screen' | 'player' | 'spectator';
+  role: 'host' | 'player' | 'spectator';
   code: string;
   hostToken?: string;
   playerId?: string;
@@ -53,22 +52,6 @@ async function startServer() {
   app.get('/api/rooms/create', handleCreateRoom);
   app.post('/_game/rooms', handleCreateRoom);
   app.get('/_game/rooms/create', handleCreateRoom);
-
-  app.post('/api/generate', async (req, res) => {
-    const topic = typeof req.body?.topic === 'string' ? req.body.topic : '';
-    const vibe = typeof req.body?.vibe === 'string' ? req.body.vibe : '';
-    const count = typeof req.body?.count === 'number' ? req.body.count : Number(req.body?.count ?? 15);
-    try {
-      const questions = await generateQuestionsByTopic({ topic, count, vibe });
-      res.json({ ok: true, questions });
-    } catch (err) {
-      if (err instanceof AiGeneratorError) {
-        res.status(err.status).json({ ok: false, error: err.message });
-        return;
-      }
-      res.status(500).json({ ok: false, error: 'Could not generate questions right now.' });
-    }
-  });
 
   app.get('/api/rooms/:code/check', (req, res) => {
     const room = roomManager.getRoomByCode(req.params.code);
@@ -222,16 +205,6 @@ async function startServer() {
           return;
         }
         socketMeta.set(ws, { role: 'host', code: room.code, hostToken: msg.hostToken });
-        return;
-      }
-
-      if (msg.type === 'auth:screen') {
-        const room = roomManager.registerScreenSocket(msg.code, ws);
-        if (!room) {
-          ws.send(JSON.stringify({ type: 'room:closed', message: 'Room not found or expired.' }));
-          return;
-        }
-        socketMeta.set(ws, { role: 'screen', code: room.code });
         return;
       }
 
@@ -392,8 +365,6 @@ async function startServer() {
       if (!meta) return;
       if (meta.role === 'host') {
         roomManager.unregisterHostSocket(meta.code, ws);
-      } else if (meta.role === 'screen') {
-        roomManager.unregisterScreenSocket(meta.code, ws);
       } else if (meta.role === 'player' && meta.playerId) {
         roomManager.unregisterPlayerSocket(meta.code, meta.playerId, ws);
       } else if (meta.role === 'spectator' && meta.spectatorId) {

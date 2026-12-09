@@ -99,40 +99,6 @@ export interface HostRoomView {
   expiresAt: number;
 }
 
-export interface ScreenRoomView {
-  code: string;
-  title: string;
-  roundNumber: number;
-  status: RoomStatus;
-  playMode: PlayMode;
-  teamAName: string | null;
-  teamBName: string | null;
-  lobbyClosesAt: number | null;
-  lobbyTimerDurationSec: number | null;
-  lobbyEntryLocked: boolean;
-  totalQuestions: number;
-  currentQuestionIndex: number;
-  currentQuestion: {
-    id: string;
-    prompt: string;
-    options: string[];
-    timeLimitSec: number;
-    scoring: QuestionScoring;
-    correctIndex?: number;
-    winningIndices?: number[];
-  } | null;
-  questionStartedAt: number | null;
-  serverNow: number;
-  isPaused: boolean;
-  pausedRemainingMs: number | null;
-  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
-  spectatorCount: number;
-  answeredCount: number;
-  answerDistribution: number[];
-  leaderboard: LeaderboardEntry[];
-  teamScores: TeamScoreEntry[];
-}
-
 export interface PlayerQuestionPublic {
   id: string;
   prompt: string;
@@ -223,7 +189,6 @@ export interface SpectatorRoomView {
 export type WSServerMessage =
   | { type: 'host:created'; payload: { code: string; hostToken: string } }
   | { type: 'host:state'; payload: HostRoomView }
-  | { type: 'screen:state'; payload: ScreenRoomView }
   | { type: 'player:state'; payload: PlayerRoomView }
   | { type: 'spectator:state'; payload: SpectatorRoomView }
   | { type: 'cheer:burst'; payload: CheerEvent }
@@ -235,7 +200,6 @@ export type WSServerMessage =
 export type WSClientMessage =
   | { type: 'host:create_room' }
   | { type: 'auth:host'; hostToken: string }
-  | { type: 'auth:screen'; code: string }
   | { type: 'auth:player'; code: string; playerId: string }
   | { type: 'auth:spectator'; code: string; spectatorId: string }
   | { type: 'host:set_title'; title: string }

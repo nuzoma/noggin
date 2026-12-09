@@ -19,7 +19,6 @@
   --text:          #1A1713;   /* primary text, near-black warm */
   --text-muted:    #6B6259;   /* secondary text */
   --text-faint:    #A39A90;   /* labels, meta, helpers */
-  --cast-text:     #1A1713;
 
   /* ---------------------------------------------------------
      BORDER — one hairline
@@ -142,7 +141,6 @@
     --text:          #F5F1EA;
     --text-muted:    #A8A096;
     --text-faint:    #6E665D;
-    --cast-text:     #F5F1EA;
 
     /* Border */
     --border:        #2E2A23;
@@ -295,14 +293,6 @@
   background:
     radial-gradient(880px 440px at 50% -10%, color-mix(in srgb, var(--accent) 6.5%, transparent) 0%, transparent 66%),
     var(--bg);
-}
-
-.cast-mode {
-  background:
-    radial-gradient(900px 420px at 50% -14%, color-mix(in srgb, var(--accent) 4.5%, transparent) 0%, transparent 66%),
-    var(--bg);
-  color: var(--cast-text);
-  --text: var(--cast-text);
 }
 
 /* Typography helpers */

@@ -15,7 +15,6 @@ import type {
   QuestionOutcome,
   QuestionScoring,
   RoomStatus,
-  ScreenRoomView,
   SpectatorRoomView,
   TeamId,
   TeamScoreEntry,
@@ -190,10 +189,8 @@ function dedupeName(desired: string, existingNames: Set<string>): string {
 export class RoomManager {
   private roomsByCode = new Map<string, InternalRoom>();
   private roomsByHostToken = new Map<string, InternalRoom>();
-  private questionTimers = new Map<string, NodeJS.Timeout>();
   private lobbyTimers = new Map<string, NodeJS.Timeout>();
   private hostSockets = new Map<string, Set<WebSocket>>();
-  private screenSockets = new Map<string, Set<WebSocket>>();
   private playerSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> playerId -> sockets
   private spectatorSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> spectatorId -> sockets
   private saveTimeout: NodeJS.Timeout | null = null;
@@ -343,7 +340,6 @@ export class RoomManager {
   }
 
   private destroyRoom(room: InternalRoom, reason: string) {
-    this.clearQuestionTimer(room.code);
     this.clearLobbyTimer(room.code);
     this.roomsByCode.delete(room.code);
     this.roomsByHostToken.delete(room.hostToken);
@@ -355,14 +351,6 @@ export class RoomManager {
         if (ws.readyState === 1) ws.send(payload);
       }
       this.hostSockets.delete(room.code);
-    }
-
-    const sSockets = this.screenSockets.get(room.code);
-    if (sSockets) {
-      for (const ws of sSockets) {
-        if (ws.readyState === 1) ws.send(payload);
-      }
-      this.screenSockets.delete(room.code);
     }
 
     const pMap = this.playerSockets.get(room.code);
@@ -456,30 +444,6 @@ export class RoomManager {
 
   public getReadyPlayerCount(room: InternalRoom): number {
     return this.getReadyPlayers(room).length;
-  }
-
-  private clearQuestionTimer(code: string) {
-    const existing = this.questionTimers.get(code);
-    if (existing) {
-      clearTimeout(existing);
-      this.questionTimers.delete(code);
-    }
-  }
-
-  private scheduleQuestionTimeout(room: InternalRoom, delayMs: number) {
-    this.clearQuestionTimer(room.code);
-    const expectedIndex = room.currentQuestionIndex;
-    const timer = setTimeout(() => {
-      this.questionTimers.delete(room.code);
-      if (
-        room.status === 'question' &&
-        !room.isPaused &&
-        room.currentQuestionIndex === expectedIndex
-      ) {
-        this.revealCurrentQuestion(room);
-      }
-    }, Math.max(50, delayMs));
-    this.questionTimers.set(room.code, timer);
   }
 
   public createRoom(): { code: string; hostToken: string } {
@@ -736,11 +700,10 @@ export class RoomManager {
       const q = room.questions[room.currentQuestionIndex];
       if (q) {
         const totalMs = q.timeLimitSec * 1000;
-        const remaining = Math.max(500, room.pausedRemainingMs);
+        const remaining = Math.max(0, room.pausedRemainingMs);
         room.isPaused = false;
         room.questionStartedAt = Date.now() - (totalMs - remaining);
         room.pausedRemainingMs = null;
-        this.scheduleQuestionTimeout(room, remaining);
         this.touch(room);
         this.broadcastRoomState(room);
       }
@@ -763,7 +726,6 @@ export class RoomManager {
         if (q) {
           const elapsed = Date.now() - room.questionStartedAt;
           const remaining = Math.max(0, q.timeLimitSec * 1000 - elapsed);
-          this.clearQuestionTimer(room.code);
           room.isPaused = true;
           room.pausedRemainingMs = remaining;
           this.touch(room);
@@ -1041,7 +1003,6 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     const comingFromFinished = room.status === 'finished';
-    this.clearQuestionTimer(room.code);
     this.clearLobbyTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyEntryLocked = false;
@@ -1174,13 +1135,11 @@ export class RoomManager {
     room.questionStartedAt = Date.now();
     room.isPaused = false;
     room.pausedRemainingMs = null;
-    this.scheduleQuestionTimeout(room, q.timeLimitSec * 1000);
     this.touch(room);
     this.broadcastRoomState(room);
   }
 
   private revealCurrentQuestion(room: InternalRoom) {
-    this.clearQuestionTimer(room.code);
     const q = room.questions[room.currentQuestionIndex];
     if (q) {
       if (q.scoring === 'majority') {
@@ -1240,7 +1199,6 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     if (room.status !== 'question') return { ok: false, error: 'No active question.' };
-    this.clearQuestionTimer(room.code);
     if (room.currentQuestionIndex + 1 < room.questions.length) {
       room.currentQuestionIndex += 1;
       this.beginQuestion(room);
@@ -1265,7 +1223,6 @@ export class RoomManager {
   }
 
   private finishGame(room: InternalRoom) {
-    this.clearQuestionTimer(room.code);
     this.clearLobbyTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyEntryLocked = false;
@@ -1286,7 +1243,6 @@ export class RoomManager {
   public playAgain(hostToken: string): { ok: boolean; error?: string } {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
-    this.clearQuestionTimer(room.code);
     this.clearLobbyTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyTimerDurationSec = null;
@@ -1416,13 +1372,6 @@ export class RoomManager {
     const hSockets = this.hostSockets.get(code);
     if (hSockets) {
       for (const ws of hSockets) {
-        if (ws.readyState === 1) ws.send(payload);
-      }
-    }
-
-    const sSockets = this.screenSockets.get(code);
-    if (sSockets) {
-      for (const ws of sSockets) {
         if (ws.readyState === 1) ws.send(payload);
       }
     }
@@ -1953,89 +1902,6 @@ export class RoomManager {
     };
   }
 
-  public registerScreenSocket(code: string, ws: WebSocket): InternalRoom | null {
-    const room = this.getRoomByCode(code);
-    if (!room) return null;
-
-    let set = this.screenSockets.get(room.code);
-    if (!set) {
-      set = new Set();
-      this.screenSockets.set(room.code, set);
-    }
-    set.add(ws);
-    if (ws.readyState === 1) {
-      ws.send(JSON.stringify({ type: 'screen:state', payload: this.getScreenView(room) }));
-    }
-    return room;
-  }
-
-  public unregisterScreenSocket(code: string, ws: WebSocket) {
-    const set = this.screenSockets.get(code);
-    if (!set) return;
-    set.delete(ws);
-    if (set.size === 0) {
-      this.screenSockets.delete(code);
-    }
-  }
-
-  public getScreenView(room: InternalRoom): ScreenRoomView {
-    const q = room.questions[room.currentQuestionIndex] ?? null;
-    const showCorrect = room.status === 'reveal' || room.status === 'finished';
-    const winningIndices = showCorrect
-      ? this.getWinningIndicesForQuestion(room, room.currentQuestionIndex)
-      : [];
-    const currentAnswers = room.answers.filter(
-      (a) => a.questionIndex === room.currentQuestionIndex,
-    );
-    const distribution = q ? new Array<number>(q.options.length).fill(0) : [];
-    for (const ans of currentAnswers) {
-      if (ans.choiceIndex >= 0 && ans.choiceIndex < distribution.length) {
-        distribution[ans.choiceIndex] += 1;
-      }
-    }
-
-    return {
-      code: room.code,
-      title: room.title,
-      roundNumber: room.roundNumber,
-      status: room.status,
-      playMode: room.playMode,
-      teamAName: room.teamAName,
-      teamBName: room.teamBName,
-      lobbyClosesAt: room.lobbyClosesAt,
-      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
-      lobbyEntryLocked: room.lobbyEntryLocked,
-      totalQuestions: room.questions.length,
-      currentQuestionIndex: room.currentQuestionIndex,
-      currentQuestion: q
-        ? {
-            id: q.id,
-            prompt: q.prompt,
-            options: q.options,
-            timeLimitSec: q.timeLimitSec,
-            scoring: q.scoring,
-            ...(showCorrect ? { correctIndex: q.correctIndex, winningIndices } : {}),
-          }
-        : null,
-      questionStartedAt: room.questionStartedAt,
-      serverNow: Date.now(),
-      isPaused: room.isPaused,
-      pausedRemainingMs: room.pausedRemainingMs,
-      players: this.getReadyPlayers(room).map((p) => ({
-        id: p.id,
-        name: p.name,
-        score: p.score,
-        connected: this.isPlayerConnected(room.code, p.id),
-        team: room.playMode === 'team' ? p.team : null,
-      })),
-      spectatorCount: room.spectators.size,
-      answeredCount: currentAnswers.length,
-      answerDistribution: distribution,
-      leaderboard: this.buildLeaderboard(room),
-      teamScores: this.buildTeamScores(room),
-    };
-  }
-
   private sendHostState(room: InternalRoom, ws: WebSocket) {
     if (ws.readyState === 1) {
       ws.send(JSON.stringify({ type: 'host:state', payload: this.getHostView(room) }));
@@ -2060,14 +1926,6 @@ export class RoomManager {
     if (hSockets && hSockets.size > 0) {
       const payload = JSON.stringify({ type: 'host:state', payload: this.getHostView(room) });
       for (const ws of hSockets) {
-        if (ws.readyState === 1) ws.send(payload);
-      }
-    }
-
-    const sSockets = this.screenSockets.get(room.code);
-    if (sSockets && sSockets.size > 0) {
-      const payload = JSON.stringify({ type: 'screen:state', payload: this.getScreenView(room) });
-      for (const ws of sSockets) {
         if (ws.readyState === 1) ws.send(payload);
       }
     }

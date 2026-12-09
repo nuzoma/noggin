@@ -3,7 +3,6 @@ import { HomeView } from './components/HomeView';
 import { HostView } from './components/HostView';
 import { JoinView } from './components/JoinView';
 import { PlayerView } from './components/PlayerView';
-import { ScreenView } from './components/ScreenView';
 import { SpectatorView } from './components/SpectatorView';
 
 type AppRoute =
@@ -11,8 +10,7 @@ type AppRoute =
   | { view: 'join'; initialCode: string }
   | { view: 'host'; hostToken: string }
   | { view: 'play'; code: string }
-  | { view: 'watch'; code: string }
-  | { view: 'screen'; code: string };
+  | { view: 'watch'; code: string };
 
 function parseRoute(): AppRoute {
   const pathname = window.location.pathname;
@@ -21,11 +19,6 @@ function parseRoute(): AppRoute {
   const hostMatch = pathname.match(/^\/host\/([A-Za-z0-9_-]+)\/?$/);
   if (hostMatch) {
     return { view: 'host', hostToken: hostMatch[1] };
-  }
-
-  const screenMatch = pathname.match(/^\/(?:screen|tv)\/([A-Za-z0-9]+)\/?$/);
-  if (screenMatch) {
-    return { view: 'screen', code: screenMatch[1].toUpperCase() };
   }
 
   const watchMatch = pathname.match(/^\/watch\/([A-Za-z0-9]+)\/?$/);
@@ -70,16 +63,6 @@ export default function App() {
         hostToken={route.hostToken}
         onExitHome={() => navigate('/')}
         onNewGame={(newToken) => navigate(`/host/${newToken}`)}
-      />
-    );
-  }
-
-  if (route.view === 'screen') {
-    return (
-      <ScreenView
-        key={route.code}
-        code={route.code}
-        onExitHome={() => navigate('/')}
       />
     );
   }

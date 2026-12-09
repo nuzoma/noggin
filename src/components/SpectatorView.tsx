@@ -193,7 +193,7 @@ export function SpectatorView({
                   : 'Watch & cheer live'}
               </h1>
               <p className="text-sm text-muted">
-                Pick a player to back and send live cheers straight to the room screen.
+                Pick a player to back and send live cheers during the round.
               </p>
             </div>
 
@@ -418,7 +418,7 @@ export function SpectatorView({
                     Pick a player to back
                   </h2>
                   <p className="text-xs text-muted">
-                    Your cheers pop up next to their name on the main screen.
+                    Your cheers pop up next to their name on the host screen.
                   </p>
                 </div>
                 {backedPlayer && (

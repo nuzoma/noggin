@@ -450,42 +450,6 @@ export async function joinRoom(
   throw lastError ?? new ApiRequestError('network', CONNECTION_MSG);
 }
 
-export async function generateQuestions(params: {
-  topic: string;
-  count: number;
-  vibe?: string;
-}): Promise<QuestionInput[]> {
-  let res: Response;
-  try {
-    res = await fetch('/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params),
-      credentials: 'same-origin',
-      cache: 'no-store',
-      redirect: 'manual',
-    });
-  } catch {
-    throw new ApiRequestError('network', CONNECTION_MSG);
-  }
-
-  const data = await parseApiJson<{
-    ok: boolean;
-    questions?: QuestionInput[];
-    error?: string;
-  }>(res);
-
-  if (!res.ok || !data.ok || !Array.isArray(data.questions)) {
-    throw new ApiRequestError(
-      res.status >= 400 && res.status < 500 ? 'validation' : 'http',
-      data.error || 'Could not generate questions right now. Try again.',
-      res.status,
-    );
-  }
-
-  return data.questions;
-}
-
 export async function fetchHostRoom(
   hostToken: string,
 ): Promise<{ ok: true; room: HostRoomView } | { ok: false; notFound: boolean; error?: string }> {

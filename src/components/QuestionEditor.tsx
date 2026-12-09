@@ -10,7 +10,6 @@ import {
   Plus,
   Shuffle,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -31,7 +30,6 @@ import {
 } from '../lib/mixBuilder';
 import { TEXT_FORMAT_SPEC_EXAMPLE, parseQuestionsInput } from '../shared/presets';
 import type { PlayMode, Question, QuestionInput, QuestionScoring } from '../shared/types';
-import { GenerateTopicModal } from './GenerateTopicModal';
 import { LibraryModal } from './LibraryModal';
 
 interface QuestionEditorProps {
@@ -150,7 +148,6 @@ export function QuestionEditor({
   const toastTimerRef = useRef<number | null>(null);
 
   const [showImportModal, setShowImportModal] = useState(false);
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
@@ -486,44 +483,6 @@ export function QuestionEditor({
     setStartError(null);
     setShowImportModal(false);
     showToast(`${result.questions.length} added · ${combined.length} total`);
-  };
-
-  const handleApplyGeneratedQuestions = (
-    generated: QuestionInput[],
-    topic: string,
-    mode: 'append' | 'replace',
-  ) => {
-    const current = toInputs(questions);
-    const combined = mode === 'replace' ? generated : [...current, ...generated];
-    if (combined.length > MAX_QUESTIONS) {
-      showToast(`Max ${MAX_QUESTIONS} questions per round — switch to Replace or trim first.`);
-      return;
-    }
-
-    let nextTitle = roundTitle;
-    const normalizedTitle = roundTitle.trim().toLowerCase();
-    const isUntitled =
-      !normalizedTitle ||
-      normalizedTitle === 'untitled round' ||
-      normalizedTitle === 'untitled house round';
-
-    if (isUntitled && topic.trim()) {
-      nextTitle = topic.trim().slice(0, 60);
-      setRoundTitle(nextTitle);
-      onTitleChange(nextTitle);
-    }
-
-    commitQuestions(combined, nextTitle);
-    setDrawnGroups([]);
-    persistMixState(mixEntries, [], mixTimerOverride);
-    setConfirmClear(false);
-    setStartError(null);
-    setShowGenerateModal(false);
-    showToast(
-      mode === 'replace'
-        ? `Generated ${generated.length} questions for "${topic.trim()}".`
-        : `${generated.length} generated · ${combined.length} total`,
-    );
   };
 
   const handleSyncMix = (nextMix: MixEntry[]) => {
@@ -899,14 +858,6 @@ export function QuestionEditor({
               <BookOpen className="w-4 h-4" />
               Browse the library
             </button>
-            <button
-              type="button"
-              onClick={() => setShowGenerateModal(true)}
-              className="btn-secondary px-4 h-11 text-sm inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              Generate by topic
-            </button>
             {mixEntries.length > 0 && (
               <button
                 type="button"
@@ -1070,24 +1021,14 @@ export function QuestionEditor({
 
             <div className="flex flex-wrap items-center gap-1.5">
               {questions.length < MAX_QUESTIONS && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => openLibrary('browse')}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Mix builder
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowGenerateModal(true)}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-accent" />
-                    Generate
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => openLibrary('browse')}
+                  className="btn-secondary inline-flex items-center gap-1.5 px-3 h-9 text-xs cursor-pointer whitespace-nowrap"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Mix builder
+                </button>
               )}
 
               {questions.length >= 2 && (
@@ -1231,14 +1172,6 @@ export function QuestionEditor({
               >
                 <Plus className="w-4 h-4" />
                 Write a question
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowGenerateModal(true)}
-                className="btn-ghost inline-flex items-center gap-1.5 px-1 py-1 text-sm cursor-pointer whitespace-nowrap"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-accent" />
-                Generate by topic
               </button>
               <button
                 type="button"
@@ -1532,15 +1465,6 @@ export function QuestionEditor({
             </div>
           </div>
         </div>
-      )}
-      {/* Generate by topic Modal */}
-      {showGenerateModal && (
-        <GenerateTopicModal
-          currentCount={isDrawnMixActive ? 0 : questions.length}
-          maxQuestions={MAX_QUESTIONS}
-          onApply={handleApplyGeneratedQuestions}
-          onClose={() => setShowGenerateModal(false)}
-        />
       )}
     </div>
   );
