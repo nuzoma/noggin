@@ -14,6 +14,7 @@ import { useRoomSocket } from '../lib/useRoomSocket';
 import type { SpectatorRoomView, TeamId, WSServerMessage } from '../shared/types';
 import { CheerBadge } from './CheerBadge';
 import { ConfettiBurst } from './ConfettiBurst';
+import { LobbyCanvas } from './LobbyCanvas';
 import {
   CountdownTimer,
   MascotIllustration,
@@ -676,6 +677,21 @@ export function SpectatorView({
                   />
                 </div>
               </div>
+            )}
+
+            {view.status === 'lobby' && view.playMode === 'team' && (
+              <LobbyCanvas
+                players={view.players.filter((p) => p.team === 'A' || p.team === 'B')}
+                playMode="team"
+                teamAName={view.teamAName}
+                teamBName={view.teamBName}
+                activeCheers={activeCheers}
+                heightClassName={
+                  view.players.length > 12
+                    ? 'h-[300px] sm:h-[330px]'
+                    : 'h-[260px] sm:h-[280px]'
+                }
+              />
             )}
           </section>
         )}

@@ -693,6 +693,26 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 </p>
               )}
 
+              <LobbyCanvas
+                players={activePlayers.filter((p) => p.team === 'A' || p.team === 'B')}
+                playMode="team"
+                teamAName={teamLabelA}
+                teamBName={teamLabelB}
+                canKick
+                onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
+                onSwapPlayerTeam={(playerId) => send({ type: 'host:swap_player_team', playerId })}
+                onSetTeamRep={(team, playerId) => send({ type: 'host:set_team_rep', team, playerId })}
+                activeCheers={activeCheers}
+                heightClassName={
+                  activePlayers.length > 14
+                    ? 'h-[330px] sm:h-[380px]'
+                    : activePlayers.length > 6
+                      ? 'h-[290px] sm:h-[330px]'
+                      : 'h-[250px] sm:h-[280px]'
+                }
+                subtitle={`Share ${room.code} — tap any player to swap, set rep, or remove.`}
+              />
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {[
                   {

@@ -896,6 +896,21 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
 
             {view.playMode === 'team' && view.me.team !== null ? (
               <div className="space-y-4 min-w-0">
+                <LobbyCanvas
+                  players={view.players.filter((p) => p.team === 'A' || p.team === 'B')}
+                  myPlayerId={view.me.id}
+                  playMode="team"
+                  teamAName={view.teamAName}
+                  teamBName={view.teamBName}
+                  activeCheers={activeCheers}
+                  heightClassName={
+                    view.players.length > 12
+                      ? 'h-[300px] sm:h-[330px]'
+                      : 'h-[260px] sm:h-[280px]'
+                  }
+                  subtitle="Both sides are separated here — tap any teammate below to vote."
+                />
+
                 <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 space-y-3.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
