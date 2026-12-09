@@ -1,10 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { Check, Clock, Lock, PauseCircle, Users } from 'lucide-react';
 import type { RoomStatus, ScreenRoomView, WSServerMessage } from '../shared/types';
-import { playFanfare, playReveal } from '../lib/sound';
+import { playCheer, playFanfare, playReveal } from '../lib/sound';
 import { getShareUrlInfo } from '../lib/shareUrl';
+import { useCheerFeed } from '../lib/useCheerFeed';
 import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
+import { CheerBadge } from './CheerBadge';
 import { ConfettiBurst } from './ConfettiBurst';
 import {
   CountdownTimer,
@@ -36,19 +38,26 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
   const [view, setView] = useState<ScreenRoomView | null>(null);
   const [closedMsg, setClosedMsg] = useState<string | null>(null);
   const prevStatusRef = useRef<string | null>(null);
+  const { activeCheers, recentCheers, pushCheer } = useCheerFeed();
 
-  const handleWSMessage = useCallback((msg: WSServerMessage) => {
-    if (msg.type === 'screen:state') {
-      setView(msg.payload);
-      if (prevStatusRef.current !== msg.payload.status) {
-        if (msg.payload.status === 'reveal') playReveal(true);
-        if (msg.payload.status === 'finished') playFanfare();
-        prevStatusRef.current = msg.payload.status;
+  const handleWSMessage = useCallback(
+    (msg: WSServerMessage) => {
+      if (msg.type === 'screen:state') {
+        setView(msg.payload);
+        if (prevStatusRef.current !== msg.payload.status) {
+          if (msg.payload.status === 'reveal') playReveal(true);
+          if (msg.payload.status === 'finished') playFanfare();
+          prevStatusRef.current = msg.payload.status;
+        }
+      } else if (msg.type === 'cheer:burst') {
+        playCheer();
+        pushCheer(msg.payload);
+      } else if (msg.type === 'room:closed') {
+        setClosedMsg(msg.message);
       }
-    } else if (msg.type === 'room:closed') {
-      setClosedMsg(msg.message);
-    }
-  }, []);
+    },
+    [pushCheer],
+  );
 
   const { status: wsStatus } = useRoomSocket({
     authMessage: { type: 'auth:screen', code: normalizedCode },
@@ -204,6 +213,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                 : view.players.length === 0
                   ? 'Waiting for players…'
                   : `${view.players.length} ${view.players.length === 1 ? 'player' : 'players'} in`}
+              {view.spectatorCount > 0 ? ` · ${view.spectatorCount} watching` : ''}
             </p>
 
             {view.status === 'lobby' && view.lobbyClosesAt && (
@@ -265,10 +275,11 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                         <p className="px-5 py-4 text-base text-faint">Waiting for players…</p>
                       ) : (
                         group.members.map((p) => (
-                          <div key={p.id} className="px-5 py-3.5">
+                          <div key={p.id} className="px-5 py-3.5 flex items-center justify-between gap-2 min-w-0">
                             <p className="font-display font-medium text-lg text-text truncate">
                               {p.name}
                             </p>
+                            <CheerBadge burst={activeCheers[p.id]} />
                           </div>
                         ))
                       )}
@@ -286,9 +297,10 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                   {view.players.map((p) => (
                     <div
                       key={p.id}
-                      className="bg-surface rounded-2xl border border-border px-5 py-4"
+                      className="bg-surface rounded-2xl border border-border px-5 py-4 flex items-center justify-between gap-2 min-w-0"
                     >
                       <p className="font-display font-medium text-lg text-text truncate">{p.name}</p>
+                      <CheerBadge burst={activeCheers[p.id]} compact />
                     </div>
                   ))}
                 </div>
@@ -348,17 +360,36 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-4 border-t border-border">
-            <span className="font-medium text-base text-muted tabular-nums">
-              Answered · {view.answeredCount} of {view.players.length}
-            </span>
-            <div className="w-40 h-1.5 rounded-full bg-surface-2 overflow-hidden">
-              <div
-                className="h-full bg-accent transition-all duration-200"
-                style={{
-                  width: `${view.players.length > 0 ? Math.round((view.answeredCount / view.players.length) * 100) : 0}%`,
-                }}
-              />
+          <div className="space-y-3">
+            {recentCheers.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-sm text-accent font-medium">
+                {recentCheers.slice(0, 3).map((c) => (
+                  <span
+                    key={c.id}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent-soft px-3 py-1 animate-bounce"
+                  >
+                    <span aria-hidden="true">👏</span>
+                    <span>
+                      {c.spectatorName} cheered for {c.playerName}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-4 pt-4 border-t border-border">
+              <span className="font-medium text-base text-muted tabular-nums">
+                Answered · {view.answeredCount} of {view.players.length}
+                {view.spectatorCount > 0 ? ` · ${view.spectatorCount} watching` : ''}
+              </span>
+              <div className="w-40 h-1.5 rounded-full bg-surface-2 overflow-hidden">
+                <div
+                  className="h-full bg-accent transition-all duration-200"
+                  style={{
+                    width: `${view.players.length > 0 ? Math.round((view.answeredCount / view.players.length) * 100) : 0}%`,
+                  }}
+                />
+              </div>
             </div>
           </div>
         </main>
@@ -405,6 +436,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                           {entry.rank}.
                         </span>
                         <span className="font-medium text-lg text-text truncate">{entry.name}</span>
+                        <CheerBadge burst={activeCheers[entry.id]} />
                       </div>
                       <span className="font-mono font-semibold text-lg text-text tabular-nums shrink-0">
                         {entry.score}
@@ -517,6 +549,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                           <span className="font-medium text-lg text-text truncate">
                             {entry.name}
                           </span>
+                          <CheerBadge burst={activeCheers[entry.id]} />
                         </div>
                         <span className="font-mono font-semibold text-lg text-text tabular-nums shrink-0">
                           {entry.score}
@@ -602,6 +635,7 @@ export function ScreenView({ code, onExitHome }: ScreenViewProps) {
                         <span className="font-medium text-lg text-text truncate">
                           {entry.name}
                         </span>
+                        <CheerBadge burst={activeCheers[entry.id]} />
                       </div>
                       <span className="font-mono font-medium text-lg text-text tabular-nums shrink-0">
                         {entry.score} pts

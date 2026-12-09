@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { WebSocket } from 'ws';
 import type {
+  CheerEvent,
   HostRoomView,
   LeaderboardEntry,
   PlayMode,
@@ -15,6 +16,7 @@ import type {
   QuestionScoring,
   RoomStatus,
   ScreenRoomView,
+  SpectatorRoomView,
   TeamId,
   TeamScoreEntry,
 } from '../src/shared/types';
@@ -47,6 +49,14 @@ interface InternalPlayer {
   readyForRound: boolean;
 }
 
+interface InternalSpectator {
+  id: string;
+  name: string;
+  backingPlayerId: string | null;
+  lastSeen: number;
+  lastCheerAt: number;
+}
+
 interface InternalRoom {
   id: string;
   code: string;
@@ -66,6 +76,7 @@ interface InternalRoom {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   players: Map<string, InternalPlayer>;
+  spectators: Map<string, InternalSpectator>;
   answers: AnswerEntry[];
   revealedWinningIndices: Record<number, number[]>;
   createdAt: number;
@@ -91,6 +102,12 @@ interface SerializedRoom {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   players: Array<InternalPlayer & { team?: TeamId | null; readyForRound?: boolean }>;
+  spectators?: Array<{
+    id: string;
+    name: string;
+    backingPlayerId: string | null;
+    lastSeen: number;
+  }>;
   answers: AnswerEntry[];
   revealedWinningIndices?: Record<number, number[]>;
   createdAt: number;
@@ -178,6 +195,7 @@ export class RoomManager {
   private hostSockets = new Map<string, Set<WebSocket>>();
   private screenSockets = new Map<string, Set<WebSocket>>();
   private playerSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> playerId -> sockets
+  private spectatorSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> spectatorId -> sockets
   private saveTimeout: NodeJS.Timeout | null = null;
 
   constructor() {
@@ -216,6 +234,12 @@ export class RoomManager {
           isPaused: room.isPaused,
           pausedRemainingMs: room.pausedRemainingMs,
           players: Array.from(room.players.values()),
+          spectators: Array.from(room.spectators.values()).map((s) => ({
+            id: s.id,
+            name: s.name,
+            backingPlayerId: s.backingPlayerId,
+            lastSeen: s.lastSeen,
+          })),
           answers: room.answers,
           revealedWinningIndices: room.revealedWinningIndices,
           createdAt: room.createdAt,
@@ -272,6 +296,18 @@ export class RoomManager {
                 ...p,
                 team: p.team === 'A' || p.team === 'B' ? p.team : null,
                 readyForRound: p.readyForRound !== false,
+              },
+            ]),
+          ),
+          spectators: new Map(
+            (item.spectators ?? []).map((s) => [
+              s.id,
+              {
+                id: s.id,
+                name: s.name,
+                backingPlayerId: s.backingPlayerId ?? null,
+                lastSeen: s.lastSeen ?? now,
+                lastCheerAt: 0,
               },
             ]),
           ),
@@ -337,6 +373,16 @@ export class RoomManager {
         }
       }
       this.playerSockets.delete(room.code);
+    }
+
+    const spMap = this.spectatorSockets.get(room.code);
+    if (spMap) {
+      for (const sockets of spMap.values()) {
+        for (const ws of sockets) {
+          if (ws.readyState === 1) ws.send(payload);
+        }
+      }
+      this.spectatorSockets.delete(room.code);
     }
     this.scheduleSave();
   }
@@ -462,6 +508,7 @@ export class RoomManager {
       isPaused: false,
       pausedRemainingMs: null,
       players: new Map(),
+      spectators: new Map(),
       answers: [],
       revealedWinningIndices: {},
       createdAt: now,
@@ -578,7 +625,10 @@ export class RoomManager {
     }
 
     const desired = sanitizeDisplayName(rawName);
-    const existingNames = new Set(Array.from(room.players.values()).map((p) => p.name));
+    const existingNames = new Set([
+      ...Array.from(room.players.values()).map((p) => p.name),
+      ...Array.from(room.spectators.values()).map((s) => s.name),
+    ]);
     const finalName = dedupeName(desired, existingNames);
     const player: InternalPlayer = {
       id: crypto.randomUUID(),
@@ -600,6 +650,73 @@ export class RoomManager {
       name: player.name,
       code: room.code,
       team: player.team,
+    };
+  }
+
+  public joinSpectator(
+    code: string,
+    rawName: string,
+    existingSpectatorId?: string,
+  ):
+    | {
+        ok: true;
+        spectatorId: string;
+        name: string;
+        code: string;
+        backingPlayerId: string | null;
+      }
+    | { ok: false; error: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) {
+      return {
+        ok: false,
+        error: "That code didn't work. Double-check with the host — codes are 5–6 letters.",
+      };
+    }
+
+    if (existingSpectatorId) {
+      const existing = room.spectators.get(existingSpectatorId);
+      if (existing) {
+        existing.lastSeen = Date.now();
+        if (existing.backingPlayerId && !room.players.has(existing.backingPlayerId)) {
+          existing.backingPlayerId = null;
+        }
+        this.touch(room);
+        this.broadcastRoomState(room);
+        return {
+          ok: true,
+          spectatorId: existing.id,
+          name: existing.name,
+          code: room.code,
+          backingPlayerId: existing.backingPlayerId,
+        };
+      }
+    }
+
+    const desired = sanitizeDisplayName(rawName || 'Fan');
+    const existingNames = new Set([
+      ...Array.from(room.players.values()).map((p) => p.name),
+      ...Array.from(room.spectators.values()).map((s) => s.name),
+    ]);
+    const finalName = dedupeName(desired, existingNames);
+
+    const spectator: InternalSpectator = {
+      id: crypto.randomUUID(),
+      name: finalName,
+      backingPlayerId: null,
+      lastSeen: Date.now(),
+      lastCheerAt: 0,
+    };
+
+    room.spectators.set(spectator.id, spectator);
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return {
+      ok: true,
+      spectatorId: spectator.id,
+      name: spectator.name,
+      code: room.code,
+      backingPlayerId: null,
     };
   }
 
@@ -691,6 +808,59 @@ export class RoomManager {
     const room = this.roomsByCode.get(code);
     if (room) {
       this.broadcastRoomState(room);
+    }
+  }
+
+  public registerSpectatorSocket(
+    code: string,
+    spectatorId: string,
+    ws: WebSocket,
+  ): InternalRoom | null {
+    const room = this.getRoomByCode(code);
+    if (!room) return null;
+    const spectator = room.spectators.get(spectatorId);
+    if (!spectator) return null;
+
+    spectator.lastSeen = Date.now();
+    if (spectator.backingPlayerId && !room.players.has(spectator.backingPlayerId)) {
+      spectator.backingPlayerId = null;
+    }
+
+    let codeMap = this.spectatorSockets.get(room.code);
+    if (!codeMap) {
+      codeMap = new Map();
+      this.spectatorSockets.set(room.code, codeMap);
+    }
+    let set = codeMap.get(spectatorId);
+    if (!set) {
+      set = new Set();
+      codeMap.set(spectatorId, set);
+    }
+    set.add(ws);
+
+    const view = this.getSpectatorView(room, spectatorId);
+    if (view && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: 'spectator:state', payload: view }));
+    }
+    return room;
+  }
+
+  public unregisterSpectatorSocket(code: string, spectatorId: string, ws: WebSocket) {
+    const codeMap = this.spectatorSockets.get(code);
+    if (!codeMap) return;
+    const set = codeMap.get(spectatorId);
+    if (!set) return;
+    set.delete(ws);
+    if (set.size === 0) {
+      codeMap.delete(spectatorId);
+    }
+  }
+
+  private clearRemovedPlayerFromSpectators(room: InternalRoom, playerId: string) {
+    for (const spectator of room.spectators.values()) {
+      if (spectator.backingPlayerId === playerId) {
+        spectator.backingPlayerId = null;
+      }
     }
   }
 
@@ -954,6 +1124,7 @@ export class RoomManager {
       });
       for (const pid of unconfirmedIds) {
         room.players.delete(pid);
+        this.clearRemovedPlayerFromSpectators(room, pid);
         const sockets = codeMap?.get(pid);
         if (sockets) {
           for (const ws of sockets) {
@@ -1163,10 +1334,116 @@ export class RoomManager {
     if (!room.players.has(playerId)) return;
 
     room.players.delete(playerId);
+    this.clearRemovedPlayerFromSpectators(room, playerId);
     const codeMap = this.playerSockets.get(room.code);
     codeMap?.delete(playerId);
     this.touch(room);
     this.broadcastRoomState(room);
+  }
+
+  public setSpectatorBacking(
+    code: string,
+    spectatorId: string,
+    playerId: string | null,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    const spectator = room.spectators.get(spectatorId);
+    if (!spectator) return { ok: false, error: 'Spectator session not found.' };
+
+    if (playerId !== null && !room.players.has(playerId)) {
+      return { ok: false, error: 'That player is no longer in the room.' };
+    }
+
+    spectator.backingPlayerId = playerId;
+    spectator.lastSeen = Date.now();
+    this.touch(room);
+    this.sendSpectatorState(room, spectatorId);
+    return { ok: true };
+  }
+
+  public removeSpectatorVoluntarily(code: string, spectatorId: string): void {
+    const room = this.getRoomByCode(code);
+    if (!room) return;
+    if (!room.spectators.has(spectatorId)) return;
+
+    room.spectators.delete(spectatorId);
+    const codeMap = this.spectatorSockets.get(room.code);
+    codeMap?.delete(spectatorId);
+    this.touch(room);
+    this.broadcastRoomState(room);
+  }
+
+  public sendCheer(code: string, spectatorId: string): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    const spectator = room.spectators.get(spectatorId);
+    if (!spectator) return { ok: false, error: 'Spectator session not found.' };
+    if (!spectator.backingPlayerId) {
+      return { ok: false, error: 'Pick a player to back first.' };
+    }
+    const targetPlayer = room.players.get(spectator.backingPlayerId);
+    if (!targetPlayer) {
+      spectator.backingPlayerId = null;
+      this.sendSpectatorState(room, spectatorId);
+      return { ok: false, error: 'That player left — pick someone else to back.' };
+    }
+
+    const now = Date.now();
+    // Rate-limit bursts per spectator without writing anything to disk
+    if (now - spectator.lastCheerAt < 250) {
+      return { ok: true };
+    }
+    spectator.lastCheerAt = now;
+    spectator.lastSeen = now;
+
+    const event: CheerEvent = {
+      id: crypto.randomUUID(),
+      spectatorId: spectator.id,
+      spectatorName: spectator.name,
+      playerId: targetPlayer.id,
+      playerName: targetPlayer.name,
+      createdAt: now,
+    };
+
+    this.broadcastCheerEvent(room.code, event);
+    return { ok: true };
+  }
+
+  private broadcastCheerEvent(code: string, event: CheerEvent) {
+    const payload = JSON.stringify({ type: 'cheer:burst', payload: event });
+
+    const hSockets = this.hostSockets.get(code);
+    if (hSockets) {
+      for (const ws of hSockets) {
+        if (ws.readyState === 1) ws.send(payload);
+      }
+    }
+
+    const sSockets = this.screenSockets.get(code);
+    if (sSockets) {
+      for (const ws of sSockets) {
+        if (ws.readyState === 1) ws.send(payload);
+      }
+    }
+
+    const pMap = this.playerSockets.get(code);
+    if (pMap) {
+      for (const sockets of pMap.values()) {
+        for (const ws of sockets) {
+          if (ws.readyState === 1) ws.send(payload);
+        }
+      }
+    }
+
+    const spMap = this.spectatorSockets.get(code);
+    if (spMap) {
+      for (const sockets of spMap.values()) {
+        for (const ws of sockets) {
+          if (ws.readyState === 1) ws.send(payload);
+        }
+      }
+    }
   }
 
   public kickPlayer(hostToken: string, playerId: string): { ok: boolean; error?: string } {
@@ -1175,6 +1452,7 @@ export class RoomManager {
     if (!room.players.has(playerId)) return { ok: false, error: 'Player not found.' };
 
     room.players.delete(playerId);
+    this.clearRemovedPlayerFromSpectators(room, playerId);
     room.answers = room.answers.filter((a) => a.playerId !== playerId);
 
     const codeMap = this.playerSockets.get(room.code);
@@ -1439,6 +1717,7 @@ export class RoomManager {
       isPaused: room.isPaused,
       pausedRemainingMs: room.pausedRemainingMs,
       players,
+      spectatorCount: room.spectators.size,
       answeredPlayerIds: currentAnswers.map((a) => a.playerId),
       answerDistribution: distribution,
       currentWinningIndices: showWinning
@@ -1589,6 +1868,7 @@ export class RoomManager {
           }
         : null,
       playersCount: this.getReadyPlayerCount(room),
+      spectatorCount: room.spectators.size,
       answeredCount,
       players: this.getReadyPlayers(room).map((p) => ({
         id: p.id,
@@ -1601,6 +1881,75 @@ export class RoomManager {
       fullLeaderboard: isFinished ? leaderboard : [],
       teamScores: this.buildTeamScores(room),
       mySummary: isFinished ? this.buildPlayerSummary(room, playerId) : null,
+    };
+  }
+
+  public getSpectatorView(room: InternalRoom, spectatorId: string): SpectatorRoomView | null {
+    const spectator = room.spectators.get(spectatorId);
+    if (!spectator) return null;
+
+    if (spectator.backingPlayerId && !room.players.has(spectator.backingPlayerId)) {
+      spectator.backingPlayerId = null;
+    }
+
+    const q = room.questions[room.currentQuestionIndex] ?? null;
+    const showCorrect = room.status === 'reveal' || room.status === 'finished';
+    const winningIndices = showCorrect
+      ? this.getWinningIndicesForQuestion(room, room.currentQuestionIndex)
+      : [];
+    const currentAnswers = room.answers.filter(
+      (a) => a.questionIndex === room.currentQuestionIndex,
+    );
+    const distribution = q ? new Array<number>(q.options.length).fill(0) : [];
+    for (const ans of currentAnswers) {
+      if (ans.choiceIndex >= 0 && ans.choiceIndex < distribution.length) {
+        distribution[ans.choiceIndex] += 1;
+      }
+    }
+
+    return {
+      code: room.code,
+      title: room.title,
+      roundNumber: room.roundNumber,
+      status: room.status,
+      playMode: room.playMode,
+      teamAName: room.teamAName,
+      teamBName: room.teamBName,
+      lobbyClosesAt: room.lobbyClosesAt,
+      lobbyTimerDurationSec: room.lobbyTimerDurationSec,
+      totalQuestions: room.questions.length,
+      currentQuestionIndex: room.currentQuestionIndex,
+      currentQuestion: q
+        ? {
+            id: q.id,
+            prompt: q.prompt,
+            options: q.options,
+            timeLimitSec: q.timeLimitSec,
+            scoring: q.scoring,
+            ...(showCorrect ? { correctIndex: q.correctIndex, winningIndices } : {}),
+          }
+        : null,
+      questionStartedAt: room.questionStartedAt,
+      serverNow: Date.now(),
+      isPaused: room.isPaused,
+      pausedRemainingMs: room.pausedRemainingMs,
+      me: {
+        id: spectator.id,
+        name: spectator.name,
+        backingPlayerId: spectator.backingPlayerId,
+      },
+      players: this.getReadyPlayers(room).map((p) => ({
+        id: p.id,
+        name: p.name,
+        score: showCorrect ? p.score : 0,
+        connected: this.isPlayerConnected(room.code, p.id),
+        team: room.playMode === 'team' ? p.team : null,
+      })),
+      spectatorCount: room.spectators.size,
+      answeredCount: currentAnswers.length,
+      answerDistribution: showCorrect ? distribution : [],
+      leaderboard: showCorrect ? this.buildLeaderboard(room) : [],
+      teamScores: this.buildTeamScores(room),
     };
   }
 
@@ -1679,6 +2028,7 @@ export class RoomManager {
         connected: this.isPlayerConnected(room.code, p.id),
         team: room.playMode === 'team' ? p.team : null,
       })),
+      spectatorCount: room.spectators.size,
       answeredCount: currentAnswers.length,
       answerDistribution: distribution,
       leaderboard: this.buildLeaderboard(room),
@@ -1689,6 +2039,19 @@ export class RoomManager {
   private sendHostState(room: InternalRoom, ws: WebSocket) {
     if (ws.readyState === 1) {
       ws.send(JSON.stringify({ type: 'host:state', payload: this.getHostView(room) }));
+    }
+  }
+
+  private sendSpectatorState(room: InternalRoom, spectatorId: string) {
+    const spMap = this.spectatorSockets.get(room.code);
+    if (!spMap) return;
+    const sockets = spMap.get(spectatorId);
+    if (!sockets) return;
+    const view = this.getSpectatorView(room, spectatorId);
+    if (!view) return;
+    const payload = JSON.stringify({ type: 'spectator:state', payload: view });
+    for (const ws of sockets) {
+      if (ws.readyState === 1) ws.send(payload);
     }
   }
 
@@ -1715,6 +2078,18 @@ export class RoomManager {
         const view = this.getPlayerView(room, playerId);
         if (!view) continue;
         const payload = JSON.stringify({ type: 'player:state', payload: view });
+        for (const ws of sockets) {
+          if (ws.readyState === 1) ws.send(payload);
+        }
+      }
+    }
+
+    const spMap = this.spectatorSockets.get(room.code);
+    if (spMap) {
+      for (const [spectatorId, sockets] of spMap.entries()) {
+        const view = this.getSpectatorView(room, spectatorId);
+        if (!view) continue;
+        const payload = JSON.stringify({ type: 'spectator:state', payload: view });
         for (const ws of sockets) {
           if (ws.readyState === 1) ws.send(payload);
         }

@@ -1,4 +1,4 @@
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeft, Eye, Lock } from 'lucide-react';
 import type { GameUnderwayInfo } from '../lib/api';
 
 interface GameUnderwayViewProps {
@@ -6,6 +6,7 @@ interface GameUnderwayViewProps {
   onTryAnotherCode: () => void;
   onExitHome: () => void;
   onRetryCheck?: () => void;
+  onWatchLive?: () => void;
   rechecking?: boolean;
 }
 
@@ -14,6 +15,7 @@ export function GameUnderwayView({
   onTryAnotherCode,
   onExitHome,
   onRetryCheck,
+  onWatchLive,
   rechecking = false,
 }: GameUnderwayViewProps) {
   const isFinished = info.roomStatus === 'finished';
@@ -32,8 +34,8 @@ export function GameUnderwayView({
     : 'This round is already rolling.';
 
   const description = isFinished
-    ? 'Final scores are on the board. If the host opens another round on this same link, tap below to jump in.'
-    : 'Everyone else is already answering. Once this round wraps and a new one opens, you can join with this link.';
+    ? 'Final scores are on the board. Watch the scoreboard or jump in when the host opens the next round.'
+    : 'Everyone else is already answering — jump onto the sidelines to watch live and cheer for a player.';
 
   return (
     <div className="min-h-screen bg-gate text-text flex flex-col">
@@ -97,33 +99,46 @@ export function GameUnderwayView({
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
-              {onRetryCheck ? (
+            <div className="space-y-3 pt-1">
+              {onWatchLive && (
                 <button
                   type="button"
-                  disabled={rechecking}
-                  onClick={onRetryCheck}
-                  className="btn-primary flex-1 h-[50px] text-sm sm:text-base px-5 cursor-pointer"
+                  onClick={onWatchLive}
+                  className="btn-primary w-full h-[52px] text-base px-5 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {rechecking ? 'Checking…' : 'Check again'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onTryAnotherCode}
-                  className="btn-primary flex-1 h-[50px] text-sm sm:text-base px-5 cursor-pointer"
-                >
-                  Try another code
+                  <Eye className="w-4 h-4 shrink-0" />
+                  <span>Watch &amp; cheer instead</span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onRetryCheck ? onTryAnotherCode : onExitHome}
-                className="btn-secondary flex-1 h-[50px] text-sm sm:text-base px-5 inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {!onRetryCheck && <ArrowLeft className="w-4 h-4 shrink-0" />}
-                <span>{onRetryCheck ? 'Try another code' : 'Back to home'}</span>
-              </button>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                {onRetryCheck ? (
+                  <button
+                    type="button"
+                    disabled={rechecking}
+                    onClick={onRetryCheck}
+                    className={`${onWatchLive ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
+                  >
+                    {rechecking ? 'Checking…' : 'Check again'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onTryAnotherCode}
+                    className={`${onWatchLive ? 'btn-secondary' : 'btn-primary'} flex-1 h-[48px] text-sm px-5 cursor-pointer`}
+                  >
+                    Try another code
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onRetryCheck ? onTryAnotherCode : onExitHome}
+                  className="btn-secondary flex-1 h-[48px] text-sm px-5 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {!onRetryCheck && <ArrowLeft className="w-4 h-4 shrink-0" />}
+                  <span>{onRetryCheck ? 'Try another code' : 'Back to home'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

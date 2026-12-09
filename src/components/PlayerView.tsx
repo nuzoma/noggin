@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Clock, Lock, PauseCircle, Share2, X } from 'lucide-react';
-import type { PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
+import type { ParticipantRole, PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
 import {
   ApiRequestError,
   checkRoom,
@@ -8,17 +8,26 @@ import {
   type GameUnderwayInfo,
   type RoomCheckResult,
 } from '../lib/api';
-import { clearPlayerSession, getPlayerSession, savePlayerSession } from '../lib/storage';
+import {
+  clearPlayerSession,
+  clearSpectatorSession,
+  getPlayerSession,
+  savePlayerSession,
+  saveSpectatorSession,
+} from '../lib/storage';
 import {
   nudgeVibrate,
+  playCheer,
   playFanfare,
   playLockIn,
   playRematchChime,
   playReveal,
   playRoundStartChime,
 } from '../lib/sound';
+import { useCheerFeed } from '../lib/useCheerFeed';
 import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
+import { CheerBadge } from './CheerBadge';
 import { ConfettiBurst } from './ConfettiBurst';
 import { GameUnderwayView } from './GameUnderwayView';
 import { LobbyCanvas } from './LobbyCanvas';
@@ -34,6 +43,7 @@ interface PlayerViewProps {
   code: string;
   onExitHome: () => void;
   onNavigateJoin: () => void;
+  onNavigateWatch: (code: string) => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
@@ -64,10 +74,11 @@ function getPlayerStateClasses(status: RoomStatus): string {
   return status === 'finished' ? 'bg-podium' : 'bg-ambient';
 }
 
-export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps) {
+export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }: PlayerViewProps) {
   const normalizedCode = code.toUpperCase();
   const [session, setSession] = useState(() => getPlayerSession(normalizedCode));
   const [nameInput, setNameInput] = useState('');
+  const [quickRole, setQuickRole] = useState<ParticipantRole>('player');
   const [quickRoomInfo, setQuickRoomInfo] = useState<RoomCheckResult | null>(null);
   const [quickTeam, setQuickTeam] = useState<TeamId | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
@@ -91,6 +102,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
   const defaultTitleRef = useRef<string>(
     typeof document !== 'undefined' ? document.title : 'noggin',
   );
+  const { activeCheers, pushCheer } = useCheerFeed();
 
   const playerSharePayload = useMemo<PlayerSharePayload | null>(() => {
     if (!view || view.status !== 'finished') return null;
@@ -274,6 +286,11 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
 
         prevRoundRef.current = next.roundNumber;
         prevQuestionIdxRef.current = next.currentQuestionIndex;
+      } else if (msg.type === 'cheer:burst') {
+        pushCheer(msg.payload);
+        if (session && msg.payload.playerId === session.playerId) {
+          playCheer();
+        }
       } else if (msg.type === 'error') {
         setErrorBanner(msg.message);
       } else if (msg.type === 'kicked' || msg.type === 'room:closed') {
@@ -284,7 +301,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
         });
       }
     },
-    [normalizedCode],
+    [normalizedCode, pushCheer, session],
   );
 
   const { status: wsStatus, send } = useRoomSocket({
@@ -317,7 +334,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
     active: view?.status === 'lobby' && Boolean(view?.lobbyClosesAt),
   });
 
-  const isQuickTeamMode = quickRoomInfo?.playMode === 'team';
+  const isQuickTeamMode = quickRole === 'player' && quickRoomInfo?.playMode === 'team';
   const quickTeamMissing = Boolean(isQuickTeamMode && !quickTeam);
 
   const handleQuickJoin = async (e: React.FormEvent) => {
@@ -327,6 +344,38 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
       setJoinError('We need your name to get you in.');
       return;
     }
+
+    if (quickRole === 'spectator') {
+      setJoining(true);
+      setJoinError(null);
+      try {
+        const data = await joinRoom(normalizedCode, {
+          name: cleanName.slice(0, 16),
+          role: 'spectator',
+        });
+        if (!data.spectatorId) {
+          setJoinError('Could not join as spectator. Try again.');
+          setJoining(false);
+          return;
+        }
+        clearPlayerSession(normalizedCode);
+        saveSpectatorSession({
+          code: data.code,
+          spectatorId: data.spectatorId,
+          name: data.name,
+        });
+        onNavigateWatch(data.code);
+      } catch (err) {
+        setJoinError(
+          err instanceof Error
+            ? err.message
+            : "That didn't go through. Check your connection and try again.",
+        );
+        setJoining(false);
+      }
+      return;
+    }
+
     if (isQuickTeamMode && !quickTeam) {
       setJoinError('Pick a team first.');
       return;
@@ -337,8 +386,15 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
     try {
       const data = await joinRoom(normalizedCode, {
         name: cleanName.slice(0, 16),
+        role: 'player',
         team: isQuickTeamMode ? (quickTeam ?? undefined) : undefined,
       });
+      if (!data.playerId) {
+        setJoinError('Could not join room. Try again.');
+        setJoining(false);
+        return;
+      }
+      clearSpectatorSession(normalizedCode);
       const nextSession = { code: data.code, playerId: data.playerId, name: data.name };
       savePlayerSession(nextSession);
       setSession(nextSession);
@@ -403,6 +459,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
     return (
       <GameUnderwayView
         info={underwayInfo}
+        onWatchLive={() => onNavigateWatch(normalizedCode)}
         onRetryCheck={runRoomCheck}
         rechecking={rechecking}
         onTryAnotherCode={onNavigateJoin}
@@ -447,6 +504,35 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
             )}
 
             <form onSubmit={handleQuickJoin} className="card space-y-4 p-5 sm:p-6">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-surface-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickRole('player');
+                    setJoinError(null);
+                  }}
+                  className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
+                    quickRole === 'player' ? 'bg-surface text-text' : 'text-muted hover:text-text'
+                  }`}
+                >
+                  I&apos;m playing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickRole('spectator');
+                    setJoinError(null);
+                  }}
+                  className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
+                    quickRole === 'spectator'
+                      ? 'bg-surface text-text'
+                      : 'text-muted hover:text-text'
+                  }`}
+                >
+                  I&apos;m watching
+                </button>
+              </div>
+
               <div>
                 <label htmlFor="quick-name" className="field-label block mb-2">
                   Your name
@@ -458,7 +544,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
                   autoFocus
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Sam"
+                  placeholder={quickRole === 'spectator' ? 'Ada' : 'Sam'}
                   className="w-full h-12 rounded-[14px] border border-border bg-bg px-4 text-base font-medium text-text placeholder:text-faint focus:outline-none focus:border-accent"
                 />
               </div>
@@ -513,7 +599,11 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
                 disabled={joining || quickTeamMissing}
                 className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
               >
-                {joining ? 'Setting things up…' : 'Let me in'}
+                {joining
+                  ? 'Setting things up…'
+                  : quickRole === 'spectator'
+                    ? 'Watch & cheer'
+                    : 'Let me in'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -830,6 +920,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
               <LobbyCanvas
                 players={view.players}
                 myPlayerId={view.me.id}
+                activeCheers={activeCheers}
                 heightClassName={
                   view.players.length > 15
                     ? 'h-[320px] sm:h-[360px]'
@@ -853,10 +944,13 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
         <main className="flex-1 max-w-lg w-full mx-auto px-6 py-5 flex flex-col justify-between gap-6 min-w-0">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 text-xs min-w-0">
-              <span className="truncate font-medium text-muted">
-                {view.me.name}
-                {myTeamName ? ` · ${myTeamName}` : ''}
-              </span>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="truncate font-medium text-muted">
+                  {view.me.name}
+                  {myTeamName ? ` · ${myTeamName}` : ''}
+                </span>
+                <CheerBadge burst={activeCheers[view.me.id]} />
+              </div>
               <span className="font-mono tabular-nums font-medium text-text shrink-0">
                 {view.me.score} pts
               </span>
@@ -1216,6 +1310,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin }: PlayerViewProps
                                 {entry.name}
                                 {entry.id === view.me.id ? ' (You)' : ''}
                               </span>
+                              <CheerBadge burst={activeCheers[entry.id]} />
                             </div>
                             <span className="font-mono font-medium text-sm text-text tabular-nums shrink-0">
                               {entry.score} pts

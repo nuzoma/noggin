@@ -6,6 +6,8 @@ export type PlayMode = 'individual' | 'team';
 
 export type TeamId = 'A' | 'B';
 
+export type ParticipantRole = 'player' | 'spectator';
+
 export interface Question {
   id: string;
   prompt: string;
@@ -32,6 +34,22 @@ export interface PlayerPublic {
   lastCorrect: boolean | null;
   team: TeamId | null;
   readyForRound: boolean;
+}
+
+export interface SpectatorPublic {
+  id: string;
+  name: string;
+  backingPlayerId: string | null;
+  connected: boolean;
+}
+
+export interface CheerEvent {
+  id: string;
+  spectatorId: string;
+  spectatorName: string;
+  playerId: string;
+  playerName: string;
+  createdAt: number;
 }
 
 export interface LeaderboardEntry {
@@ -71,6 +89,7 @@ export interface HostRoomView {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   players: PlayerPublic[];
+  spectatorCount: number;
   answeredPlayerIds: string[];
   answerDistribution: number[];
   currentWinningIndices: number[];
@@ -107,6 +126,7 @@ export interface ScreenRoomView {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
+  spectatorCount: number;
   answeredCount: number;
   answerDistribution: number[];
   leaderboard: LeaderboardEntry[];
@@ -161,6 +181,7 @@ export interface PlayerRoomView {
   pausedRemainingMs: number | null;
   myAnswer: PlayerAnswerPublic | null;
   playersCount: number;
+  spectatorCount: number;
   answeredCount: number;
   players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
   topLeaderboard: LeaderboardEntry[];
@@ -169,11 +190,43 @@ export interface PlayerRoomView {
   mySummary: PlayerRoundSummary | null;
 }
 
+export interface SpectatorRoomView {
+  code: string;
+  title: string;
+  roundNumber: number;
+  status: RoomStatus;
+  playMode: PlayMode;
+  teamAName: string | null;
+  teamBName: string | null;
+  lobbyClosesAt: number | null;
+  lobbyTimerDurationSec: number | null;
+  totalQuestions: number;
+  currentQuestionIndex: number;
+  currentQuestion: PlayerQuestionPublic | null;
+  questionStartedAt: number | null;
+  serverNow: number;
+  isPaused: boolean;
+  pausedRemainingMs: number | null;
+  me: {
+    id: string;
+    name: string;
+    backingPlayerId: string | null;
+  };
+  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
+  spectatorCount: number;
+  answeredCount: number;
+  answerDistribution: number[];
+  leaderboard: LeaderboardEntry[];
+  teamScores: TeamScoreEntry[];
+}
+
 export type WSServerMessage =
   | { type: 'host:created'; payload: { code: string; hostToken: string } }
   | { type: 'host:state'; payload: HostRoomView }
   | { type: 'screen:state'; payload: ScreenRoomView }
   | { type: 'player:state'; payload: PlayerRoomView }
+  | { type: 'spectator:state'; payload: SpectatorRoomView }
+  | { type: 'cheer:burst'; payload: CheerEvent }
   | { type: 'error'; message: string }
   | { type: 'kicked'; message: string }
   | { type: 'room:closed'; message: string }
@@ -184,6 +237,7 @@ export type WSClientMessage =
   | { type: 'auth:host'; hostToken: string }
   | { type: 'auth:screen'; code: string }
   | { type: 'auth:player'; code: string; playerId: string }
+  | { type: 'auth:spectator'; code: string; spectatorId: string }
   | { type: 'host:set_title'; title: string }
   | {
       type: 'host:set_play_mode';
@@ -209,4 +263,7 @@ export type WSClientMessage =
   | { type: 'player:confirm_round'; team?: TeamId }
   | { type: 'player:leave' }
   | { type: 'player:submit_answer'; questionIndex: number; choiceIndex: number }
+  | { type: 'spectator:set_backing'; playerId: string | null }
+  | { type: 'spectator:cheer' }
+  | { type: 'spectator:leave' }
   | { type: 'ping' };

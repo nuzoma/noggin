@@ -7,24 +7,34 @@ import {
   type GameUnderwayInfo,
   type RoomCheckResult,
 } from '../lib/api';
-import { getPlayerSession, savePlayerSession } from '../lib/storage';
+import {
+  clearPlayerSession,
+  clearSpectatorSession,
+  getPlayerSession,
+  getSpectatorSession,
+  savePlayerSession,
+  saveSpectatorSession,
+} from '../lib/storage';
 import { useTargetCountdown } from '../lib/useCountdown';
-import type { TeamId } from '../shared/types';
+import type { ParticipantRole, TeamId } from '../shared/types';
 import { GameUnderwayView } from './GameUnderwayView';
 
 interface JoinViewProps {
   initialCode?: string;
   onBack: () => void;
   onNavigatePlay: (code: string) => void;
+  onNavigateWatch: (code: string) => void;
 }
 
 export function JoinView({
   initialCode = '',
   onBack,
   onNavigatePlay,
+  onNavigateWatch,
 }: JoinViewProps) {
   const [roomCode, setRoomCode] = useState(initialCode.toUpperCase());
   const [displayName, setDisplayName] = useState('');
+  const [role, setRole] = useState<ParticipantRole>('player');
   const [roomInfo, setRoomInfo] = useState<RoomCheckResult | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamId | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -49,8 +59,8 @@ export function JoinView({
           if (res.room.playMode !== 'team') {
             setSelectedTeam(null);
           }
-          const existing = getPlayerSession(cleanCode);
-          if (!res.room.canJoin && !existing) {
+          const existingPlayer = getPlayerSession(cleanCode);
+          if (role === 'player' && !res.room.canJoin && !existingPlayer) {
             setUnderwayInfo({
               code: res.room.code,
               roomTitle: res.room.title,
@@ -75,7 +85,7 @@ export function JoinView({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [roomCode]);
+  }, [roomCode, role]);
 
   const lobbyCountdown = useTargetCountdown({
     targetAt: roomInfo?.lobbyClosesAt ?? null,
@@ -84,10 +94,15 @@ export function JoinView({
     active: Boolean(roomInfo?.canJoin && roomInfo?.lobbyClosesAt),
   });
 
-  if (underwayInfo) {
+  if (underwayInfo && role === 'player') {
     return (
       <GameUnderwayView
         info={underwayInfo}
+        onWatchLive={() => {
+          setUnderwayInfo(null);
+          setRole('spectator');
+          setErrorMsg(null);
+        }}
         onTryAnotherCode={() => {
           setUnderwayInfo(null);
           setRoomInfo(null);
@@ -99,7 +114,7 @@ export function JoinView({
     );
   }
 
-  const isTeamMode = roomInfo?.playMode === 'team';
+  const isTeamMode = role === 'player' && roomInfo?.playMode === 'team';
   const teamMissing = Boolean(isTeamMode && !selectedTeam);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -135,6 +150,32 @@ export function JoinView({
         setRoomInfo(currentInfo);
       }
 
+      if (role === 'spectator') {
+        const existingSpectator = getSpectatorSession(cleanCode);
+        const data = await joinRoom(cleanCode, {
+          name: cleanName.slice(0, 16),
+          role: 'spectator',
+          existingSpectatorId:
+            existingSpectator &&
+            existingSpectator.name.toLowerCase() === cleanName.toLowerCase()
+              ? existingSpectator.spectatorId
+              : undefined,
+        });
+        if (!data.spectatorId) {
+          setErrorMsg('Could not join as spectator. Try again.');
+          setJoining(false);
+          return;
+        }
+        clearPlayerSession(cleanCode);
+        saveSpectatorSession({
+          code: data.code,
+          spectatorId: data.spectatorId,
+          name: data.name,
+        });
+        onNavigateWatch(data.code);
+        return;
+      }
+
       const existing = getPlayerSession(cleanCode);
       if (!currentInfo.canJoin && !existing) {
         setUnderwayInfo({
@@ -158,16 +199,23 @@ export function JoinView({
 
       const data = await joinRoom(cleanCode, {
         name: cleanName.slice(0, 16),
+        role: 'player',
         existingPlayerId:
           existing && existing.name.toLowerCase() === cleanName.toLowerCase()
             ? existing.playerId
             : undefined,
         team: currentInfo.playMode === 'team' ? (selectedTeam ?? undefined) : undefined,
       });
+      if (!data.playerId) {
+        setErrorMsg('Could not join room. Try again.');
+        setJoining(false);
+        return;
+      }
+      clearSpectatorSession(cleanCode);
       savePlayerSession({ code: data.code, playerId: data.playerId, name: data.name });
       onNavigatePlay(data.code);
     } catch (err) {
-      if (err instanceof ApiRequestError && err.gameUnderway) {
+      if (err instanceof ApiRequestError && err.gameUnderway && role === 'player') {
         setUnderwayInfo(err.gameUnderway);
         setJoining(false);
         return;
@@ -226,6 +274,34 @@ export function JoinView({
           )}
 
           <form onSubmit={handleSubmit} className="card p-5 sm:p-6 space-y-4">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-surface-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('player');
+                  setErrorMsg(null);
+                }}
+                className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
+                  role === 'player' ? 'bg-surface text-text' : 'text-muted hover:text-text'
+                }`}
+              >
+                I&apos;m playing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('spectator');
+                  setUnderwayInfo(null);
+                  setErrorMsg(null);
+                }}
+                className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
+                  role === 'spectator' ? 'bg-surface text-text' : 'text-muted hover:text-text'
+                }`}
+              >
+                I&apos;m watching
+              </button>
+            </div>
+
             <div>
               <label htmlFor="join-code" className="field-label block mb-2">
                 Room code
@@ -256,7 +332,7 @@ export function JoinView({
                 maxLength={16}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Sam"
+                placeholder={role === 'spectator' ? 'e.g. Ada' : 'e.g. Sam'}
                 className="w-full h-12 rounded-[14px] border border-border focus:border-accent focus:outline-none bg-bg px-4 text-base text-text placeholder:text-faint"
               />
             </div>
@@ -311,7 +387,11 @@ export function JoinView({
               disabled={joining || teamMissing}
               className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer mt-2"
             >
-              {joining ? 'Setting things up…' : 'Let me in'}
+              {joining
+                ? 'Setting things up…'
+                : role === 'spectator'
+                  ? 'Watch & cheer'
+                  : 'Let me in'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LayoutGrid, List, Maximize2, Minus, Plus, Trash2, X } from 'lucide-react';
+import type { ActiveCheerBurst } from '../lib/useCheerFeed';
+import { CheerBadge } from './CheerBadge';
 
 export interface LobbyAvatarPlayer {
   id: string;
@@ -12,6 +14,7 @@ interface LobbyCanvasProps {
   myPlayerId?: string;
   canKick?: boolean;
   onKickPlayer?: (playerId: string) => void;
+  activeCheers?: Record<string, ActiveCheerBurst>;
   heightClassName?: string;
   subtitle?: string;
 }
@@ -794,6 +797,7 @@ export function LobbyCanvas({
   myPlayerId,
   canKick = false,
   onKickPlayer,
+  activeCheers,
   heightClassName = 'h-[240px] sm:h-[310px]',
   subtitle,
 }: LobbyCanvasProps) {
@@ -821,6 +825,8 @@ export function LobbyCanvas({
   const selectedIdRef = useRef<string | null>(null);
   const hoveredIdRef = useRef<string | null>(null);
   const myPlayerIdRef = useRef<string | undefined>(myPlayerId);
+  const activeCheersRef = useRef<Record<string, ActiveCheerBurst>>(activeCheers ?? {});
+  const seenCheerAtRef = useRef<Record<string, number>>({});
   const sparklesRef = useRef<SparkleParticle[]>([]);
   const ripplesRef = useRef<TapRipple[]>([]);
 
@@ -854,6 +860,22 @@ export function LobbyCanvas({
   playersRef.current = players;
   selectedIdRef.current = selectedId;
   myPlayerIdRef.current = myPlayerId;
+  activeCheersRef.current = activeCheers ?? {};
+
+  useEffect(() => {
+    if (!activeCheers) return;
+    for (const [playerId, burst] of Object.entries(activeCheers)) {
+      if ((seenCheerAtRef.current[playerId] ?? 0) < burst.lastCheerAt) {
+        seenCheerAtRef.current[playerId] = burst.lastCheerAt;
+        const node = nodesRef.current.get(playerId);
+        if (node) {
+          node.hopVel = -140;
+          node.hopOffset = -2;
+          node.scale = 1.14;
+        }
+      }
+    }
+  }, [activeCheers]);
 
   useEffect(() => {
     if (selectedId && !players.some((p) => p.id === selectedId)) {
@@ -1268,6 +1290,36 @@ export function LobbyCanvas({
           drawCharacterLabel(ctx, node, colors, isMe, isSelected, isHovered, timeSec);
         }
 
+        // Pass 4: live ephemeral 👏 cheer callouts above cheered avatars
+        const nowMs = Date.now();
+        for (const node of nodes) {
+          const burst = activeCheersRef.current[node.id];
+          if (!burst || burst.expiresAt <= nowMs) continue;
+          const { cx, cy } = getTokenMotion(node, timeSec);
+          const age = Math.max(0, (nowMs - burst.lastCheerAt) / 1000);
+          const lift = Math.min(7, age * 10);
+          const cheerText =
+            burst.count > 1 ? `👏 ${burst.lastSpectator} ×${burst.count}` : `👏 ${burst.lastSpectator}`;
+          ctx.save();
+          ctx.font = `700 10px ${LABEL_FONT_FAMILY}`;
+          const tw = ctx.measureText(cheerText).width;
+          const bw = tw + 12;
+          const bh = 18;
+          const bx = cx - bw / 2;
+          const by = cy - node.radius * 1.4 - bh - lift;
+          ctx.fillStyle = colors.accentSoft;
+          ctx.strokeStyle = colors.accent;
+          ctx.lineWidth = 1;
+          roundRectPath(ctx, bx, by, bw, bh, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = colors.accent;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cheerText, cx, by + bh / 2 + 0.3);
+          ctx.restore();
+        }
+
         // Cheerful tap sparkles
         for (const s of sparklesRef.current) {
           const t = s.life / s.maxLife;
@@ -1677,6 +1729,7 @@ export function LobbyCanvas({
                           <span className="ml-1.5 text-xs text-faint">away</span>
                         )}
                       </span>
+                      <CheerBadge burst={activeCheers?.[p.id]} />
                     </div>
 
                     {canKick && onKickPlayer && (

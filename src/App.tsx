@@ -4,12 +4,14 @@ import { HostView } from './components/HostView';
 import { JoinView } from './components/JoinView';
 import { PlayerView } from './components/PlayerView';
 import { ScreenView } from './components/ScreenView';
+import { SpectatorView } from './components/SpectatorView';
 
 type AppRoute =
   | { view: 'home' }
   | { view: 'join'; initialCode: string }
   | { view: 'host'; hostToken: string }
   | { view: 'play'; code: string }
+  | { view: 'watch'; code: string }
   | { view: 'screen'; code: string };
 
 function parseRoute(): AppRoute {
@@ -24,6 +26,11 @@ function parseRoute(): AppRoute {
   const screenMatch = pathname.match(/^\/(?:screen|tv)\/([A-Za-z0-9]+)\/?$/);
   if (screenMatch) {
     return { view: 'screen', code: screenMatch[1].toUpperCase() };
+  }
+
+  const watchMatch = pathname.match(/^\/watch\/([A-Za-z0-9]+)\/?$/);
+  if (watchMatch) {
+    return { view: 'watch', code: watchMatch[1].toUpperCase() };
   }
 
   const playMatch = pathname.match(/^\/(?:play|join)\/([A-Za-z0-9]+)\/?$/);
@@ -77,6 +84,17 @@ export default function App() {
     );
   }
 
+  if (route.view === 'watch') {
+    return (
+      <SpectatorView
+        key={route.code}
+        code={route.code}
+        onExitHome={() => navigate('/')}
+        onSwitchToPlay={() => navigate(`/play/${route.code}`)}
+      />
+    );
+  }
+
   if (route.view === 'play') {
     return (
       <PlayerView
@@ -84,6 +102,7 @@ export default function App() {
         code={route.code}
         onExitHome={() => navigate('/')}
         onNavigateJoin={() => navigate('/join')}
+        onNavigateWatch={(code) => navigate(`/watch/${code}`)}
       />
     );
   }
@@ -94,6 +113,7 @@ export default function App() {
         initialCode={route.initialCode}
         onBack={() => navigate('/')}
         onNavigatePlay={(code) => navigate(`/play/${code}`)}
+        onNavigateWatch={(code) => navigate(`/watch/${code}`)}
       />
     );
   }
@@ -103,6 +123,7 @@ export default function App() {
       onNavigateHost={(hostToken) => navigate(`/host/${hostToken}`)}
       onNavigateJoin={() => navigate('/join')}
       onNavigatePlay={(code) => navigate(`/play/${code}`)}
+      onNavigateWatch={(code) => navigate(`/watch/${code}`)}
     />
   );
 }

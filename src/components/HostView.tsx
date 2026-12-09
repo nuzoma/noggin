@@ -22,9 +22,11 @@ import {
   getShareUrlInfo,
   saveCustomOrigin,
 } from '../lib/shareUrl';
-import { isSoundMuted, playFanfare, playReveal, playTap, setSoundMuted } from '../lib/sound';
+import { isSoundMuted, playCheer, playFanfare, playReveal, playTap, setSoundMuted } from '../lib/sound';
+import { useCheerFeed } from '../lib/useCheerFeed';
 import { useCountdown, useTargetCountdown } from '../lib/useCountdown';
 import { useRoomSocket } from '../lib/useRoomSocket';
+import { CheerBadge } from './CheerBadge';
 import { ConfettiBurst } from './ConfettiBurst';
 import { LobbyCanvas } from './LobbyCanvas';
 import { QuestionEditor } from './QuestionEditor';
@@ -79,29 +81,36 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [showShareModal, setShowShareModal] = useState(false);
   const prevStatusRef = useRef<string | null>(null);
+  const { activeCheers, recentCheers, pushCheer } = useCheerFeed();
 
-  const handleWSMessage = useCallback((msg: WSServerMessage) => {
-    if (msg.type === 'host:state') {
-      setRoom(msg.payload);
-      setErrorMsg(null);
-      saveHostSession({ code: msg.payload.code, hostToken: msg.payload.hostToken });
+  const handleWSMessage = useCallback(
+    (msg: WSServerMessage) => {
+      if (msg.type === 'host:state') {
+        setRoom(msg.payload);
+        setErrorMsg(null);
+        saveHostSession({ code: msg.payload.code, hostToken: msg.payload.hostToken });
 
-      if (msg.payload.status !== 'finished') {
-        setShowShareModal(false);
+        if (msg.payload.status !== 'finished') {
+          setShowShareModal(false);
+        }
+
+        if (prevStatusRef.current !== msg.payload.status) {
+          if (msg.payload.status === 'reveal') playReveal(true);
+          if (msg.payload.status === 'finished') playFanfare();
+          prevStatusRef.current = msg.payload.status;
+        }
+      } else if (msg.type === 'cheer:burst') {
+        playCheer();
+        pushCheer(msg.payload);
+      } else if (msg.type === 'error') {
+        setErrorMsg(msg.message);
+      } else if (msg.type === 'room:closed') {
+        clearHostSession();
+        setClosedMsg(msg.message);
       }
-
-      if (prevStatusRef.current !== msg.payload.status) {
-        if (msg.payload.status === 'reveal') playReveal(true);
-        if (msg.payload.status === 'finished') playFanfare();
-        prevStatusRef.current = msg.payload.status;
-      }
-    } else if (msg.type === 'error') {
-      setErrorMsg(msg.message);
-    } else if (msg.type === 'room:closed') {
-      clearHostSession();
-      setClosedMsg(msg.message);
-    }
-  }, []);
+    },
+    [pushCheer],
+  );
 
   const { status: wsStatus, send } = useRoomSocket({
     authMessage: { type: 'auth:host', hostToken },
@@ -450,6 +459,9 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
           <section className="text-center space-y-4 min-w-0">
             <p className="field-label tabular-nums">
               {room.title} · {totalQuestions} questions
+              {room.spectatorCount > 0
+                ? ` · ${room.spectatorCount} watching`
+                : ''}
             </p>
 
             <div className="flex flex-col items-center gap-3">
@@ -699,6 +711,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                               <span className="font-medium text-sm text-text truncate">
                                 {p.name}
                               </span>
+                              <CheerBadge burst={activeCheers[p.id]} />
                               {!p.connected && (
                                 <span className="text-xs text-warning shrink-0">
                                   · Reconnecting
@@ -789,6 +802,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 players={activePlayers}
                 canKick
                 onKickPlayer={(playerId) => send({ type: 'host:kick_player', playerId })}
+                activeCheers={activeCheers}
                 heightClassName={
                   activePlayers.length > 15
                     ? 'h-[320px] sm:h-[380px]'
@@ -895,11 +909,29 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-border">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-muted tabular-nums">
-                Answered · {totalAnswersCurrent} of {totalPlayers}
-              </span>
+          <div className="space-y-4">
+            {recentCheers.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-accent font-medium">
+                {recentCheers.slice(0, 3).map((c) => (
+                  <span
+                    key={c.id}
+                    className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-1 animate-bounce"
+                  >
+                    <span aria-hidden="true">👏</span>
+                    <span>
+                      {c.spectatorName} cheered for {c.playerName}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-border">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-muted tabular-nums">
+                  Answered · {totalAnswersCurrent} of {totalPlayers}
+                  {room.spectatorCount > 0 ? ` · ${room.spectatorCount} watching` : ''}
+                </span>
               <div className="w-24 h-1.5 rounded-full bg-surface-2 overflow-hidden">
                 <div
                   className="h-full bg-progress-grad transition-all duration-200"
@@ -931,6 +963,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
               >
                 Lock answers
               </button>
+            </div>
             </div>
           </div>
         </main>
@@ -981,6 +1014,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                             <span className="font-medium text-base text-text truncate">
                               {entry.name}
                             </span>
+                            <CheerBadge burst={activeCheers[entry.id]} />
                           </div>
                           <span className="font-mono font-semibold text-base text-text tabular-nums shrink-0">
                             {entry.score}
@@ -1109,6 +1143,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                               <span className="font-medium text-base text-text truncate">
                                 {entry.name}
                               </span>
+                              <CheerBadge burst={activeCheers[entry.id]} />
                             </div>
                             <div className="flex items-baseline gap-2 shrink-0">
                               {entry.lastPoints > 0 && (
@@ -1236,6 +1271,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                           <span className="font-medium text-base text-text truncate">
                             {entry.name}
                           </span>
+                          <CheerBadge burst={activeCheers[entry.id]} />
                         </div>
                         <span className="font-mono font-medium text-base text-text tabular-nums shrink-0">
                           {entry.score} pts

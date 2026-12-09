@@ -1,4 +1,4 @@
-import type { HostRoomView, WSServerMessage } from '../shared/types';
+import type { HostRoomView, ParticipantRole, QuestionInput, WSServerMessage } from '../shared/types';
 
 export type ApiErrorKind = 'auth' | 'http' | 'network' | 'validation';
 
@@ -264,6 +264,7 @@ export interface RoomCheckResult {
   title: string;
   status: string;
   playersCount: number;
+  spectatorCount: number;
   totalQuestions: number;
   currentQuestionNumber: number;
   playMode: 'individual' | 'team';
@@ -274,6 +275,7 @@ export interface RoomCheckResult {
   lobbyEntryLocked: boolean;
   serverNow: number;
   canJoin: boolean;
+  canWatch: boolean;
 }
 
 export async function checkRoom(
@@ -295,6 +297,7 @@ export async function checkRoom(
       title?: string;
       status?: string;
       playersCount?: number;
+      spectatorCount?: number;
       totalQuestions?: number;
       currentQuestionNumber?: number;
       playMode?: 'individual' | 'team';
@@ -305,6 +308,7 @@ export async function checkRoom(
       lobbyEntryLocked?: boolean;
       serverNow?: number;
       canJoin?: boolean;
+      canWatch?: boolean;
       error?: string;
     }>(res);
     if (res.ok && data.ok && data.code) {
@@ -317,6 +321,7 @@ export async function checkRoom(
           title: data.title ?? 'Trivia round',
           status,
           playersCount: data.playersCount ?? 0,
+          spectatorCount: data.spectatorCount ?? 0,
           totalQuestions: data.totalQuestions ?? 0,
           currentQuestionNumber: data.currentQuestionNumber ?? 1,
           playMode: data.playMode === 'team' ? 'team' : 'individual',
@@ -330,6 +335,7 @@ export async function checkRoom(
             typeof data.canJoin === 'boolean'
               ? data.canJoin
               : (status === 'setup' || status === 'lobby') && !lobbyEntryLocked,
+          canWatch: typeof data.canWatch === 'boolean' ? data.canWatch : true,
         },
       };
     }
@@ -342,10 +348,26 @@ export async function checkRoom(
   }
 }
 
+export interface JoinRoomResult {
+  role: ParticipantRole;
+  code: string;
+  playerId?: string;
+  spectatorId?: string;
+  name: string;
+  team: 'A' | 'B' | null;
+  backingPlayerId?: string | null;
+}
+
 export async function joinRoom(
   code: string,
-  payload: { name: string; existingPlayerId?: string; team?: 'A' | 'B' },
-): Promise<{ code: string; playerId: string; name: string; team: 'A' | 'B' | null }> {
+  payload: {
+    name: string;
+    role?: ParticipantRole;
+    existingPlayerId?: string;
+    existingSpectatorId?: string;
+    team?: 'A' | 'B';
+  },
+): Promise<JoinRoomResult> {
   let lastError: ApiRequestError | null = null;
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -361,10 +383,13 @@ export async function joinRoom(
 
       const data = await parseApiJson<{
         ok: boolean;
+        role?: ParticipantRole;
         code?: string;
         playerId?: string;
+        spectatorId?: string;
         name?: string;
         team?: 'A' | 'B' | null;
+        backingPlayerId?: string | null;
         error?: string;
         gameStarted?: boolean;
         roomTitle?: string;
@@ -374,7 +399,12 @@ export async function joinRoom(
         playersCount?: number;
       }>(res);
 
-      if (!res.ok || !data.ok || !data.code || !data.playerId || !data.name) {
+      const resolvedRole: ParticipantRole =
+        data.role === 'spectator' || payload.role === 'spectator' ? 'spectator' : 'player';
+      const hasIdentity =
+        resolvedRole === 'spectator' ? Boolean(data.spectatorId) : Boolean(data.playerId);
+
+      if (!res.ok || !data.ok || !data.code || !hasIdentity || !data.name) {
         const isClientRejection = res.status >= 400 && res.status < 500;
         const gameUnderway: GameUnderwayInfo | undefined =
           res.status === 409 || data.gameStarted
@@ -398,10 +428,13 @@ export async function joinRoom(
       }
 
       return {
+        role: resolvedRole,
         code: data.code,
         playerId: data.playerId,
+        spectatorId: data.spectatorId,
         name: data.name,
         team: data.team === 'A' || data.team === 'B' ? data.team : null,
+        backingPlayerId: data.backingPlayerId ?? null,
       };
     } catch (err) {
       const apiErr =
@@ -415,6 +448,42 @@ export async function joinRoom(
   }
 
   throw lastError ?? new ApiRequestError('network', CONNECTION_MSG);
+}
+
+export async function generateQuestions(params: {
+  topic: string;
+  count: number;
+  vibe?: string;
+}): Promise<QuestionInput[]> {
+  let res: Response;
+  try {
+    res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'manual',
+    });
+  } catch {
+    throw new ApiRequestError('network', CONNECTION_MSG);
+  }
+
+  const data = await parseApiJson<{
+    ok: boolean;
+    questions?: QuestionInput[];
+    error?: string;
+  }>(res);
+
+  if (!res.ok || !data.ok || !Array.isArray(data.questions)) {
+    throw new ApiRequestError(
+      res.status >= 400 && res.status < 500 ? 'validation' : 'http',
+      data.error || 'Could not generate questions right now. Try again.',
+      res.status,
+    );
+  }
+
+  return data.questions;
 }
 
 export async function fetchHostRoom(

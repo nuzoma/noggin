@@ -5,6 +5,7 @@ import {
   clearHostSession,
   getRecentHostSession,
   getRecentPlayerSession,
+  getRecentSpectatorSession,
   saveHostSession,
 } from '../lib/storage';
 
@@ -12,13 +13,20 @@ interface HomeViewProps {
   onNavigateHost: (hostToken: string) => void;
   onNavigateJoin: () => void;
   onNavigatePlay: (code: string) => void;
+  onNavigateWatch: (code: string) => void;
 }
 
-export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: HomeViewProps) {
+export function HomeView({
+  onNavigateHost,
+  onNavigateJoin,
+  onNavigatePlay,
+  onNavigateWatch,
+}: HomeViewProps) {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [recentHost, setRecentHost] = useState(() => getRecentHostSession());
   const recentPlayer = getRecentPlayerSession();
+  const recentSpectator = getRecentSpectatorSession();
 
   const handleHostCreate = async () => {
     setCreatingRoom(true);
@@ -149,17 +157,30 @@ export function HomeView({ onNavigateHost, onNavigateJoin, onNavigatePlay }: Hom
             </button>
           </div>
 
-          {recentPlayer && (
-            <div className="min-w-0">
-              <button
-                type="button"
-                onClick={() => onNavigatePlay(recentPlayer.code)}
-                className="btn-ghost inline-flex items-center gap-1.5 text-sm text-accent hover:underline underline-offset-4 cursor-pointer max-w-full"
-              >
-                <span className="truncate">
-                  Rejoin {recentPlayer.code} as {recentPlayer.name}
-                </span>
-              </button>
+          {(recentPlayer || recentSpectator) && (
+            <div className="flex flex-wrap items-center gap-4 min-w-0">
+              {recentPlayer && (
+                <button
+                  type="button"
+                  onClick={() => onNavigatePlay(recentPlayer.code)}
+                  className="btn-ghost inline-flex items-center gap-1.5 text-sm text-accent hover:underline underline-offset-4 cursor-pointer max-w-full"
+                >
+                  <span className="truncate">
+                    Rejoin {recentPlayer.code} as {recentPlayer.name}
+                  </span>
+                </button>
+              )}
+              {recentSpectator && recentSpectator.code !== recentPlayer?.code && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateWatch(recentSpectator.code)}
+                  className="btn-ghost inline-flex items-center gap-1.5 text-sm text-muted hover:text-text hover:underline underline-offset-4 cursor-pointer max-w-full"
+                >
+                  <span className="truncate">
+                    Keep watching {recentSpectator.code}
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>

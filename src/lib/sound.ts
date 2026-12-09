@@ -84,6 +84,11 @@ export function playRoundStartChime() {
   playTone(987.77, 0.28, 'triangle', 0.18, 0.11);
 }
 
+export function playCheer() {
+  playTone(659.25, 0.06, 'sine', 0, 0.05);
+  playTone(880, 0.09, 'sine', 0.045, 0.055);
+}
+
 export function nudgeVibrate(pattern: number | number[]) {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
