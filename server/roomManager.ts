@@ -193,6 +193,7 @@ export class RoomManager {
   private roomsByCode = new Map<string, InternalRoom>();
   private roomsByHostToken = new Map<string, InternalRoom>();
   private lobbyTimers = new Map<string, NodeJS.Timeout>();
+  private questionTimers = new Map<string, NodeJS.Timeout>();
   private hostSockets = new Map<string, Set<WebSocket>>();
   private playerSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> playerId -> sockets
   private spectatorSockets = new Map<string, Map<string, Set<WebSocket>>>(); // code -> spectatorId -> sockets
@@ -346,6 +347,7 @@ export class RoomManager {
 
   private destroyRoom(room: InternalRoom, reason: string) {
     this.clearLobbyTimer(room.code);
+    this.clearQuestionTimer(room.code);
     this.roomsByCode.delete(room.code);
     this.roomsByHostToken.delete(room.hostToken);
 
@@ -391,6 +393,32 @@ export class RoomManager {
       clearTimeout(existing);
       this.lobbyTimers.delete(code);
     }
+  }
+
+  private clearQuestionTimer(code: string) {
+    const existing = this.questionTimers.get(code);
+    if (existing) {
+      clearTimeout(existing);
+      this.questionTimers.delete(code);
+    }
+  }
+
+  private scheduleQuestionTimeout(room: InternalRoom, delayMs: number) {
+    this.clearQuestionTimer(room.code);
+    const expectedStartedAt = room.questionStartedAt;
+    const expectedQuestionIndex = room.currentQuestionIndex;
+    const timer = setTimeout(() => {
+      this.questionTimers.delete(room.code);
+      if (
+        room.status === 'question' &&
+        !room.isPaused &&
+        room.questionStartedAt === expectedStartedAt &&
+        room.currentQuestionIndex === expectedQuestionIndex
+      ) {
+        this.revealCurrentQuestion(room);
+      }
+    }, Math.max(50, delayMs));
+    this.questionTimers.set(room.code, timer);
   }
 
   private scheduleLobbyTimeout(room: InternalRoom, delayMs: number) {
@@ -737,8 +765,13 @@ export class RoomManager {
         room.isPaused = false;
         room.questionStartedAt = Date.now() - (totalMs - remaining);
         room.pausedRemainingMs = null;
-        this.touch(room);
-        this.broadcastRoomState(room);
+        if (remaining <= 0) {
+          this.revealCurrentQuestion(room);
+        } else {
+          this.scheduleQuestionTimeout(room, remaining);
+          this.touch(room);
+          this.broadcastRoomState(room);
+        }
       }
     } else {
       this.sendHostState(room, ws);
@@ -757,6 +790,7 @@ export class RoomManager {
       if (room && room.status === 'question' && !room.isPaused && room.questionStartedAt) {
         const q = room.questions[room.currentQuestionIndex];
         if (q) {
+          this.clearQuestionTimer(room.code);
           const elapsed = Date.now() - room.questionStartedAt;
           const remaining = Math.max(0, q.timeLimitSec * 1000 - elapsed);
           room.isPaused = true;
@@ -1094,6 +1128,7 @@ export class RoomManager {
     if (!room) return { ok: false, error: 'Room not found.' };
     const comingFromFinished = room.status === 'finished';
     this.clearLobbyTimer(room.code);
+    this.clearQuestionTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyEntryLocked = false;
     if (comingFromFinished) {
@@ -1225,11 +1260,13 @@ export class RoomManager {
     room.questionStartedAt = Date.now();
     room.isPaused = false;
     room.pausedRemainingMs = null;
+    this.scheduleQuestionTimeout(room, q.timeLimitSec * 1000);
     this.touch(room);
     this.broadcastRoomState(room);
   }
 
   private revealCurrentQuestion(room: InternalRoom) {
+    this.clearQuestionTimer(room.code);
     const q = room.questions[room.currentQuestionIndex];
     if (q) {
       if (q.scoring === 'majority') {
@@ -1289,6 +1326,7 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     if (room.status !== 'question') return { ok: false, error: 'No active question.' };
+    this.clearQuestionTimer(room.code);
     if (room.currentQuestionIndex + 1 < room.questions.length) {
       room.currentQuestionIndex += 1;
       this.beginQuestion(room);
@@ -1314,6 +1352,7 @@ export class RoomManager {
 
   private finishGame(room: InternalRoom) {
     this.clearLobbyTimer(room.code);
+    this.clearQuestionTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyEntryLocked = false;
     room.status = 'finished';
@@ -1334,6 +1373,7 @@ export class RoomManager {
     const room = this.getRoomByHostToken(hostToken);
     if (!room) return { ok: false, error: 'Room not found.' };
     this.clearLobbyTimer(room.code);
+    this.clearQuestionTimer(room.code);
     room.lobbyClosesAt = null;
     room.lobbyTimerDurationSec = null;
     room.lobbyEntryLocked = false;

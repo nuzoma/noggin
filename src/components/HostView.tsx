@@ -986,7 +986,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                 onClick={() => send({ type: 'host:reveal_now' })}
                 className="btn-primary px-6 h-[50px] text-base cursor-pointer whitespace-nowrap"
               >
-                {countdown.remainingMs <= 0 && !room.isPaused ? 'Reveal answer' : 'Lock answers'}
+                Lock answers
               </button>
             </div>
             </div>
