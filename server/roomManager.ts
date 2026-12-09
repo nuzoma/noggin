@@ -19,6 +19,7 @@ import type {
   SpectatorRoomView,
   TeamId,
   TeamScoreEntry,
+  TeamVoteSummary,
 } from '../src/shared/types';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -47,6 +48,8 @@ interface InternalPlayer {
   lastCorrect: boolean | null;
   team: TeamId | null;
   readyForRound: boolean;
+  votedForPlayerId: string | null;
+  lastCheerAt: number;
 }
 
 interface InternalSpectator {
@@ -68,6 +71,7 @@ interface InternalRoom {
   playMode: PlayMode;
   teamAName: string | null;
   teamBName: string | null;
+  teamRepIds: { A: string | null; B: string | null };
   lobbyClosesAt: number | null;
   lobbyTimerDurationSec: number | null;
   lobbyEntryLocked: boolean;
@@ -94,6 +98,7 @@ interface SerializedRoom {
   playMode?: PlayMode;
   teamAName?: string | null;
   teamBName?: string | null;
+  teamRepIds?: { A: string | null; B: string | null };
   lobbyClosesAt?: number | null;
   lobbyTimerDurationSec?: number | null;
   lobbyEntryLocked?: boolean;
@@ -102,7 +107,13 @@ interface SerializedRoom {
   questionStartedAt: number | null;
   isPaused: boolean;
   pausedRemainingMs: number | null;
-  players: Array<InternalPlayer & { team?: TeamId | null; readyForRound?: boolean }>;
+  players: Array<
+    Omit<InternalPlayer, 'lastCheerAt'> & {
+      team?: TeamId | null;
+      readyForRound?: boolean;
+      votedForPlayerId?: string | null;
+    }
+  >;
   spectators?: Array<{
     id: string;
     name: string;
@@ -226,6 +237,7 @@ export class RoomManager {
           playMode: room.playMode,
           teamAName: room.teamAName,
           teamBName: room.teamBName,
+          teamRepIds: room.teamRepIds,
           lobbyClosesAt: room.lobbyClosesAt,
           lobbyTimerDurationSec: room.lobbyTimerDurationSec,
           lobbyEntryLocked: room.lobbyEntryLocked,
@@ -234,7 +246,17 @@ export class RoomManager {
           questionStartedAt: room.questionStartedAt,
           isPaused: room.isPaused,
           pausedRemainingMs: room.pausedRemainingMs,
-          players: Array.from(room.players.values()),
+          players: Array.from(room.players.values()).map((p) => ({
+            id: p.id,
+            name: p.name,
+            score: p.score,
+            lastSeen: p.lastSeen,
+            lastPoints: p.lastPoints,
+            lastCorrect: p.lastCorrect,
+            team: p.team,
+            readyForRound: p.readyForRound,
+            votedForPlayerId: p.votedForPlayerId,
+          })),
           spectators: Array.from(room.spectators.values()).map((s) => ({
             id: s.id,
             name: s.name,
@@ -273,6 +295,10 @@ export class RoomManager {
           playMode: item.playMode === 'team' ? 'team' : 'individual',
           teamAName: item.teamAName ?? null,
           teamBName: item.teamBName ?? null,
+          teamRepIds: {
+            A: item.teamRepIds?.A ?? null,
+            B: item.teamRepIds?.B ?? null,
+          },
           lobbyClosesAt: item.lobbyClosesAt ?? null,
           lobbyTimerDurationSec: item.lobbyTimerDurationSec ?? null,
           lobbyEntryLocked: false,
@@ -298,6 +324,8 @@ export class RoomManager {
                 ...p,
                 team: p.team === 'A' || p.team === 'B' ? p.team : null,
                 readyForRound: p.readyForRound !== false,
+                votedForPlayerId: p.votedForPlayerId ?? null,
+                lastCheerAt: 0,
               },
             ]),
           ),
@@ -445,13 +473,9 @@ export class RoomManager {
       canAutoStart = false;
     }
     if (canAutoStart && room.playMode === 'team') {
-      let countA = 0;
-      let countB = 0;
-      for (const p of readyPlayers) {
-        if (p.team === 'A') countA++;
-        else if (p.team === 'B') countB++;
-      }
-      if (countA === 0 || countB === 0) {
+      const stateA = this.computeTeamVoteState(room, 'A');
+      const stateB = this.computeTeamVoteState(room, 'B');
+      if (!stateA.repPlayerId || !stateB.repPlayerId) {
         canAutoStart = false;
       }
     }
@@ -479,6 +503,129 @@ export class RoomManager {
     return this.getReadyPlayers(room).length;
   }
 
+  private computeTeamVoteState(
+    room: InternalRoom,
+    team: TeamId,
+  ): {
+    members: InternalPlayer[];
+    repPlayerId: string | null;
+    status: TeamVoteSummary['status'];
+    tiedPlayerIds: string[];
+    voteCounts: Map<string, number>;
+  } {
+    const members = this.getReadyPlayers(room).filter((p) => p.team === team);
+    const memberIds = new Set(members.map((m) => m.id));
+    const voteCounts = new Map<string, number>();
+    for (const m of members) voteCounts.set(m.id, 0);
+
+    for (const m of members) {
+      if (m.votedForPlayerId && memberIds.has(m.votedForPlayerId)) {
+        voteCounts.set(m.votedForPlayerId, (voteCounts.get(m.votedForPlayerId) ?? 0) + 1);
+      }
+    }
+
+    if (members.length === 0) {
+      return { members, repPlayerId: null, status: 'waiting', tiedPlayerIds: [], voteCounts };
+    }
+
+    if (members.length === 1) {
+      return {
+        members,
+        repPlayerId: members[0].id,
+        status: 'solo',
+        tiedPlayerIds: [],
+        voteCounts,
+      };
+    }
+
+    const explicitRep = room.teamRepIds[team];
+    if (explicitRep && memberIds.has(explicitRep)) {
+      return {
+        members,
+        repPlayerId: explicitRep,
+        status: 'selected',
+        tiedPlayerIds: [],
+        voteCounts,
+      };
+    }
+
+    let maxVotes = 0;
+    for (const count of voteCounts.values()) {
+      if (count > maxVotes) maxVotes = count;
+    }
+
+    if (maxVotes === 0) {
+      return { members, repPlayerId: null, status: 'waiting', tiedPlayerIds: [], voteCounts };
+    }
+
+    const leaders = members.filter((m) => (voteCounts.get(m.id) ?? 0) === maxVotes);
+    if (leaders.length === 1) {
+      return {
+        members,
+        repPlayerId: leaders[0].id,
+        status: 'selected',
+        tiedPlayerIds: [],
+        voteCounts,
+      };
+    }
+
+    return {
+      members,
+      repPlayerId: null,
+      status: 'tied',
+      tiedPlayerIds: leaders.map((l) => l.id),
+      voteCounts,
+    };
+  }
+
+  private buildTeamVoteSummaries(room: InternalRoom): TeamVoteSummary[] {
+    if (room.playMode !== 'team') return [];
+    const stateA = this.computeTeamVoteState(room, 'A');
+    const stateB = this.computeTeamVoteState(room, 'B');
+    return [
+      {
+        team: 'A',
+        name: room.teamAName || 'Team 1',
+        memberCount: stateA.members.length,
+        repPlayerId: stateA.repPlayerId,
+        status: stateA.status,
+        tiedPlayerIds: stateA.tiedPlayerIds,
+      },
+      {
+        team: 'B',
+        name: room.teamBName || 'Team 2',
+        memberCount: stateB.members.length,
+        repPlayerId: stateB.repPlayerId,
+        status: stateB.status,
+        tiedPlayerIds: stateB.tiedPlayerIds,
+      },
+    ];
+  }
+
+  private getActiveRepSet(room: InternalRoom): Set<string> {
+    if (room.playMode !== 'team') return new Set();
+    const ids = new Set<string>();
+    const repA = this.computeTeamVoteState(room, 'A').repPlayerId;
+    const repB = this.computeTeamVoteState(room, 'B').repPlayerId;
+    if (repA) ids.add(repA);
+    if (repB) ids.add(repB);
+    return ids;
+  }
+
+  private clearPlayerVotesAndRep(room: InternalRoom, playerId: string) {
+    for (const p of room.players.values()) {
+      if (p.votedForPlayerId === playerId) {
+        p.votedForPlayerId = null;
+      }
+    }
+    const target = room.players.get(playerId);
+    if (target) {
+      target.votedForPlayerId = null;
+    }
+    if (room.teamRepIds.A === playerId) room.teamRepIds.A = null;
+    if (room.teamRepIds.B === playerId) room.teamRepIds.B = null;
+  }
+
   public createRoom(): { code: string; hostToken: string } {
     this.sweepExpiredRooms();
     const existingCodes = new Set(this.roomsByCode.keys());
@@ -496,6 +643,7 @@ export class RoomManager {
       playMode: 'individual',
       teamAName: null,
       teamBName: null,
+      teamRepIds: { A: null, B: null },
       lobbyClosesAt: null,
       lobbyTimerDurationSec: null,
       lobbyEntryLocked: false,
@@ -638,6 +786,8 @@ export class RoomManager {
       lastCorrect: null,
       team: room.playMode === 'team' ? validTeam : null,
       readyForRound: true,
+      votedForPlayerId: null,
+      lastCheerAt: 0,
     };
 
     room.players.set(player.id, player);
@@ -890,6 +1040,8 @@ export class RoomManager {
 
   private findDefaultPlayerForTeam(room: InternalRoom, team: TeamId | null): string | null {
     if (!team || room.playMode !== 'team') return null;
+    const voteState = this.computeTeamVoteState(room, team);
+    if (voteState.repPlayerId) return voteState.repPlayerId;
     for (const player of this.getReadyPlayers(room)) {
       if (player.team === team) return player.id;
     }
@@ -899,6 +1051,11 @@ export class RoomManager {
   private syncSpectatorsBacking(room: InternalRoom) {
     if (room.playMode !== 'team') return;
     for (const spectator of room.spectators.values()) {
+      const repId = spectator.team ? this.computeTeamVoteState(room, spectator.team).repPlayerId : null;
+      if (repId) {
+        spectator.backingPlayerId = repId;
+        continue;
+      }
       const backed = spectator.backingPlayerId
         ? room.players.get(spectator.backingPlayerId)
         : undefined;
@@ -989,16 +1146,20 @@ export class RoomManager {
     if (nextMode === 'individual') {
       room.teamAName = null;
       room.teamBName = null;
+      room.teamRepIds = { A: null, B: null };
       for (const player of room.players.values()) {
         player.team = null;
+        player.votedForPlayerId = null;
       }
       this.clearSpectatorsOnIndividualSwitch(room);
     } else {
       room.teamAName = sanitizeTeamName(rawTeamAName);
       room.teamBName = sanitizeTeamName(rawTeamBName);
       if (prevMode === 'individual') {
+        room.teamRepIds = { A: null, B: null };
         for (const player of room.players.values()) {
           player.team = null;
+          player.votedForPlayerId = null;
         }
       }
     }
@@ -1148,11 +1309,13 @@ export class RoomManager {
     room.revealedWinningIndices = {};
     room.currentQuestionIndex = 0;
     room.questionStartedAt = null;
+    room.teamRepIds = { A: null, B: null };
     for (const player of room.players.values()) {
       player.score = 0;
       player.lastPoints = 0;
       player.lastCorrect = null;
       player.readyForRound = false;
+      player.votedForPlayerId = null;
     }
   }
 
@@ -1179,20 +1342,40 @@ export class RoomManager {
       };
     }
 
+    let chosenRepA: string | null = null;
+    let chosenRepB: string | null = null;
     if (room.playMode === 'team') {
-      let countA = 0;
-      let countB = 0;
-      for (const p of readyPlayers) {
-        if (p.team === 'A') countA++;
-        else if (p.team === 'B') countB++;
-      }
-      if (countA === 0 || countB === 0) {
+      const stateA = this.computeTeamVoteState(room, 'A');
+      const stateB = this.computeTeamVoteState(room, 'B');
+      if (stateA.members.length === 0 || stateB.members.length === 0) {
         return {
           ok: false,
           error:
-            'Only one team has checked-in players. Add someone to the other side, or switch to Individual.',
+            'Only one team has members. Add someone to the other side, or switch to Individual.',
         };
       }
+      const nameA = room.teamAName || 'Team 1';
+      const nameB = room.teamBName || 'Team 2';
+      if (!stateA.repPlayerId) {
+        return {
+          ok: false,
+          error:
+            stateA.status === 'tied'
+              ? `${nameA} are tied — break the tie or tap Set rep.`
+              : `${nameA} haven't voted for their rep yet.`,
+        };
+      }
+      if (!stateB.repPlayerId) {
+        return {
+          ok: false,
+          error:
+            stateB.status === 'tied'
+              ? `${nameB} are tied — break the tie or tap Set rep.`
+              : `${nameB} haven't voted for their rep yet.`,
+        };
+      }
+      chosenRepA = stateA.repPlayerId;
+      chosenRepB = stateB.repPlayerId;
     }
 
     // Drop previous-round players who did not confirm check-in so AFK players don't drag the round
@@ -1210,6 +1393,7 @@ export class RoomManager {
       });
       for (const pid of unconfirmedIds) {
         room.players.delete(pid);
+        this.clearPlayerVotesAndRep(room, pid);
         this.clearRemovedPlayerFromSpectators(room, pid);
         const sockets = codeMap?.get(pid);
         if (sockets) {
@@ -1224,6 +1408,13 @@ export class RoomManager {
           codeMap?.delete(pid);
         }
       }
+    }
+
+    if (room.playMode === 'team') {
+      room.teamRepIds = { A: chosenRepA, B: chosenRepB };
+      this.syncSpectatorsBacking(room);
+    } else {
+      room.teamRepIds = { A: null, B: null };
     }
 
     this.clearLobbyTimer(room.code);
@@ -1404,7 +1595,10 @@ export class RoomManager {
       if (!nextTeam) {
         return { ok: false, error: 'Pick a team first.' };
       }
-      player.team = nextTeam;
+      if (player.team !== nextTeam) {
+        this.clearPlayerVotesAndRep(room, playerId);
+        player.team = nextTeam;
+      }
     }
     player.readyForRound = true;
     player.lastSeen = Date.now();
@@ -1419,12 +1613,116 @@ export class RoomManager {
     if (room.status !== 'setup' && room.status !== 'lobby') return;
     if (!room.players.has(playerId)) return;
 
+    this.clearPlayerVotesAndRep(room, playerId);
     room.players.delete(playerId);
     this.clearRemovedPlayerFromSpectators(room, playerId);
     const codeMap = this.playerSockets.get(room.code);
     codeMap?.delete(playerId);
     this.touch(room);
     this.broadcastRoomState(room);
+  }
+
+  public voteTeamRep(
+    code: string,
+    voterId: string,
+    targetPlayerId: string,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.playMode !== 'team') {
+      return { ok: false, error: 'Voting is only available in Team Mode.' };
+    }
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: false, error: 'Voting is closed once the round starts.' };
+    }
+
+    const voter = room.players.get(voterId);
+    const target = room.players.get(targetPlayerId);
+    if (!voter || !voter.readyForRound || !voter.team) {
+      return { ok: false, error: 'Join a team before voting.' };
+    }
+    if (!target || !target.readyForRound || target.team !== voter.team) {
+      return { ok: false, error: 'Pick someone on your own team.' };
+    }
+
+    voter.votedForPlayerId = target.id;
+    voter.lastSeen = Date.now();
+    room.teamRepIds[voter.team] = null;
+    this.syncSpectatorsBacking(room);
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public setTeamRep(
+    hostToken: string,
+    team: TeamId,
+    playerId: string,
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoomByHostToken(hostToken);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.playMode !== 'team') {
+      return { ok: false, error: 'Room is not in team mode.' };
+    }
+    if (room.status !== 'setup' && room.status !== 'lobby') {
+      return { ok: false, error: 'Team reps can only be changed before the round starts.' };
+    }
+    if (team !== 'A' && team !== 'B') {
+      return { ok: false, error: 'Invalid team.' };
+    }
+    const target = room.players.get(playerId);
+    if (!target || !target.readyForRound || target.team !== team) {
+      return { ok: false, error: 'That player is not on this team.' };
+    }
+
+    room.teamRepIds[team] = target.id;
+    this.syncSpectatorsBacking(room);
+    this.touch(room);
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  public playerCheer(code: string, playerId: string): { ok: boolean; error?: string } {
+    const room = this.getRoomByCode(code);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.playMode !== 'team') {
+      return { ok: false, error: 'Cheering is only available in Team Mode.' };
+    }
+    const sender = room.players.get(playerId);
+    if (!sender || !sender.team) {
+      return { ok: false, error: 'Join a team to cheer.' };
+    }
+    const repId = this.computeTeamVoteState(room, sender.team).repPlayerId;
+    if (!repId) {
+      return { ok: false, error: 'No rep selected for your team yet.' };
+    }
+    if (repId === sender.id) {
+      return { ok: false, error: 'Your teammates cheer for you while you play.' };
+    }
+    const repPlayer = room.players.get(repId);
+    if (!repPlayer) {
+      return { ok: false, error: 'Team rep not found.' };
+    }
+
+    const now = Date.now();
+    if (now - sender.lastCheerAt < 250) {
+      return { ok: true };
+    }
+    sender.lastCheerAt = now;
+    sender.lastSeen = now;
+
+    const event: CheerEvent = {
+      id: crypto.randomUUID(),
+      spectatorId: sender.id,
+      spectatorName: sender.name,
+      playerId: repPlayer.id,
+      playerName: repPlayer.name,
+      playerTeam: repPlayer.team,
+      createdAt: now,
+    };
+
+    this.broadcastCheerEvent(room.code, event);
+    return { ok: true };
   }
 
   public setSpectatorTeam(
@@ -1572,6 +1870,7 @@ export class RoomManager {
     if (!room) return { ok: false, error: 'Room not found.' };
     if (!room.players.has(playerId)) return { ok: false, error: 'Player not found.' };
 
+    this.clearPlayerVotesAndRep(room, playerId);
     room.players.delete(playerId);
     this.clearRemovedPlayerFromSpectators(room, playerId);
     room.answers = room.answers.filter((a) => a.playerId !== playerId);
@@ -1609,6 +1908,7 @@ export class RoomManager {
     const player = room.players.get(playerId);
     if (!player) return { ok: false, error: 'Player not found.' };
 
+    this.clearPlayerVotesAndRep(room, playerId);
     player.team = player.team === 'A' ? 'B' : 'A';
     this.syncSpectatorsBacking(room);
     this.touch(room);
@@ -1635,7 +1935,10 @@ export class RoomManager {
       return { ok: false, error: 'Invalid team selected.' };
     }
 
-    player.team = team;
+    if (player.team !== team) {
+      this.clearPlayerVotesAndRep(room, playerId);
+      player.team = team;
+    }
     player.lastSeen = Date.now();
     this.syncSpectatorsBacking(room);
     this.touch(room);
@@ -1663,6 +1966,12 @@ export class RoomManager {
     if (!room) return { ok: false, error: 'Room not found.' };
     const player = room.players.get(playerId);
     if (!player) return { ok: false, error: 'Player not in room.' };
+    if (room.playMode === 'team') {
+      const repId = player.team ? room.teamRepIds[player.team] : null;
+      if (repId !== playerId) {
+        return { ok: false, error: 'Only your elected team rep can lock in answers.' };
+      }
+    }
     if (room.status !== 'question') {
       return { ok: false, error: 'Answers are currently locked.' };
     }
@@ -1747,7 +2056,12 @@ export class RoomManager {
   }
 
   private buildLeaderboard(room: InternalRoom): LeaderboardEntry[] {
-    const sorted = Array.from(room.players.values()).sort((a, b) => {
+    const activeRepIds = this.getActiveRepSet(room);
+    const pool =
+      room.playMode === 'team' && activeRepIds.size > 0
+        ? Array.from(room.players.values()).filter((p) => activeRepIds.has(p.id))
+        : Array.from(room.players.values());
+    const sorted = pool.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       return a.name.localeCompare(b.name);
     });
@@ -1764,11 +2078,13 @@ export class RoomManager {
 
   private buildTeamScores(room: InternalRoom): TeamScoreEntry[] {
     if (room.playMode !== 'team') return [];
+    const repAId = this.computeTeamVoteState(room, 'A').repPlayerId;
+    const repBId = this.computeTeamVoteState(room, 'B').repPlayerId;
     const membersA: InternalPlayer[] = [];
     const membersB: InternalPlayer[] = [];
     for (const p of room.players.values()) {
-      if (p.team === 'A') membersA.push(p);
-      else if (p.team === 'B') membersB.push(p);
+      if (p.team === 'A' && (!repAId || p.id === repAId)) membersA.push(p);
+      else if (p.team === 'B' && (!repBId || p.id === repBId)) membersB.push(p);
     }
     const totalA = membersA.reduce((sum, p) => sum + p.score, 0);
     const totalB = membersB.reduce((sum, p) => sum + p.score, 0);
@@ -1795,6 +2111,19 @@ export class RoomManager {
   }
 
   public getHostView(room: InternalRoom): HostRoomView {
+    const stateA = room.playMode === 'team' ? this.computeTeamVoteState(room, 'A') : null;
+    const stateB = room.playMode === 'team' ? this.computeTeamVoteState(room, 'B') : null;
+    const voteCounts = new Map<string, number>();
+    if (stateA) {
+      for (const [id, count] of stateA.voteCounts.entries()) voteCounts.set(id, count);
+    }
+    if (stateB) {
+      for (const [id, count] of stateB.voteCounts.entries()) voteCounts.set(id, count);
+    }
+    const activeRepIds = new Set<string>();
+    if (stateA?.repPlayerId) activeRepIds.add(stateA.repPlayerId);
+    if (stateB?.repPlayerId) activeRepIds.add(stateB.repPlayerId);
+
     const players: PlayerPublic[] = Array.from(room.players.values()).map((p) => ({
       id: p.id,
       name: p.name,
@@ -1804,6 +2133,9 @@ export class RoomManager {
       lastCorrect: p.lastCorrect,
       team: room.playMode === 'team' ? p.team : null,
       readyForRound: p.readyForRound,
+      votedForPlayerId: room.playMode === 'team' ? p.votedForPlayerId : null,
+      voteCount: room.playMode === 'team' ? (voteCounts.get(p.id) ?? 0) : 0,
+      isTeamRep: room.playMode === 'team' ? activeRepIds.has(p.id) : false,
     }));
 
     const currentQ = room.questions[room.currentQuestionIndex];
@@ -1857,6 +2189,7 @@ export class RoomManager {
         : [],
       leaderboard: this.buildLeaderboard(room),
       teamScores: this.buildTeamScores(room),
+      teamVotes: this.buildTeamVoteSummaries(room),
       createdAt: room.createdAt,
       expiresAt: room.updatedAt + ROOM_TTL_MS,
     };
@@ -1920,10 +2253,32 @@ export class RoomManager {
     const player = room.players.get(playerId);
     if (!player) return null;
 
+    const stateA = room.playMode === 'team' ? this.computeTeamVoteState(room, 'A') : null;
+    const stateB = room.playMode === 'team' ? this.computeTeamVoteState(room, 'B') : null;
+    const voteCounts = new Map<string, number>();
+    if (stateA) {
+      for (const [id, count] of stateA.voteCounts.entries()) voteCounts.set(id, count);
+    }
+    if (stateB) {
+      for (const [id, count] of stateB.voteCounts.entries()) voteCounts.set(id, count);
+    }
+    const activeRepIds = new Set<string>();
+    if (stateA?.repPlayerId) activeRepIds.add(stateA.repPlayerId);
+    if (stateB?.repPlayerId) activeRepIds.add(stateB.repPlayerId);
+
+    const isMeRep = room.playMode === 'team' ? activeRepIds.has(playerId) : true;
+    const myTeamRepId =
+      room.playMode === 'team' && player.team
+        ? (player.team === 'A' ? stateA?.repPlayerId : stateB?.repPlayerId) ?? null
+        : null;
+
     const isFinished = room.status === 'finished';
     const leaderboard = isFinished ? this.buildLeaderboard(room) : [];
     const myRank = isFinished
-      ? (leaderboard.find((l) => l.id === playerId)?.rank ?? leaderboard.length)
+      ? (leaderboard.find((l) => l.id === playerId)?.rank ??
+          (myTeamRepId
+            ? (leaderboard.find((l) => l.id === myTeamRepId)?.rank ?? leaderboard.length)
+            : leaderboard.length))
       : null;
 
     const q = room.questions[room.currentQuestionIndex] ?? null;
@@ -1940,13 +2295,38 @@ export class RoomManager {
         ? Math.min(...currentCorrectAnswers.map((a) => a.answeredAt))
         : null;
 
-    const myAns = room.answers.find(
-      (a) => a.playerId === playerId && a.questionIndex === room.currentQuestionIndex,
-    );
+    const buildAnswerPublic = (targetId: string) => {
+      const ans = room.answers.find(
+        (a) => a.playerId === targetId && a.questionIndex === room.currentQuestionIndex,
+      );
+      if (!ans) return null;
+      return {
+        choiceIndex: ans.choiceIndex,
+        isCorrect: showCorrect ? ans.isCorrect : null,
+        points: showCorrect ? ans.points : 0,
+        speedBonus: showCorrect ? ans.speedBonus ?? Math.max(0, ans.points - 100) : 0,
+        isFastest:
+          showCorrect &&
+          ans.isCorrect &&
+          earliestCorrectTime !== null &&
+          ans.answeredAt === earliestCorrectTime &&
+          currentCorrectAnswers.length > 1,
+      };
+    };
+
+    const myAnsPublic = buildAnswerPublic(playerId);
+    const myTeamRepAnswer =
+      room.playMode === 'team' && myTeamRepId ? buildAnswerPublic(myTeamRepId) : null;
 
     const answeredCount = room.answers.filter(
       (a) => a.questionIndex === room.currentQuestionIndex,
     ).length;
+
+    const isPreGame = room.status === 'setup' || room.status === 'lobby';
+    const playersCount =
+      room.playMode === 'team' && !isPreGame && activeRepIds.size > 0
+        ? activeRepIds.size
+        : this.getReadyPlayerCount(room);
 
     return {
       code: room.code,
@@ -1968,6 +2348,9 @@ export class RoomManager {
         lastCorrect: player.lastCorrect,
         team: room.playMode === 'team' ? player.team : null,
         readyForRound: player.readyForRound,
+        votedForPlayerId: room.playMode === 'team' ? player.votedForPlayerId : null,
+        voteCount: room.playMode === 'team' ? (voteCounts.get(player.id) ?? 0) : 0,
+        isTeamRep: room.playMode === 'team' ? activeRepIds.has(player.id) : false,
         rank: myRank,
       },
       currentQuestionIndex: room.currentQuestionIndex,
@@ -1985,21 +2368,9 @@ export class RoomManager {
       serverNow: Date.now(),
       isPaused: room.isPaused,
       pausedRemainingMs: room.pausedRemainingMs,
-      myAnswer: myAns
-        ? {
-            choiceIndex: myAns.choiceIndex,
-            isCorrect: showCorrect ? myAns.isCorrect : null,
-            points: showCorrect ? myAns.points : 0,
-            speedBonus: showCorrect ? myAns.speedBonus ?? Math.max(0, myAns.points - 100) : 0,
-            isFastest:
-              showCorrect &&
-              myAns.isCorrect &&
-              earliestCorrectTime !== null &&
-              myAns.answeredAt === earliestCorrectTime &&
-              currentCorrectAnswers.length > 1,
-          }
-        : null,
-      playersCount: this.getReadyPlayerCount(room),
+      myAnswer: myAnsPublic,
+      myTeamRepAnswer,
+      playersCount,
       spectatorCount: room.spectators.size,
       answeredCount,
       players: this.getReadyPlayers(room).map((p) => ({
@@ -2008,11 +2379,16 @@ export class RoomManager {
         score: isFinished ? p.score : 0,
         connected: this.isPlayerConnected(room.code, p.id),
         team: room.playMode === 'team' ? p.team : null,
+        votedForPlayerId: room.playMode === 'team' ? p.votedForPlayerId : null,
+        voteCount: room.playMode === 'team' ? (voteCounts.get(p.id) ?? 0) : 0,
+        isTeamRep: room.playMode === 'team' ? activeRepIds.has(p.id) : false,
       })),
       topLeaderboard: isFinished ? leaderboard.slice(0, 5) : [],
       fullLeaderboard: isFinished ? leaderboard : [],
       teamScores: this.buildTeamScores(room),
-      mySummary: isFinished ? this.buildPlayerSummary(room, playerId) : null,
+      teamVotes: this.buildTeamVoteSummaries(room),
+      mySummary:
+        isFinished && isMeRep ? this.buildPlayerSummary(room, playerId) : null,
     };
   }
 
@@ -2021,6 +2397,7 @@ export class RoomManager {
     if (!spectator) return null;
 
     this.syncSpectatorsBacking(room);
+    const activeRepIds = this.getActiveRepSet(room);
 
     const q = room.questions[room.currentQuestionIndex] ?? null;
     const showCorrect = room.status === 'reveal' || room.status === 'finished';
@@ -2075,6 +2452,7 @@ export class RoomManager {
         score: showCorrect ? p.score : 0,
         connected: this.isPlayerConnected(room.code, p.id),
         team: room.playMode === 'team' ? p.team : null,
+        isTeamRep: room.playMode === 'team' ? activeRepIds.has(p.id) : false,
       })),
       spectatorCount: room.spectators.size,
       answeredCount: currentAnswers.length,

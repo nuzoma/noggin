@@ -304,6 +304,9 @@ async function startServer() {
           case 'host:swap_player_team':
             result = roomManager.swapPlayerTeam(meta.hostToken, msg.playerId);
             break;
+          case 'host:set_team_rep':
+            result = roomManager.setTeamRep(meta.hostToken, msg.team, msg.playerId);
+            break;
           case 'host:cancel_room':
             result = roomManager.cancelRoom(meta.hostToken);
             break;
@@ -317,6 +320,24 @@ async function startServer() {
       if (meta.role === 'player' && meta.playerId) {
         if (msg.type === 'player:set_team') {
           const result = roomManager.setPlayerTeam(meta.code, meta.playerId, msg.team);
+          if (!result.ok && result.error) {
+            ws.send(JSON.stringify({ type: 'error', message: result.error }));
+          }
+          return;
+        }
+        if (msg.type === 'player:vote_rep') {
+          const result = roomManager.voteTeamRep(
+            meta.code,
+            meta.playerId,
+            msg.targetPlayerId,
+          );
+          if (!result.ok && result.error) {
+            ws.send(JSON.stringify({ type: 'error', message: result.error }));
+          }
+          return;
+        }
+        if (msg.type === 'player:cheer') {
+          const result = roomManager.playerCheer(meta.code, meta.playerId);
           if (!result.ok && result.error) {
             ws.send(JSON.stringify({ type: 'error', message: result.error }));
           }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Clock, Lock, PauseCircle, Share2, X } from 'lucide-react';
-import type { ParticipantRole, PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
+import { ArrowRight, Check, Clock, Lock, PauseCircle, Repeat2, Share2, X } from 'lucide-react';
+import type { CheerEvent, PlayerRoomView, RoomStatus, TeamId, WSServerMessage } from '../shared/types';
 import {
   ApiRequestError,
   checkRoom,
@@ -13,7 +13,6 @@ import {
   clearSpectatorSession,
   getPlayerSession,
   savePlayerSession,
-  saveSpectatorSession,
 } from '../lib/storage';
 import {
   nudgeVibrate,
@@ -78,7 +77,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
   const normalizedCode = code.toUpperCase();
   const [session, setSession] = useState(() => getPlayerSession(normalizedCode));
   const [nameInput, setNameInput] = useState('');
-  const [quickRole, setQuickRole] = useState<ParticipantRole>('player');
   const [quickRoomInfo, setQuickRoomInfo] = useState<RoomCheckResult | null>(null);
   const [quickTeam, setQuickTeam] = useState<TeamId | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
@@ -96,6 +94,9 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
   const [rechecking, setRechecking] = useState(false);
   const [showFullScoreboard, setShowFullScoreboard] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [recentCheers, setRecentCheers] = useState<CheerEvent[]>([]);
+  const [localTapPop, setLocalTapPop] = useState(0);
+  const lastCheerTapRef = useRef(0);
   const prevStatusRef = useRef<RoomStatus | null>(null);
   const prevRoundRef = useRef<number | null>(null);
   const prevQuestionIdxRef = useRef<number | null>(null);
@@ -107,6 +108,12 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
   const playerSharePayload = useMemo<PlayerSharePayload | null>(() => {
     if (!view || view.status !== 'finished') return null;
     const totalPlayers = Math.max(view.fullLeaderboard.length, view.playersCount, 1);
+    const myTeamRep =
+      view.playMode === 'team' && view.me.team
+        ? view.players.find((p) => p.team === view.me.team && p.isTeamRep) ?? null
+        : null;
+    const displayScore =
+      view.playMode === 'team' && !view.me.isTeamRep && myTeamRep ? myTeamRep.score : view.me.score;
     return {
       kind: 'player',
       roundTitle: view.title,
@@ -115,7 +122,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
       playMode: view.playMode,
       playerId: view.me.id,
       playerName: view.me.name,
-      score: view.me.score,
+      score: displayScore,
       rank: view.me.rank ?? 1,
       totalPlayers,
       myTeam: view.me.team,
@@ -171,7 +178,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
     if (res.ok) {
       setQuickRoomInfo(res.room);
       if (res.room.playMode !== 'team') {
-        setQuickRole('player');
         setQuickTeam(null);
       }
       if (!res.room.canJoin) {
@@ -202,7 +208,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
       if (res.ok) {
         setQuickRoomInfo(res.room);
         if (res.room.playMode !== 'team') {
-          setQuickRole('player');
           setQuickTeam(null);
         }
         if (!res.room.canJoin) {
@@ -298,6 +303,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
         prevQuestionIdxRef.current = next.currentQuestionIndex;
       } else if (msg.type === 'cheer:burst') {
         pushCheer(msg.payload);
+        setRecentCheers((prev) => [msg.payload, ...prev].slice(0, 3));
         if (session && msg.payload.playerId === session.playerId) {
           playCheer();
         }
@@ -345,7 +351,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
   });
 
   const isQuickTeamRoom = quickRoomInfo?.playMode === 'team';
-  const effectiveQuickRole: ParticipantRole = isQuickTeamRoom ? quickRole : 'player';
   const quickTeamMissing = Boolean(isQuickTeamRoom && !quickTeam);
 
   const handleQuickJoin = async (e: React.FormEvent) => {
@@ -353,46 +358,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
     const cleanName = nameInput.trim();
     if (!cleanName) {
       setJoinError('We need your name to get you in.');
-      return;
-    }
-
-    if (effectiveQuickRole === 'spectator') {
-      if (!isQuickTeamRoom) {
-        setJoinError('Cheering is only available in Team Mode.');
-        return;
-      }
-      if (!quickTeam) {
-        setJoinError('Pick a team first.');
-        return;
-      }
-      setJoining(true);
-      setJoinError(null);
-      try {
-        const data = await joinRoom(normalizedCode, {
-          name: cleanName.slice(0, 16),
-          role: 'spectator',
-          team: quickTeam,
-        });
-        if (!data.spectatorId) {
-          setJoinError('Could not join to cheer. Try again.');
-          setJoining(false);
-          return;
-        }
-        clearPlayerSession(normalizedCode);
-        saveSpectatorSession({
-          code: data.code,
-          spectatorId: data.spectatorId,
-          name: data.name,
-        });
-        onNavigateWatch(data.code);
-      } catch (err) {
-        setJoinError(
-          err instanceof Error
-            ? err.message
-            : "That didn't go through. Check your connection and try again.",
-        );
-        setJoining(false);
-      }
       return;
     }
 
@@ -526,39 +491,6 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
             )}
 
             <form onSubmit={handleQuickJoin} className="card space-y-4 p-5 sm:p-6">
-              {isQuickTeamRoom && (
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-surface-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuickRole('player');
-                      setJoinError(null);
-                    }}
-                    className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
-                      effectiveQuickRole === 'player'
-                        ? 'bg-surface text-text'
-                        : 'text-muted hover:text-text'
-                    }`}
-                  >
-                    Play for team
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuickRole('spectator');
-                      setJoinError(null);
-                    }}
-                    className={`h-9 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
-                      effectiveQuickRole === 'spectator'
-                        ? 'bg-surface text-text'
-                        : 'text-muted hover:text-text'
-                    }`}
-                  >
-                    Cheer for team
-                  </button>
-                </div>
-              )}
-
               <div>
                 <label htmlFor="quick-name" className="field-label block mb-2">
                   Your name
@@ -570,7 +502,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
                   autoFocus
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  placeholder={effectiveQuickRole === 'spectator' ? 'Ada' : 'Sam'}
+                  placeholder="Sam"
                   className="w-full h-12 rounded-[14px] border border-border bg-bg px-4 text-base font-medium text-text placeholder:text-faint focus:outline-none focus:border-accent"
                 />
               </div>
@@ -625,11 +557,7 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
                 disabled={joining || quickTeamMissing}
                 className="btn-primary w-full h-[52px] text-base flex items-center justify-center gap-2 cursor-pointer"
               >
-                {joining
-                  ? 'Setting things up…'
-                  : effectiveQuickRole === 'spectator'
-                    ? 'Join & cheer'
-                    : 'Let me in'}
+                {joining ? 'Setting things up…' : 'Let me in'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -694,6 +622,39 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
           ? view.teamBName || 'Team 2'
           : null
       : null;
+
+  const isTeamMode = view.playMode === 'team';
+  const isActiveRep = !isTeamMode || view.me.isTeamRep;
+  const myTeamRep =
+    isTeamMode && view.me.team
+      ? view.players.find((p) => p.team === view.me.team && p.isTeamRep) ?? null
+      : null;
+  const myTeamVote =
+    isTeamMode && view.me.team
+      ? view.teamVotes.find((v) => v.team === view.me.team) ?? null
+      : null;
+  const otherTeamId: TeamId | null =
+    isTeamMode && view.me.team ? (view.me.team === 'A' ? 'B' : 'A') : null;
+  const otherTeamName =
+    otherTeamId === 'A'
+      ? view.teamAName || 'Team 1'
+      : otherTeamId === 'B'
+        ? view.teamBName || 'Team 2'
+        : null;
+  const myTeamMembers =
+    isTeamMode && view.me.team ? view.players.filter((p) => p.team === view.me.team) : [];
+  const otherTeamMembers =
+    isTeamMode && otherTeamId ? view.players.filter((p) => p.team === otherTeamId) : [];
+
+  const handleTeammateCheer = () => {
+    if (!isTeamMode || isActiveRep || !myTeamRep) return;
+    const now = Date.now();
+    if (now - lastCheerTapRef.current < 240) return;
+    lastCheerTapRef.current = now;
+    setLocalTapPop((c) => c + 1);
+    playCheer();
+    send({ type: 'player:cheer' });
+  };
 
   const currentWinningIndices = (() => {
     if (!view.currentQuestion) return [];
@@ -933,30 +894,124 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
               </div>
             )}
 
-            <div className="space-y-3 min-w-0">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="font-display font-semibold text-base text-text truncate">
-                  {view.title || 'Trivia round'}
-                </p>
-                <p className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
-                  {view.playersCount} {view.playersCount === 1 ? 'player' : 'players'} in
-                </p>
-              </div>
+            {view.playMode === 'team' && view.me.team !== null ? (
+              <div className="space-y-4 min-w-0">
+                <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 space-y-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="field-label truncate">{myTeamName}</p>
+                      <h2 className="font-display font-semibold text-lg text-text mt-0.5">
+                        Vote for your team rep
+                      </h2>
+                      <p className="text-xs text-muted mt-0.5">
+                        {myTeamVote?.status === 'solo'
+                          ? 'You are the only one on this side right now — invite teammates or hold the fort.'
+                          : myTeamVote?.status === 'tied'
+                            ? 'Votes are tied — switch a vote or ask the host to break it.'
+                            : myTeamVote?.status === 'selected' && myTeamRep
+                              ? `${myTeamRep.name} is leading — everyone else cheers them on.`
+                              : 'Tap a teammate below to pick who answers for the team.'}
+                      </p>
+                    </div>
+                    {otherTeamId && otherTeamName && (
+                      <button
+                        type="button"
+                        onClick={() => send({ type: 'player:set_team', team: otherTeamId })}
+                        className="btn-secondary inline-flex items-center gap-1.5 px-3 h-8 text-xs cursor-pointer shrink-0"
+                      >
+                        <Repeat2 className="w-3.5 h-3.5" />
+                        <span className="truncate max-w-[96px]">{otherTeamName}</span>
+                      </button>
+                    )}
+                  </div>
 
-              <LobbyCanvas
-                players={view.players}
-                myPlayerId={view.me.id}
-                activeCheers={activeCheers}
-                heightClassName={
-                  view.players.length > 15
-                    ? 'h-[320px] sm:h-[360px]'
-                    : view.players.length > 6
-                      ? 'h-[280px] sm:h-[320px]'
-                      : 'h-[240px] sm:h-[280px]'
-                }
-                subtitle="Everyone's avatars float here until the round starts."
-              />
-            </div>
+                  <div className="space-y-2">
+                    {myTeamMembers.map((p) => {
+                      const isVotedByMe = view.me.votedForPlayerId === p.id;
+                      const isRep = p.isTeamRep;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() =>
+                            send({ type: 'player:vote_rep', targetPlayerId: p.id })
+                          }
+                          className={`w-full px-3.5 py-3 rounded-[14px] border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer min-w-0 ${
+                            isVotedByMe
+                              ? 'bg-accent-soft/50 border-accent text-text'
+                              : isRep
+                                ? 'bg-surface-2/60 border-border text-text hover:border-accent'
+                                : 'bg-bg border-border text-text hover:border-accent'
+                          }`}
+                        >
+                          <div className="min-w-0 flex items-center gap-2">
+                            <span className="font-medium text-sm text-text truncate">
+                              {p.name}
+                              {p.id === view.me.id ? ' (You)' : ''}
+                            </span>
+                            {isRep && (
+                              <span className="rounded-md bg-accent text-on-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                Rep
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono text-xs text-muted tabular-nums">
+                              {p.voteCount} {p.voteCount === 1 ? 'vote' : 'votes'}
+                            </span>
+                            {isVotedByMe && (
+                              <Check className="w-4 h-4 text-accent stroke-[2.5]" />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {otherTeamName && (
+                  <div className="bg-surface rounded-2xl border border-border px-4 py-3.5 flex items-center justify-between gap-3 text-xs">
+                    <span className="font-medium text-muted truncate">
+                      {otherTeamName} · {otherTeamMembers.length}{' '}
+                      {otherTeamMembers.length === 1 ? 'member' : 'members'}
+                    </span>
+                    <span className="text-text font-medium truncate">
+                      {(() => {
+                        const otherRep = otherTeamMembers.find((p) => p.isTeamRep);
+                        if (otherRep) return `Rep: ${otherRep.name}`;
+                        if (otherTeamMembers.length === 0) return 'Waiting…';
+                        return 'Voting…';
+                      })()}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3 min-w-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-display font-semibold text-base text-text truncate">
+                    {view.title || 'Trivia round'}
+                  </p>
+                  <p className="text-sm text-muted tabular-nums whitespace-nowrap shrink-0">
+                    {view.playersCount} {view.playersCount === 1 ? 'player' : 'players'} in
+                  </p>
+                </div>
+
+                <LobbyCanvas
+                  players={view.players}
+                  myPlayerId={view.me.id}
+                  activeCheers={activeCheers}
+                  heightClassName={
+                    view.players.length > 15
+                      ? 'h-[320px] sm:h-[360px]'
+                      : view.players.length > 6
+                        ? 'h-[280px] sm:h-[320px]'
+                        : 'h-[240px] sm:h-[280px]'
+                  }
+                  subtitle="Everyone's avatars float here until the round starts."
+                />
+              </div>
+            )}
           </div>
 
           <p className="text-center text-xs text-faint pb-2">
@@ -974,11 +1029,16 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
                 <span className="truncate font-medium text-muted">
                   {view.me.name}
                   {myTeamName ? ` · ${myTeamName}` : ''}
+                  {isTeamMode ? (isActiveRep ? ' · Rep' : ' · Cheering') : ''}
                 </span>
                 <CheerBadge burst={activeCheers[view.me.id]} />
               </div>
               <span className="font-mono tabular-nums font-medium text-text shrink-0">
-                {view.me.score} pts
+                {isActiveRep
+                  ? `${view.me.score} pts`
+                  : myTeamRep
+                    ? `${myTeamRep.name}: ${myTeamRep.score} pts`
+                    : '0 pts'}
               </span>
             </div>
 
@@ -1005,7 +1065,8 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
               </div>
             )}
 
-            {!view.isPaused &&
+            {isActiveRep &&
+              !view.isPaused &&
               view.myAnswer === null &&
               countdown.remainingSec > 0 &&
               countdown.remainingSec <= 5 && (
@@ -1025,7 +1086,65 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
             </h1>
           </div>
 
-          {view.myAnswer !== null ? (
+          {!isActiveRep ? (
+            <div className="space-y-4 pb-2 min-w-0">
+              <div className="space-y-2">
+                {view.currentQuestion.options.map((opt, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-[12px] border border-border bg-surface px-3.5 py-2.5 flex items-center gap-3 min-w-0"
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center font-display font-bold text-xs shrink-0 opt-badge-${idx % 4}`}
+                    >
+                      {OPTION_LETTERS[idx]}
+                    </span>
+                    <span className="text-sm text-text leading-snug break-words">{opt}</span>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-xs text-muted tabular-nums">
+                {view.myTeamRepAnswer && myTeamRep
+                  ? `${myTeamRep.name} locked in · ${view.answeredCount} of ${view.playersCount} reps`
+                  : myTeamRep
+                    ? `Waiting for ${myTeamRep.name} · ${view.answeredCount} of ${view.playersCount} reps`
+                    : `${view.answeredCount} of ${view.playersCount} answered`}
+              </p>
+
+              {myTeamRep && (
+                <div className="bg-surface rounded-2xl border border-border p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="field-label truncate">
+                        Backing {myTeamRep.name}
+                      </span>
+                      <CheerBadge burst={activeCheers[myTeamRep.id]} compact />
+                    </div>
+                    <CheerBadge burst={view.me.team ? activeTeamCheers[view.me.team] : undefined} compact />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleTeammateCheer}
+                    className="btn-primary w-full h-14 text-lg font-display font-bold flex items-center justify-center gap-2.5 cursor-pointer select-none"
+                  >
+                    <span aria-hidden="true">👏</span>
+                    <span>Cheer for {myTeamRep.name}</span>
+                    {localTapPop > 1 && (
+                      <span className="font-mono text-sm opacity-90 tabular-nums">
+                        +{localTapPop}
+                      </span>
+                    )}
+                  </button>
+                  {recentCheers.length > 0 && (
+                    <p className="text-xs text-muted truncate">
+                      👏 {recentCheers[0].spectatorName} cheered for {recentCheers[0].playerName}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : view.myAnswer !== null ? (
             <div className="space-y-4 my-auto min-w-0">
               <div className="answer-btn answer-btn--locked flex items-center justify-between gap-3 min-w-0">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1083,74 +1202,127 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
             Question {view.currentQuestionIndex + 1}
           </p>
 
-          {view.myAnswer?.isCorrect === true && view.myAnswer.isFastest && (
-            <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
-              <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
-                <Check className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h2 className="font-display font-semibold text-2xl text-success">
-                {isMajorityQuestion ? 'With the room — and fastest.' : 'Nailed it — and fastest.'}
-              </h2>
-              <p className="text-sm text-text tabular-nums">
-                +{view.myAnswer.points} points · Speed bonus: +{view.myAnswer.speedBonus}.
-              </p>
-            </div>
-          )}
+          {!isActiveRep ? (
+            <>
+              {view.myTeamRepAnswer?.isCorrect === true && (
+                <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-success">
+                    {myTeamRep ? `${myTeamRep.name} nailed it!` : 'Your team nailed it!'}
+                  </h2>
+                  <p className="text-sm text-text tabular-nums">
+                    +{view.myTeamRepAnswer.points} points for {myTeamName}.
+                  </p>
+                </div>
+              )}
 
-          {view.myAnswer?.isCorrect === true && !view.myAnswer.isFastest && (
-            <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
-              <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
-                <Check className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h2 className="font-display font-semibold text-2xl text-success">
-                {isMajorityQuestion ? 'Matched the room.' : 'Nailed it.'}
-              </h2>
-              <p className="text-sm text-text tabular-nums">
-                +{view.myAnswer.points} points · You&apos;re at {view.me.score}.
-              </p>
-            </div>
-          )}
+              {view.myTeamRepAnswer?.isCorrect === false && (
+                <div className="bg-danger-soft rounded-2xl border border-danger p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-danger text-on-accent flex items-center justify-center mx-auto">
+                    <X className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-danger">
+                    {myTeamRep ? `${myTeamRep.name} missed it.` : 'Not this time.'}
+                  </h2>
+                  <p className="text-sm text-text break-words">
+                    {winningAnswerText
+                      ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                      : 'Keep backing them for the next one.'}
+                  </p>
+                </div>
+              )}
 
-          {view.myAnswer?.isCorrect === false && (
-            <div className="bg-danger-soft rounded-2xl border border-danger p-6 text-center space-y-2">
-              <div className="w-11 h-11 rounded-full bg-danger text-on-accent flex items-center justify-center mx-auto">
-                <X className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h2 className="font-display font-semibold text-2xl text-danger">
-                Not this time.
-              </h2>
-              <p className="text-sm text-text break-words">
-                {winningAnswerText
-                  ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
-                  : `You're at ${view.me.score} pts.`}
-              </p>
-            </div>
-          )}
+              {view.myTeamRepAnswer === null && (
+                <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-surface-2 flex items-center justify-center mx-auto">
+                    <Clock className="w-5 h-5 text-muted" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-text">
+                    No answer locked in.
+                  </h2>
+                  <p className="text-sm text-muted break-words">
+                    {winningAnswerText
+                      ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                      : "Next one's yours."}
+                  </p>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {view.myAnswer?.isCorrect === true && view.myAnswer.isFastest && (
+                <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-success">
+                    {isMajorityQuestion ? 'With the room — and fastest.' : 'Nailed it — and fastest.'}
+                  </h2>
+                  <p className="text-sm text-text tabular-nums">
+                    +{view.myAnswer.points} points · Speed bonus: +{view.myAnswer.speedBonus}.
+                  </p>
+                </div>
+              )}
 
-          {view.myAnswer === null && (
-            <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2">
-              <div className="w-11 h-11 rounded-full bg-surface-2 flex items-center justify-center mx-auto">
-                <Clock className="w-5 h-5 text-muted" />
-              </div>
-              <h2 className="font-display font-semibold text-2xl text-text">
-                No answer this round.
-              </h2>
-              <p className="text-sm text-muted break-words">
-                {winningAnswerText
-                  ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
-                  : "Next one's yours."}
-              </p>
-            </div>
+              {view.myAnswer?.isCorrect === true && !view.myAnswer.isFastest && (
+                <div className="bg-success-soft rounded-2xl border border-success p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-success text-on-accent flex items-center justify-center mx-auto">
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-success">
+                    {isMajorityQuestion ? 'Matched the room.' : 'Nailed it.'}
+                  </h2>
+                  <p className="text-sm text-text tabular-nums">
+                    +{view.myAnswer.points} points · You&apos;re at {view.me.score}.
+                  </p>
+                </div>
+              )}
+
+              {view.myAnswer?.isCorrect === false && (
+                <div className="bg-danger-soft rounded-2xl border border-danger p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-danger text-on-accent flex items-center justify-center mx-auto">
+                    <X className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-danger">
+                    Not this time.
+                  </h2>
+                  <p className="text-sm text-text break-words">
+                    {winningAnswerText
+                      ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                      : `You're at ${view.me.score} pts.`}
+                  </p>
+                </div>
+              )}
+
+              {view.myAnswer === null && (
+                <div className="bg-surface rounded-2xl border border-border p-6 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-full bg-surface-2 flex items-center justify-center mx-auto">
+                    <Clock className="w-5 h-5 text-muted" />
+                  </div>
+                  <h2 className="font-display font-semibold text-2xl text-text">
+                    No answer this round.
+                  </h2>
+                  <p className="text-sm text-muted break-words">
+                    {winningAnswerText
+                      ? `${isMajorityQuestion ? 'Room picked' : 'The answer was'} ${winningAnswerText}.`
+                      : "Next one's yours."}
+                  </p>
+                </div>
+              )}
+            </>
           )}
 
           {view.playMode === 'team' ? (
             <>
-              {/* Team Reveal: personal score + text-only Team score (individual ranks hidden until final reveal) */}
               <div className="bg-surface rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="field-label">Your score</p>
+                  <p className="field-label">
+                    {isActiveRep ? 'Your score' : myTeamRep ? `${myTeamRep.name}'s score` : 'Team score'}
+                  </p>
                   <p className="font-mono font-semibold text-xl text-text tabular-nums mt-0.5">
-                    {view.me.score} pts
+                    {(isActiveRep ? view.me.score : myTeamRep?.score ?? 0)} pts
                   </p>
                 </div>
                 <div className="text-right">
@@ -1190,6 +1362,17 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
                     </p>
                   )}
                 </div>
+              )}
+
+              {!isActiveRep && myTeamRep && (
+                <button
+                  type="button"
+                  onClick={handleTeammateCheer}
+                  className="btn-primary w-full h-13 text-base font-display font-bold flex items-center justify-center gap-2 cursor-pointer select-none"
+                >
+                  <span aria-hidden="true">👏</span>
+                  <span>Cheer for {myTeamRep.name}</span>
+                </button>
               )}
             </>
           ) : (
@@ -1367,9 +1550,11 @@ export function PlayerView({ code, onExitHome, onNavigateJoin, onNavigateWatch }
                 <span>
                   {view.playMode === 'team' && teamLeader && !isTeamTie && view.me.team === teamLeader.team
                     ? 'Share team win'
-                    : (view.me.rank ?? 0) === 1
-                      ? 'Share my win'
-                      : 'Share my result'}
+                    : view.playMode === 'team' && !isActiveRep
+                      ? 'Share team result'
+                      : (view.me.rank ?? 0) === 1
+                        ? 'Share my win'
+                        : 'Share my result'}
                 </span>
               </button>
               <button

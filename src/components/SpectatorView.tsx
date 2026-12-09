@@ -610,7 +610,14 @@ export function SpectatorView({
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{p.name}</p>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="text-sm font-medium truncate">{p.name}</p>
+                            {p.isTeamRep && (
+                              <span className="rounded bg-accent text-on-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                Rep
+                              </span>
+                            )}
+                          </div>
                           {myTeamName && (
                             <p className="text-[11px] text-muted truncate">{myTeamName}</p>
                           )}
@@ -718,7 +725,11 @@ export function SpectatorView({
             </div>
 
             <p className="text-xs text-muted tabular-nums">
-              {view.answeredCount} of {view.players.length} answered
+              {view.answeredCount} of{' '}
+              {view.playMode === 'team'
+                ? Math.max(1, view.players.filter((p) => p.isTeamRep).length || view.players.length)
+                : view.players.length}{' '}
+              answered
             </p>
           </section>
         )}

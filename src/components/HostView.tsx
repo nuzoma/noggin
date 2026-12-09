@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   Check,
   Clock,
+  Crown,
   Link2,
   Lock,
   Play,
@@ -276,7 +277,16 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
     ? room.players.filter((p) => !p.readyForRound)
     : [];
   const totalPlayers = activePlayers.length;
-  const answeredPct = totalPlayers > 0 ? Math.round((totalAnswersCurrent / totalPlayers) * 100) : 0;
+  const teamVoteA = room.teamVotes.find((v) => v.team === 'A') ?? null;
+  const teamVoteB = room.teamVotes.find((v) => v.team === 'B') ?? null;
+  const teamRepA = teamVoteA?.repPlayerId ?? null;
+  const teamRepB = teamVoteB?.repPlayerId ?? null;
+  const answeringPlayersCount =
+    room.playMode === 'team'
+      ? Math.max(1, room.teamVotes.filter((v) => v.repPlayerId !== null).length || totalPlayers)
+      : totalPlayers;
+  const answeredPct =
+    answeringPlayersCount > 0 ? Math.round((totalAnswersCurrent / answeringPlayersCount) * 100) : 0;
 
   const teamAPlayers = activePlayers.filter((p) => p.team === 'A');
   const teamBPlayers = activePlayers.filter((p) => p.team === 'B');
@@ -292,11 +302,20 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
     teamAPlayers.length > 0 &&
     teamBPlayers.length > 0 &&
     teamAPlayers.length !== teamBPlayers.length;
+  const teamVotingPending =
+    room.playMode === 'team' &&
+    teamAPlayers.length > 0 &&
+    teamBPlayers.length > 0 &&
+    (!teamRepA || !teamRepB);
+  const teamVoteTied =
+    room.playMode === 'team' &&
+    ((teamVoteA?.status === 'tied' && !teamRepA) || (teamVoteB?.status === 'tied' && !teamRepB));
 
   const cannotStartLobby =
     totalQuestions < 10 ||
     totalPlayers === 0 ||
-    (room.playMode === 'team' && (teamAPlayers.length === 0 || teamBPlayers.length === 0));
+    (room.playMode === 'team' &&
+      (teamAPlayers.length === 0 || teamBPlayers.length === 0 || teamVotingPending));
 
   const lobbyStartLabel =
     room.playMode === 'team' && (teamAPlayers.length === 0 || teamBPlayers.length === 0)
@@ -305,11 +324,15 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
           ? 'Waiting for check-ins'
           : 'Needs 1+ player'
         : 'Start round (needs both teams)'
-      : totalPlayers === 0
-        ? pendingPlayers.length > 0
-          ? 'Waiting for check-ins'
-          : 'Needs 1+ player'
-        : 'Start round';
+      : teamVoteTied
+        ? 'Break tie to start'
+        : teamVotingPending
+          ? 'Waiting for team votes'
+          : totalPlayers === 0
+            ? pendingPlayers.length > 0
+              ? 'Waiting for check-ins'
+              : 'Needs 1+ player'
+            : 'Start round';
 
   const lobbyCountMessage =
     totalPlayers === 0
@@ -678,6 +701,7 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     label: teamLabelA,
                     otherLabel: teamLabelB,
                     members: teamAPlayers,
+                    voteSummary: teamVoteA,
                     cheerers: room.spectators.filter((s) => s.team === 'A'),
                   },
                   {
@@ -686,82 +710,141 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
                     label: teamLabelB,
                     otherLabel: teamLabelA,
                     members: teamBPlayers,
+                    voteSummary: teamVoteB,
                     cheerers: room.spectators.filter((s) => s.team === 'B'),
                   },
-                ].map((group) => (
-                  <div key={group.teamId} className="space-y-2.5 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0 ${group.badgeClass}`}
-                        >
-                          {group.teamId}
-                        </span>
-                        <h2 className="font-display font-semibold text-base text-text tabular-nums truncate">
-                          {group.label} · {group.members.length}
-                        </h2>
-                      </div>
-                      <CheerBadge burst={activeTeamCheers[group.teamId]} compact />
-                    </div>
-                    <div className="divide-y divide-border border border-border bg-surface rounded-2xl overflow-hidden">
-                      {group.members.length === 0 ? (
-                        <p className="px-4 py-4 text-sm text-faint">Waiting for players…</p>
-                      ) : (
-                        group.members.map((p) => (
-                          <div
-                            key={p.id}
-                            className="px-4 py-3 flex items-center justify-between gap-3 min-w-0"
+                ].map((group) => {
+                  const chosenRep = group.members.find(
+                    (m) => m.id === group.voteSummary?.repPlayerId,
+                  );
+                  const voteStatusLabel =
+                    group.members.length === 0
+                      ? null
+                      : group.voteSummary?.status === 'solo'
+                        ? 'Solo rep'
+                        : chosenRep
+                          ? `Rep: ${chosenRep.name}`
+                          : group.voteSummary?.status === 'tied'
+                            ? 'Tied — vote or pick rep'
+                            : 'Voting for rep…';
+                  return (
+                    <div key={group.teamId} className="space-y-2.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0 ${group.badgeClass}`}
                           >
-                            <div className="min-w-0 flex items-center gap-2">
-                              <span className="font-medium text-sm text-text truncate">
-                                {p.name}
-                              </span>
-                              <CheerBadge burst={activeCheers[p.id]} />
-                              {!p.connected && (
-                                <span className="text-xs text-warning shrink-0">
-                                  · Reconnecting
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                title={`Move to ${group.otherLabel}`}
-                                aria-label={`Move to ${group.otherLabel}`}
-                                onClick={() =>
-                                  send({ type: 'host:swap_player_team', playerId: p.id })
-                                }
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-accent cursor-pointer"
-                              >
-                                <ArrowLeftRight className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                title="Remove from lobby"
-                                aria-label="Remove from lobby"
-                                onClick={() =>
-                                  send({ type: 'host:kick_player', playerId: p.id })
-                                }
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-faint hover:text-danger cursor-pointer"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                      {group.cheerers.length > 0 && (
-                        <div className="px-4 py-2.5 bg-surface-2/60 flex items-center gap-2 text-xs text-muted min-w-0">
-                          <span aria-hidden="true">👏</span>
-                          <span className="truncate">
-                            Cheering ({group.cheerers.length}):{' '}
-                            {group.cheerers.map((s) => s.name).join(', ')}
+                            {group.teamId}
                           </span>
+                          <h2 className="font-display font-semibold text-base text-text tabular-nums truncate">
+                            {group.label} · {group.members.length}
+                          </h2>
                         </div>
-                      )}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {voteStatusLabel && (
+                            <span
+                              className={`text-xs font-medium ${
+                                group.voteSummary?.status === 'tied'
+                                  ? 'text-danger'
+                                  : chosenRep
+                                    ? 'text-accent'
+                                    : 'text-muted'
+                              }`}
+                            >
+                              {voteStatusLabel}
+                            </span>
+                          )}
+                          <CheerBadge burst={activeTeamCheers[group.teamId]} compact />
+                        </div>
+                      </div>
+                      <div className="divide-y divide-border border border-border bg-surface rounded-2xl overflow-hidden">
+                        {group.members.length === 0 ? (
+                          <p className="px-4 py-4 text-sm text-faint">Waiting for players…</p>
+                        ) : (
+                          group.members.map((p) => (
+                            <div
+                              key={p.id}
+                              className="px-4 py-3 flex items-center justify-between gap-3 min-w-0"
+                            >
+                              <div className="min-w-0 flex items-center gap-2">
+                                <span className="font-medium text-sm text-text truncate">
+                                  {p.name}
+                                </span>
+                                {p.isTeamRep && (
+                                  <span className="rounded-md bg-accent text-on-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                                    Rep
+                                  </span>
+                                )}
+                                {(group.members.length > 1 || p.voteCount > 0) && (
+                                  <span className="font-mono text-xs text-muted tabular-nums shrink-0">
+                                    {p.voteCount}v
+                                  </span>
+                                )}
+                                <CheerBadge burst={activeCheers[p.id]} />
+                                {!p.connected && (
+                                  <span className="text-xs text-warning shrink-0">
+                                    · Reconnecting
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                {group.members.length > 1 && !p.isTeamRep && (
+                                  <button
+                                    type="button"
+                                    title={`Pick ${p.name} as rep`}
+                                    aria-label={`Pick ${p.name} as rep`}
+                                    onClick={() =>
+                                      send({
+                                        type: 'host:set_team_rep',
+                                        team: group.teamId,
+                                        playerId: p.id,
+                                      })
+                                    }
+                                    className="px-2 h-7 rounded-lg border border-border text-[11px] font-medium text-muted hover:text-accent hover:border-accent inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Crown className="w-3 h-3" />
+                                    <span>Set rep</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  title={`Move to ${group.otherLabel}`}
+                                  aria-label={`Move to ${group.otherLabel}`}
+                                  onClick={() =>
+                                    send({ type: 'host:swap_player_team', playerId: p.id })
+                                  }
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-accent cursor-pointer"
+                                >
+                                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Remove from lobby"
+                                  aria-label="Remove from lobby"
+                                  onClick={() =>
+                                    send({ type: 'host:kick_player', playerId: p.id })
+                                  }
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-faint hover:text-danger cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                        {group.cheerers.length > 0 && (
+                          <div className="px-4 py-2.5 bg-surface-2/60 flex items-center gap-2 text-xs text-muted min-w-0">
+                            <span aria-hidden="true">👏</span>
+                            <span className="truncate">
+                              Cheering ({group.cheerers.length}):{' '}
+                              {group.cheerers.map((s) => s.name).join(', ')}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {unassignedPlayers.length > 0 && (
@@ -952,9 +1035,9 @@ export function HostView({ hostToken, onExitHome, onNewGame }: HostViewProps) {
             <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-border">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-medium text-muted tabular-nums">
-                  Answered · {totalAnswersCurrent} of {totalPlayers}
+                  Answered · {totalAnswersCurrent} of {answeringPlayersCount}
                   {room.playMode === 'team' && room.spectatorCount > 0
-                    ? ` · ${room.spectatorCount} cheering`
+                    ? ` · ${room.spectatorCount} watching`
                     : ''}
                 </span>
               <div className="w-24 h-1.5 rounded-full bg-surface-2 overflow-hidden">

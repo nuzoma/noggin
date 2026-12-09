@@ -34,6 +34,18 @@ export interface PlayerPublic {
   lastCorrect: boolean | null;
   team: TeamId | null;
   readyForRound: boolean;
+  votedForPlayerId: string | null;
+  voteCount: number;
+  isTeamRep: boolean;
+}
+
+export interface TeamVoteSummary {
+  team: TeamId;
+  name: string;
+  memberCount: number;
+  repPlayerId: string | null;
+  status: 'solo' | 'waiting' | 'selected' | 'tied';
+  tiedPlayerIds: string[];
 }
 
 export interface SpectatorPublic {
@@ -98,6 +110,7 @@ export interface HostRoomView {
   currentWinningIndices: number[];
   leaderboard: LeaderboardEntry[];
   teamScores: TeamScoreEntry[];
+  teamVotes: TeamVoteSummary[];
   createdAt: number;
   expiresAt: number;
 }
@@ -149,13 +162,24 @@ export interface PlayerRoomView {
   isPaused: boolean;
   pausedRemainingMs: number | null;
   myAnswer: PlayerAnswerPublic | null;
+  myTeamRepAnswer: PlayerAnswerPublic | null;
   playersCount: number;
   spectatorCount: number;
   answeredCount: number;
-  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
+  players: {
+    id: string;
+    name: string;
+    score: number;
+    connected: boolean;
+    team: TeamId | null;
+    votedForPlayerId: string | null;
+    voteCount: number;
+    isTeamRep: boolean;
+  }[];
   topLeaderboard: LeaderboardEntry[];
   fullLeaderboard: LeaderboardEntry[];
   teamScores: TeamScoreEntry[];
+  teamVotes: TeamVoteSummary[];
   mySummary: PlayerRoundSummary | null;
 }
 
@@ -182,7 +206,14 @@ export interface SpectatorRoomView {
     team: TeamId | null;
     backingPlayerId: string | null;
   };
-  players: { id: string; name: string; score: number; connected: boolean; team: TeamId | null }[];
+  players: {
+    id: string;
+    name: string;
+    score: number;
+    connected: boolean;
+    team: TeamId | null;
+    isTeamRep: boolean;
+  }[];
   spectatorCount: number;
   answeredCount: number;
   answerDistribution: number[];
@@ -226,8 +257,11 @@ export type WSClientMessage =
   | { type: 'host:play_again' }
   | { type: 'host:kick_player'; playerId: string }
   | { type: 'host:swap_player_team'; playerId: string }
+  | { type: 'host:set_team_rep'; team: TeamId; playerId: string }
   | { type: 'host:cancel_room' }
   | { type: 'player:set_team'; team: TeamId }
+  | { type: 'player:vote_rep'; targetPlayerId: string }
+  | { type: 'player:cheer' }
   | { type: 'player:confirm_round'; team?: TeamId }
   | { type: 'player:leave' }
   | { type: 'player:submit_answer'; questionIndex: number; choiceIndex: number }
